@@ -1,0 +1,731 @@
+import productModel from "../Models/productModel.js";
+
+import { v2 as cloudinary } from 'cloudinary';
+import { error } from "console";
+import fs from 'fs'
+cloudinary.config({
+  cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
+  api_key :process.env.CLOUDNAIRY_CONFIG_API_KEY,
+  api_secret :process.env.CLOUDNAIRY_CONFIG_API_SECRET,
+  secure:true
+
+})
+var imagesArr = [];
+
+export const uploadProductImages = async (req,res)=>{
+
+try {
+//uploadimages
+imagesArr = [];
+const image = req.files;
+if (!image){
+  return res.status(401).json({
+    error:true,
+    message :"image is not find"
+  })
+}
+const options ={
+
+use_filename:true,
+unique_filename:false,
+overwrite:false,
+
+};
+
+for(let i=0 ; i<image?.length; i++){
+
+const img = await cloudinary.uploader.upload(
+
+image[i].path,
+options,
+function(err,result){
+imagesArr.push(result.secure_url);
+fs.unlinkSync(`uploads/${image[i].filename}`); //req.files[i].filename
+}
+)};
+return res.status(200).json({
+
+images:imagesArr,
+message : "images upload successfully",
+
+});
+
+} catch (error) {
+console.error('image not upload :', error);
+return res.status(500).json({
+message: error.message || 'An unexpected error occurred during upload category images  Verification.',
+error: true,
+success: false,
+});
+}
+}
+//create product
+export const createProduct = async (req,res) => {
+    try {
+       const {name,description, images, brand, price,
+         oldPrice, catName, catId, subCatId, subCat,
+         thirdSubCat, thirdSubCatId, countInStock, rating 
+         ,isFeatired, discount, productRam, size, productWeight 
+          } = req.body
+       const product = new productModel({
+        name,
+        description,
+        images:imagesArr,
+        brand,
+        price,
+        oldPrice,
+        catName, 
+        catId,
+        subCatId,
+        subCat,
+        thirdSubCat,
+        thirdSubCatId,
+        countInStock,
+        rating ,
+        isFeatired, 
+        discount,
+        productRam,
+        size,
+        productWeight
+       })
+        await product.save();
+       if(!product){
+       return res.status(400).json({
+            message:"product is not found",
+            error:true
+        })
+       }
+       imagesArr= [];
+      res.status(200).json({
+        message:"product Successfully created",
+        error:false,
+        product:product
+    })
+
+    } catch (error) {
+        console.error("Error cteate Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while create the Product.",
+      error: error.message,
+    });
+    }
+}
+//get all product
+export const getAllProduct = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const products = await productModel.find().populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!products){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get all product by Category Id
+export const getAllProductByCatId = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const products = await productModel.find({catId: req.params.id}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!products){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get all product by Category Name
+export const getAllProductByCatName = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const products = await productModel
+  .find({
+    catName: { $regex: new RegExp(req.query.catName, "i") } //new methot ap jo by search karo "jacket","JaCkeT" they can find the data 
+  })
+    //  .find({catName: req.query.catName}).populate("category") // 
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!products){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get all product by SubCategory Id
+export const getAllProductBySubCatId = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const products = await productModel.find({subCatId: req.params.id}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!products){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get all product by SubCategory Name
+export const getAllProductBySubCatName = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+     const products = await productModel
+     .find({
+    subCat: { $regex: new RegExp(req.query.subCat, "i") } //new methot ap jo by search karo "jacket","JaCkeT" they can find the data 
+  })
+    //  .find({subCat: req.query.subCat}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!products ){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get all product by SubCategory Id
+export const getAllProductByThirdLevelCatId = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const products = await productModel.find({thirdSubCatId: req.params.id}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!products){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get all product by SubCategory Name
+export const getAllProductByThirdLevelCatName = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const products = await productModel
+  .find({
+    thirdSubCat: { $regex: new RegExp(req.query.thirdSubCat, "i") } //new methot ap jo by search karo "jacket","JaCkeT" they can find the data 
+  })
+    //  .find({thirdSubCat: req.query.thirdSubCat}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!products ){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get All product by price
+export const getAllProductByPrice = async (req,res) => {
+  try {
+let productList = [];
+if(req.query.catId !== "" && req.query.catId !== undefined){
+  const productListArr = await productModel.find({
+    catId:req.query.catId
+  }).populate("category")
+productList = productListArr
+
+}
+if(req.query.subCatId !== "" && req.query.subCatId !== undefined){
+  const productListArr = await productModel.find({
+    subCatId:req.query.subCatId
+  }).populate("category")
+productList = productListArr
+
+}
+if(req.query.thirdSubCatId !== "" && req.query.thirdSubCatId !== undefined){
+  const productListArr = await productModel.find({
+    thirdSubCatId:req.query.thirdSubCatId
+  }).populate("category")
+productList = productListArr
+
+}
+const filteredPro = productList.filter((product)=>{
+  if(req.query.minPrice && product.price < parseInt(+req.query.minPrice)){
+    return false
+    
+  }
+    if(req.query.maxPrice && product.price > parseInt(+req.query.maxPrice)){
+    return false
+  }
+  return true
+  })
+  return res.status(200).json({
+    message:"price filtered",
+    productFiltered:filteredPro,
+    totalPages:0,
+    page:0
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//get All product by rating
+export const getAllProductByRating = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+let products = [];
+if(req.query.catId !==undefined){
+ products = await productModel
+     .find({
+      rating: req.query.rating,
+      catId: req.body.catId,
+
+     }).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+}
+if(req.query.subCatId !==undefined){
+ products = await productModel
+     .find({
+      rating: req.query.rating,
+      subCatId: req.body.subCatId,
+     
+
+     }).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+}
+if(req.query.thirdSubCatId !==undefined){
+ products = await productModel
+     .find({
+      rating: req.query.rating,
+      thirdSubCatId: req.body.thirdSubCatId,
+     
+
+     }).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+}
+  
+if (!products || products.length === 0){
+  return res.status(400).json({
+    message:"rating not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    products: products,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error in to find rating:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get rating.",
+      error: error.message,
+    });
+  }
+}
+//get Count all product
+export const getProductsCount = async (req,res) => {
+  try {
+    const productCount = await productModel.countDocuments();
+ if(!productCount){
+  return res.status(400).json({
+    message:"product count not found ",
+    success:false,
+  })
+ }
+  return res.status(200).json({
+    message:"product count  found Successfully ",
+    success:true,
+    error:false,
+    productCount:productCount
+  })
+  } catch (error) {
+     console.error("Error in Product count :", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get count Product.",
+      error: error.message,
+    });
+  }
+}
+//get all featured product 
+export const getAllFeaturedProduct = async (req,res) => {
+  try {
+
+    const products = await productModel.find({
+    isFeatured: true
+  }).populate("category");
+    
+if (!products ){
+  return res.status(400).json({
+    message:"Featured not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product Featured  ",
+    success:true,
+    products: products,
+  })
+  } catch (error) {
+     console.error("Error get in featured section:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all featured.",
+      error: error.message,
+    });
+  }
+}
+//delete product
+export const deleteProduct = async (req,res) => {
+  try {
+const products = await productModel.findById(req.params.id).populate("category")
+const images = products.images  
+
+if (!products ){
+  return res.status(400).json({
+    message:"product not find to delete ",
+    success:false,
+  })
+}
+let img="";
+for (img of images){
+  const imgUrl = img;
+  const urlArr = imgUrl.split("/");
+  const image = urlArr[urlArr.length - 1];
+  const imageName = image.split(".")[0];
+  if(imageName){
+    cloudinary.uploader.destroy(imageName, (err, result)=>{
+
+    })
+  }
+}
+const deletedProduct = await productModel.findByIdAndDelete(req.params.id);
+if(!deleteProduct){
+  return res.status(404).json({
+    message:"product not deleted",
+    error:true,
+
+  })
+}
+return res.status(404).json({
+    message:"product  deleted",
+    error:false,
+    success:true
+
+  })
+} catch (error) {
+     console.error("Error get in delete Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while delete Product.",
+      error: error.message,
+    });
+  }
+}
+// get Single Product
+export const getSingleProduct = async (req,res) => {
+try {
+const product = await productModel.findById(req.params.id).populate("category");
+  if (!product ){
+  return res.status(400).json({
+    message:"singleProduct not found ",
+    success:false,
+  })
+}
+return res.status(200).json({
+    message:"singleProduct  found ",
+    success:false,
+    singleProduct:product
+  })
+} catch (error) {
+   console.error("Error get in single Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get in Single Product.",
+      error: error.message,
+    });
+}
+}
+//remove image
+export const removeImageFromCloudnairy = async (req, res) => {
+  try {
+    const imageUrl = req.query.img;
+
+    // Check if imageUrl is provided
+    if (!imageUrl) {
+      return res.status(400).json({ message: "Image URL is missing." });
+    }
+
+    // Extract the image public ID from the URL
+    // The public ID is the last part of the URL before the file extension
+    const urlParts = imageUrl.split('/');
+    const publicIdWithExtension = urlParts[urlParts.length - 1];
+    const publicId = publicIdWithExtension.split('.')[0];
+    
+    // Use the public ID to delete the image from Cloudinary
+    const response = await cloudinary.uploader.destroy(publicId);
+
+    if (response.result === 'ok') {
+      return res.status(200).json({
+        message: 'Image successfully deleted from Cloudinary.',
+        result: response,
+      });
+    } else {
+      return res.status(404).json({
+        message: 'Image not found on Cloudinary.',
+        result: response,
+      });
+    }
+
+  } catch (error) {
+    console.error('Error deleting image from Cloudinary:', error);
+    return res.status(500).json({
+      message: 'An internal server error occurred while deleting the image.',
+      error: error.message,
+    });
+  }
+};
+//updateProduct
+export const updateProduct = async (req,res) => {
+  try {
+     const {name,description, images, brand, price,
+         oldPrice, catName, catId, subCatId, subCat,
+         thirdSubCat, thirdSubCatId, countInStock, rating 
+         ,isFeatired, discount, productRam, size, productWeight 
+          } = req.body
+    const product = await productModel.findByIdAndUpdate(
+      req.params.id,
+      {
+       name: name,
+       description: description,
+        images:imagesArr.length>0 ? imagesArr[0]: images,
+        brand: brand,
+        price: price,
+        oldPrice: oldPrice,
+        catName:catName, 
+        catId: catId,
+        subCatId:subCatId,
+        subCat,
+        thirdSubCat,
+        thirdSubCatId,
+        countInStock,
+        rating ,
+        isFeatired, 
+        discount,
+        productRam,
+        size,
+        productWeight 
+      },
+      {new: true}
+    )
+    if(!product){
+      return res.status(400).json({
+        message:"product update faied",
+        error:true
+      })
+    }
+     imagesArr = [];
+
+     return res.status(200).json({
+        message:"product updated",
+        error:false,
+        success:true,
+        product:product
+      })
+  } catch (error) {
+     console.error("Error get in update Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while update Product.",
+      error: error.message,
+    });
+  }
+}
+

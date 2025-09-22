@@ -1,0 +1,130 @@
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { deleteData, getData } from '../utils/api';
+import { useNavigate, useParams } from 'react-router-dom';
+// import { myContext } from '../App';
+
+const CategorySection = ({ onAddCategoryClick,  }) => {
+  const {id} = useParams();
+  // const context =useContext(myContext)
+
+const navigate = useNavigate()
+const handleEditCategory = (categoryId) => {
+    navigate(`/editCategories/${categoryId}`);
+  };
+const [catData,setCatData] = useState([])
+useEffect(()=>{
+getData("/api/category/").then((res)=>{
+setCatData(res?.data)
+})
+},[id])
+
+  
+
+const handleDelete = async (id) => {
+
+  try {
+    const res = await deleteData(`/api/category/${id}`);
+getData("/api/category/").then((res)=>{
+setCatData(res?.data)
+})
+    
+  } catch (error) {
+    console.error("Delete error:", error);
+    alert( "Something went wrong while deleting category.");
+  }
+};
+
+
+  // const handleDelete = (id) => {
+  //   deleteData(`/api/category/${id}` ).then((res)=>{
+  //     alert("data deleted")
+  //   })
+  // };
+
+  return (
+    <section className="bg-white shadow-md !p-6 rounded-lg">
+      {/* Header */}
+      <div className="flex justify-between items-center !mb-6">
+        <h3 className="text-2xl font-semibold text-gray-800">Category List</h3>
+        <Button
+          variant="contained"
+          onClick={()=>{navigate("/categories/add")}}
+          sx={{
+            bgcolor: '#2563EB',
+            '&:hover': {
+              bgcolor: '#1D4ED8',
+            },
+            py: 1,
+            px: 2,
+            fontWeight: 'bold',
+            borderRadius: '8px',
+            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+            textTransform: 'none',
+          }}
+        >
+          ADD CATEGORY
+        </Button>
+      </div>
+
+      {/* Table */}
+      <TableContainer component={Paper} className="shadow-md rounded-lg">
+    
+           <Table>
+          <TableHead sx={{ backgroundColor: '#F9FAFB' }}>
+            <TableRow>
+              <TableCell><strong>Category Images</strong></TableCell>
+              <TableCell><strong>Category Name</strong></TableCell>
+              <TableCell><strong>Action</strong></TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {catData?.map((category ) => (
+              <TableRow key={category._id} hover>
+                <TableCell>
+                  <img
+                    src={category.images}
+                    alt={category.name}
+                    className="w-10 h-10 rounded-md object-cover"
+                  />
+                </TableCell>
+                <TableCell>{category.name}</TableCell>
+                <TableCell>
+                  <IconButton color="primary" 
+                  // onClick={() =>{ onEditCategory(category._id)} }
+                  onClick={() =>{ handleEditCategory(category._id)} }
+
+                  >
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton color="error" 
+                  onClick={() => handleDelete(category._id)}>
+                    <DeleteIcon />
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+       
+    
+
+       
+      </TableContainer>
+    </section>
+  );
+};
+
+export default CategorySection;

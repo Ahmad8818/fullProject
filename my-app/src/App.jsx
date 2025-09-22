@@ -1,0 +1,187 @@
+import React, { useEffect, useState } from "react";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import Layout from "./Components/Layout";
+import DashboardPage from "./Pages/DashBoard";
+import ProductsPage from "./Pages/Product";
+import HomeSlidesPage from "./Pages/HomeSliderPage";
+import OrdersPage from "./Pages/OrderPage";
+import CategoryPage from "./Pages/CategoryPage";
+import AddCategoryPage from "./Pages/AddCategoryPage";
+import SubCategoryPage from "./Pages/SubCategoryPage ";
+import AddSubCategoryPage from "./Components/SubCategory/AddSubCategoryPage";
+import AddProductPage from "./Components/Product/AddProductPage";
+import AddHomeBannerPage from "./Components/AddHomeBanner";
+import UsersPage from "./Components/UserPage";
+import BannerList from "./Components/BannerList";
+import BlogListPage from "./Components/BlogListPage";
+import Login from "./Pages/Login/Login";
+import Register from "./Pages/Register/Register";
+import ForgotPass from "./Pages/ForgotPassword/ForgotPass";
+import OtpPage from "./Pages/Verify/OtpPage";
+import UserProfile from "./Components/UserProfile";
+import toast, { Toaster } from 'react-hot-toast';
+import { getData } from "./utils/api";
+import CategorySection from "./Components/CategorySection";
+import EditCategoryPage from "./Pages/EditCategoryPage ";
+import { createContext } from 'react'
+import SubCategoryShow from "./Pages/SubCategoryShow";
+
+
+
+const myContext = createContext();
+
+export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const navigate = useNavigate();
+  const [userData , setUserData] = useState(null)
+  const [catData,setCatData] = useState([])
+
+ 
+   const handleSidebarToggle = () => {
+    setIsSidebarOpen((prev) => !prev);
+  };
+
+
+
+const logout = (menuName )=>{
+  if (menuName === "logout") {
+    setIsAuthenticated(false); // log out the user
+    navigate("/login");
+}
+}
+  const handleMenuClick = (menuName, path) => {
+  if (menuName === "Logout") {
+    setIsAuthenticated(false); // log out
+    navigate("/login");        // redirect to login
+  } else {
+    setActiveMenu(menuName);   // normal menu click
+    if (path) navigate(path);  // navigate to route if provided
+  }
+};
+
+const alertBox = (type, msg )=>{
+  if(type==='success'){
+    toast.success(msg)
+  }
+  if(type==="error"){
+    toast.error(msg)
+  }
+}
+useEffect(()=>{
+   const token = localStorage.getItem("accessToken")
+   if(token !==undefined && token !== null && token !== ""){
+    setIsAuthenticated(true)
+    getData(`/api/user/userDetails`).then((res) => {
+      setUserData(res.data);
+      console.log(res?.response?.data);
+      if(res?.response?.data?.error === true){
+        if(res?.response?.data?.message === "jwt expired"  ){
+           localStorage.removeItem("accessToken")
+           localStorage.removeItem("refreshToken")
+          alertBox("error","your session is Closed please login again")
+          //  setIsLogin(false)
+           navigate("/login")
+        }
+      }
+      if(res?.response?.data?.error === true){
+        if(res?.response?.data?.message === "Provide Token || You have not login"){
+           localStorage.removeItem("accessToken")
+           localStorage.removeItem("refreshToken")
+          alertBox("error","your session is Closed please login again")
+           setIsAuthenticated(false)
+        }
+      }
+    })
+   }else{
+    setIsAuthenticated(false)
+   }
+
+    },[])
+ useEffect(()=>{
+  getCat()
+  },[])
+  const getCat = ()=>{
+    getData("/api/category/").then((res)=>{
+  setCatData(res?.data)
+  })
+  }
+const handleUserProfile = () => navigate("/profile");
+const handleEditCategory = (categoryId) => {
+    navigate(`/editCategories/${categoryId}`);
+  };
+  const values ={
+    catData,
+    setCatData,
+    alertBox,
+    getCat,
+  }
+  return (
+    <>
+         <myContext.Provider value={values}>  
+      {!isAuthenticated ? (
+        // Public Routes
+        
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <Login
+               alertBox={alertBox}
+               onSingup={() => navigate("/register")}
+               onForgotPass={() => navigate("/forgot-password")}
+               onVerify={() => navigate("/verify")}
+               onLoginSuccess={() => setIsAuthenticated(true)}
+              />
+            }
+          />
+          <Route path="/register" element={<Register alertBox={alertBox} />} />
+          <Route path="/forgot-password" element={<ForgotPass alertBox={alertBox} />} />
+          <Route path="/verify" element={<OtpPage alertBox={alertBox} />} />
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
+      ) : (
+        // Private Routes inside Layout
+        <Layout
+        activeMenu={activeMenu}
+        onMenuClick={handleMenuClick}
+        onLogout={logout}
+        isSidebarOpen={isSidebarOpen}
+        handleSidebarToggle={handleSidebarToggle}
+        handleUserProfile={handleUserProfile}
+        userData={userData}
+        setIsAuthenticated = {setIsAuthenticated}
+        >
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/products/add" element={<AddProductPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/categories" element={<CategoryPage />} />
+            <Route path="/categoriesSection" element={<CategorySection    alertBox={alertBox} />} />
+            <Route path="/categories/add" element={<AddCategoryPage alertBox={alertBox} />} />
+            <Route path="/editCategories/:id" element={<EditCategoryPage />} />
+            
+            <Route path="/subCategoriesShow" element={<SubCategoryShow />} />
+            <Route path="/subcategories" element={<SubCategoryPage  />} />
+            <Route path="/subcategories/add" element={<AddSubCategoryPage />} />
+            <Route path="/banners" element={<BannerList />} />
+            <Route path="/home-banners" element={<HomeSlidesPage />} />
+            <Route path="/home-banners/add" element={<AddHomeBannerPage />} />
+            <Route path="/blogs" element={<BlogListPage />} />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="/profile" element={<UserProfile userData={userData} alertBox={alertBox} isAuthenticated={isAuthenticated}  />} />
+            <Route path="*" element={<Navigate to="/" />} />
+
+          </Routes>
+        </Layout>
+       
+      )}
+       </myContext.Provider>
+        <Toaster/>  
+
+    </>
+  );
+}
+export { myContext}
