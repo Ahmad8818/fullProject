@@ -1,0 +1,10 @@
+.zoomProThumbSlider .swiper-slider{height: auto !important ;}
+.zoomProThumbSlider .swiper-button-next{bottom: -50px !important; right: inherit !important; top: inherit !important; width: 100% !important ;
+height: 30px !important; border-radius: 0px !important;}
+.zoomProThumbSlider .swiper-button-prev{ right: inherit !important; top: 20px !important; width: 100% !important ;
+height: 30px !important; border-radius: 0px !important;
+}
+.zoomProThumbSlider .swiper-button-next::after{transform: rotate(90deg) !important;}
+.zoomProThumbSlider .swiper-button-prev::after{transform: rotate(90deg) !important;}
+/* .zoomProThumbSlider .swiper-slide .item {opacity: 0.3 !important;}
+.zoomProThumbSlider .swiper-slide-active .item11{opacity: 1 !important;} */

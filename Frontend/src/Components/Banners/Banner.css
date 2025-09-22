@@ -1,0 +1,25 @@
+/* .homeCatSlider {overflow: inherit !important;} */
+.addBannerSlider .swiper-button-prev,
+.addBannerSlider .swiper-button-next {
+  width: 30px ;
+  height: 30px ;
+  min-width: 30px ; 
+  top: 55%;
+}
+.addBannerSlider .swiper-button-prev:after,
+.addBannerSlider .swiper-button-next:after {
+  font-size: 18px !important;
+}
+.addBannerSlider .swiper-button-prev {
+  left: 0px !important;
+}
+.addBannerSlider .swiper-button-next {
+  right: 0px !important;
+}
+ .addBannerSlider { border: 1px solid rgba(0,0,0,0.1);}
+.addBannerSlider .swiper-button-prev:hover , .swiper-button-next:hover{ background-color: #ff5252 !important;}
+.addBannerSlider .swiper-button-prev:hover::after ,.addBannerSlider .swiper-button-next:hover::after {color: #fff !important; }
+
+
+/* Bannerboxv2 */
+/* .bannerBoxV2 img {height: 210px;} */

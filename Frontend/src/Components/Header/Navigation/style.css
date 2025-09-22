@@ -1,0 +1,14 @@
+nav ul button{
+    text-transform: capitalize !important;
+}
+nav ul button:hover {
+background: none !important;
+}
+.menu  li .submenu {visibility: hidden ; z-index: 1000;}
+.menu li:hover .submenu {opacity: 1 !important; visibility: inherit ;}
+
+.menu  li .submenu li .submenu {opacity: 0; visibility: hidden;}
+.menu  li .submenu li:hover .submenu{opacity: 1; visibility: inherit;}
+
+
+

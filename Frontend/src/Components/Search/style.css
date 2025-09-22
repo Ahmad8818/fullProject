@@ -1,0 +1,8 @@
+.searchBox{
+    /* background-color: aqua; */
+    padding-left: 1rem;
+    text-decoration-color: grey;
+}
+.searchBox input::-webkit-input-placeholder{
+    color: grey;
+}
