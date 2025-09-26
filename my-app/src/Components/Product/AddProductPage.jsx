@@ -1,112 +1,206 @@
-import React, { useContext, useState } from 'react'
-import AddIcon from '@mui/icons-material/Add';
-import { Button, FormControl, InputLabel, MenuItem, Rating, Select, TextField, Typography } from '@mui/material';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { myContext } from '../../App';
-import { deleteImages, postData, postImages } from '../../utils/api';
+import React, { useContext, useState } from "react";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  Button,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Rating,
+  Select,
+  TextField,
+  Typography,
+} from "@mui/material";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { myContext } from "../../App";
+import { deleteImages, postData, postImages } from "../../utils/api";
 import { CiCircleRemove } from "react-icons/ci";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
+import CircularProgress from '@mui/material/CircularProgress';
 
 const AddProductPage = ({ onBackClick }) => {
   const context = useContext(myContext);
-    const [productName, setProductName] = useState('');
-  const [productDescription, setProductDescription] = useState('');
-  const [productCategory, setProductCategory] = useState('');
-  const [productSubCategory, setProductSubCategory] = useState('');
-  const [productThirdLevelCategory, setProductThirdLevelCategory] = useState('');
-  const [productPrice, setProductPrice] = useState('');
-  const [productOldPrice, setProductOldPrice] = useState('');
-  const [isFeatured, setIsFeatured] = useState(false);
-  const [productStock, setProductStock] = useState('');
-  const [productBrand, setProductBrand] = useState('');
-  const [productDiscount, setProductDiscount] = useState('');
+  const navigate = useNavigate();
+
+  const [preview, setPreview] = useState([]);
+  const [uploading, setUploading] = useState(false);
   const [productRams, setProductRams] = useState([]);
   const [productWeight, setProductWeight] = useState([]);
   const [productSize, setProductSize] = useState([]);
-  const [productRating, setProductRating] = useState(0);
-  const [productImage, setProductImage] = useState(null);
-  const [preview,setPreview] = useState([])
-  const [loading, setIsLoading] = useState(false);
-  const selectedImages = [];
-  const [uploading, setuploading] = useState(false)
-  
- const [formData , setFormData] = useState({
-    name:"",
-    description:"",
-    images:[],
-    brand:"",
-    price:"",
-    oldPrice:"",
-    catName:"",
-    catId:"",
-    subCat:"",
-    subCatId:"" ,
-    // parentCatName:"",
-    thirdSubCat:"",
-    thirdSubCatId:"",
-    // category:"",
-    countInStock:"",
-    rating:"",
-    isFeatured:false,
-    discount:"",
-    proCatRam:[],
-    size:[],
-    productWeight:[],
-  })
+  const [productCategory, setProductCategory] = useState("");
+  const [productSubCategory, setProductSubCategory] = useState("");
+  const [productThirdLevelCategory, setProductThirdLevelCategory] = useState("");
+  const [isFeatured, setIsFeatured] = useState(false);
+   const [productImage, setProductImage] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    images: [],
+    brand: "",
+    price: "",
+    oldPrice: "",
+    category:"",
+    catName: "",
+    catId: "",
+    subCat: "",
+    subCatId: "",
+    thirdSubCat: "",
+    thirdSubCatId: "",
+    countInStock: "",
+    rating: "",
+    isFeatured: false,
+    discount: "",
+    proCatRam: [],
+    size: [],
+    productWeight: [],
+  });
+
+  const onChangeInput = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleChangeProCat = (e) => {
+    const selectedId = e.target.value;
+    setProductCategory(selectedId);
+    setFormData((prev) => ({
+      ...prev,
+      catId: selectedId,
+    }));
+    setFormData((prev) => ({
+      ...prev,
+      category: selectedId,
+    }));
+  };
+
+  const selectCatByName = (name) =>
+    setFormData((prev) => ({ ...prev, catName: name }));
+
+  const handleChangeProSubCat = (e) => {
+    const selectedId = e.target.value;
+    setProductSubCategory(selectedId);
+    setFormData((prev) => ({
+      ...prev,
+      subCatId: selectedId,
+    }));
+  };
+
+  const selectSubCatByName = (name) =>
+    setFormData((prev) => ({ ...prev, subCat: name }));
+
+  const handleChangeProThirdCat = (e) => {
+    const selectedId = e.target.value;
+    setProductThirdLevelCategory(selectedId);
+    setFormData((prev) => ({
+      ...prev,
+      thirdSubCatId: selectedId,
+    }));
+  };
+
+  const selectThirdCatByName = (name) =>
+    setFormData((prev) => ({ ...prev, thirdSubCat: name }));
+
+  const handleChangeIsFeatured = (e) => {
+    const selected = e.target.value === "true";
+    setIsFeatured(selected);
+    setFormData((prev) => ({
+      ...prev,
+      isFeatured: selected,
+    }));
+  };
+
+  const handleChangeProRams = (event) => {
+    const {
+      target: { value },
+    } = event;
+    const selected = typeof value === "string" ? value.split(",") : value;
+    setProductRams(selected);
+    setFormData((prev) => ({
+      ...prev,
+      proCatRam: selected,
+    }));
+  };
+
+  const handleChangeProWeight = (event) => {
+    const selected =
+      typeof event.target.value === "string"
+        ? event.target.value.split(",")
+        : event.target.value;
+    setProductWeight(selected);
+    setFormData((prev) => ({
+      ...prev,
+      productWeight: selected,
+    }));
+  };
+
+  const handleChangeProSize = (event) => {
+    const selected =
+      typeof event.target.value === "string"
+        ? event.target.value.split(",")
+        : event.target.value;
+    setProductSize(selected);
+    setFormData((prev) => ({
+      ...prev,
+      size: selected,
+    }));
+  };
+
+  const handleChangeProRating = (e) => {
+    setFormData((prev) => ({
+      ...prev,
+      rating: e.target.value,
+    }));
+  };
+
   const onChangeFile = async (e, apiEndPoint) => {
     try {
-      // setPreview([])
-     const files = e.target.files
-    setuploading(true)
-  const formData1 = new FormData();
-  
-  for(let i = 0 ; i < files.length; i++){
-    if(files[i] &&  
-      (
-        files[i].type === 'image/jpeg' ||
-        files[i].type === 'image/jpg' ||
-        files[i].type === 'image/png' ||
-        files[i].type === 'image/webp' 
-      )){
-        const file = files[i];
-        selectedImages.push(file)
-        formData1.append('images', file)
-        
-        postImages(apiEndPoint, formData1).then((res)=>{
-          setuploading(false)
-          // setPreview(res?.data?.images)
-          if (res?.data?.images?.length > 0) {
-                setPreview((prev) => [...prev, ...res.data.images]);
-                setFormData((prev) => ({
-              ...prev,
-              images: [...prev.images, ...res.data.images], 
-            }));
-              }
-          
-        })
-        
-      }else{
-       context?.alertBox("error","please select a valid jpg & png image file ")
-        setuploading(false)
-        return false;
-      
+      const files = e.target.files;
+      setUploading(true);
+      const formData1 = new FormData();
+
+      for (let i = 0; i < files.length; i++) {
+        if (
+          files[i] &&
+          ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+            files[i].type
+          )
+        ) {
+          formData1.append("images", files[i]);
+        } else {
+          context?.alertBox(
+            "error",
+            "Please select a valid jpg, png, or webp image file"
+          );
+          setUploading(false);
+          return;
+        }
       }
-  }
+
+      const res = await postImages(apiEndPoint, formData1);
+      setUploading(false);
+
+      if (res?.data?.images?.length > 0) {
+        setPreview((prev) => [...prev, ...res.data.images]);
+        setFormData((prev) => ({
+          ...prev,
+          images: [...prev.images, ...res.data.images],
+        }));
+      }
     } catch (error) {
-      console.log(error)
+      console.error(error);
+      setUploading(false);
     }
-  }
+  };
+
   const removeImage = async (image, index) => {
     try {
-      //  First remove from Cloudinary
       const res = await deleteImages(`/api/product/deleteImage?img=${image}`);
-      console.log(res.data);
-  
       if (res.data?.result?.result === "ok") {
-        //  Then remove from preview state so <img> doesn't show
         setPreview((prev) => prev.filter((_, i) => i !== index));
-  
-        //  Also update formData images
         setFormData((prev) => ({
           ...prev,
           images: prev.images.filter((_, i) => i !== index),
@@ -118,133 +212,45 @@ const AddProductPage = ({ onBackClick }) => {
       console.error("Error deleting image:", error);
     }
   };
-  const setPreviewFun = (previewArr) => {
-    setPreview(previewArr)
-    setFormData(()=>({
-      ...preview,
-      images:previewArr
-    }))
-  };
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setProductImage(e.target.files[0]);
-    }
-  };
-  const navigate = useNavigate();
-const onChangeInput = (e) =>{
-    const {name , value} = e.target
-         setFormData((prev)=>{
-              return {
-                ...prev,
-                [name]: value
-              }
-            })
-          }
-  
-const handleChangeProCat = (e)=>{
-  setProductCategory(e.target.value);
-  formData.catId = e.target.value
-}
-const selectCatByName = (name)=>{
-   formData.catName = name}
-const handleChangeProSubCat = (e)=>{
-  setProductSubCategory(e.target.value);
-  formData.subCatId = e.target.value
-}
-const selectSubCatByName = (name)=>{
-   formData.subCat = name}
-const handleChangeProThirdCat = (e)=>{
-  setProductThirdLevelCategory(e.target.value);
-  formData.thirdSubCatId = e.target.value
-}
-const selectThirdCatByName = (name)=>{
-   formData.thirdSubCat = name}
-const handleChangeIsFeatured = (e)=>{
-   setIsFeatured(e.target.value);
-   formData.isFeatured = e.target.value
 
-}   
-// const handleChangeProRams = (e)=>{
-//   const{
-//     target:{value},
-//   } = e;
-//   setProductRams(typeof value === "string" ? value.split(",") : value )
-//   formData.proCatRam= value
-//   // setProductRams(e.target.value)
-
-// }
-const handleChangeProRams = (e) => {
-  const { target: { value } } = e;
-  const selected = typeof value === "string" ? value.split(",") : value;
-
-  setProductRams(selected);
-
-  setFormData((prev) => ({
-    ...prev,
-    proCatRam: selected,  // ✅ Properly updates state
-  }));
-};
-
-const handleChangeProWeight =(e)=>{
-  const{
-    target:{value},
-  } = e;
-  setProductWeight(typeof value === "string" ? value.split(",") : value )
-    formData.productWeight= value
-
-}
-const handleChangeProSize =(e)=>{
-const{
-    target:{value},
-  } = e;
-  setProductSize(typeof value === "string" ? value.split(",") : value )
-    formData.size= value
-
-}
-const handleChangeProRating = (e)=>{
-  setFormData(()=>(
-     {
-          ...formData,
-        rating: e.target.value
-     }
-  ))
-}
-const handleSubmit = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-postData(`/api/product/createProduct`,formData).then((res)=>{
-console.log(res)
-if(res?.error === false){
-  context.alertBox("success", res?.message)
-// navigate("/products")
+// if (formData.name === ""){
+//     context.alertBox("error", "please enter Product Name");
+// }
+if (preview?.length === 0){
+    context.alertBox("error", "please select Product images");
+    setIsLoading(false)
 }
-})    
-  };
-  // Mock data for categories, brands, rams, etc.
-  const categories = ['Electronics', 'Fashion', 'Groceries'];
-  const subCategories = {
-    'Electronics': ['Smartphones', 'Laptops', 'Wearables'],
-    'Fashion': ['Men\'s Clothing', 'Women\'s Clothing'],
-    'Groceries': ['Fruits', 'Vegetables'],
-  };
-  const thirdLevelCategories = {
-    'Smartphones': ['Android', 'iOS'],
-    'Laptops': ['Windows', 'Mac'],
-  };
-  const brands = ['Samsung', 'Apple', 'Dell'];
-  const rams = ['4GB', '8GB', '16GB', '32GB'];
-  const weights = ['Light', 'Medium', 'Heavy'];
-  const sizes = ['Small', 'Medium', 'Large', 'XL'];
 
-  const availableSubCategories = subCategories[productCategory] || [];
-  const availableThirdLevelCategories = thirdLevelCategories[productSubCategory] || [];
+
+
+    // setIsLoading(true)
+    console.log(" Submitting Form Data:", formData);
+    postData(`/api/product/createProduct`, formData).then((res) => {
+      if (res?.error === false) {
+        context.alertBox("success", res?.message);
+        setTimeout(()=>{
+        setIsLoading(false)
+        navigate("/products");
+
+        },1000)
+
+      }
+    });
+  };
+
+  const rams = ["4GB", "8GB", "16GB", "32GB"];
+  const weights = ["Light", "Medium", "Heavy"];
+  const sizes = ["Small", "Medium", "Large", "XL"];
 
   return (
-     <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">
+   <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">
       <div className="flex justify-between items-center !mb-6">
         <h3 className="text-2xl font-semibold text-gray-800">Add Product</h3>
         <Button
           variant="outlined"
-          onClick={onBackClick}
+          onClick={()=> navigate("/productsSection")}
           sx={{
             py: 1,
             px: 2,
@@ -300,7 +306,7 @@ if(res?.error === false){
             
           </FormControl>
           {/* proSubCategory */}
-          <FormControl fullWidth variant="outlined" margin="normal" required>
+          <FormControl fullWidth variant="outlined" margin="normal" >
             <InputLabel>Product Sub Category</InputLabel>
             { 
             context?.catData?.children !== 0 && 
@@ -371,6 +377,7 @@ if(res?.error === false){
             variant="outlined"
             type="number"
             name='oldPrice'
+            required
           value={formData.oldPrice}
           onChange={onChangeInput}
             margin="normal"
@@ -408,23 +415,9 @@ if(res?.error === false){
           value={formData.brand}
           onChange={onChangeInput}
             margin="normal"
-            required
             sx={{ borderRadius: '8px' }}
           />
-          {/* <FormControl fullWidth variant="outlined" margin="normal">
-            <InputLabel>Product Brand</InputLabel>
-            <Select
-              value={productBrand}
-              label="Product Brand"
-              onChange={(e) => setProductBrand(e.target.value)}
-              sx={{ borderRadius: '8px' }}
-            >
-              <MenuItem value=""><em>Select Brand</em></MenuItem>
-              {brands.map((brand) => (
-                <MenuItem key={brand} value={brand}>{brand}</MenuItem>
-              ))}
-            </Select>
-          </FormControl> */}
+          
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
@@ -433,9 +426,11 @@ if(res?.error === false){
             variant="outlined"
             type="number"
            name='discount'
+           required
           value={formData.discount}
           onChange={onChangeInput}
             margin="normal"
+            
             sx={{ borderRadius: '8px' }}
           />
           {/*productRams*/}
@@ -492,6 +487,7 @@ if(res?.error === false){
           <Typography component="legend">Product Rating</Typography>
           <Rating
             name="product-rating"
+            required
             defaultValue={1}
             // value={productRating}
             onChange={ handleChangeProRating}
@@ -507,13 +503,11 @@ if(res?.error === false){
               <CloudUploadIcon sx={{ fontSize: 40, color: 'text.secondary' }} />
               <p className="mt-2 text-sm text-gray-500">Image Upload</p>
             </label>
-            {/* <input id="product-image-upload" type="file" className="hidden" onChange={handleFileChange} /> */}
              <input
               id="product-image-upload"
               type="file"
               accept="image/*"
               className="hidden"
-              // onChange={onChangeFile}
                onChange={(e)=>{
                   onChangeFile(e, "/api/product/uploadImages")
                  }}
@@ -568,7 +562,13 @@ if(res?.error === false){
               textTransform: 'none',
             }}
           >
-            Add Product
+           {
+                         isLoading === true ?
+                           <CircularProgress color="inherit" />
+                         :
+                           'Add product'
+           
+                       }
           </Button>
         </div>
       </form>
@@ -576,11 +576,8 @@ if(res?.error === false){
 
       
     </section>
+    
   );
-}
+};
 
-
-
- 
-
-export default AddProductPage
+export default AddProductPage;

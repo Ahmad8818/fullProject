@@ -1,9 +1,9 @@
 import { Router} from "express";
 import upload from "../MiddleWare/multer.js";
 import auth from "../MiddleWare/auth.js";
-import { createProduct, deleteProduct, getAllFeaturedProduct, getAllProduct, getAllProductByCatId, getAllProductByCatName, getAllProductByPrice, getAllProductByRating, getAllProductBySubCatId, getAllProductBySubCatName, getAllProductByThirdLevelCatId, getAllProductByThirdLevelCatName, getProductsCount, getSingleProduct, removeImageFromCloudnairy, updateProduct, uploadProductImages } from "../Controllers/productController.js";
+import { createProduct, deleteAllProduct, deleteProduct, getAllFeaturedProduct, getAllProduct, getAllProductByCatId, getAllProductByCatName, getAllProductByPrice, getAllProductByRating, getAllProductBySubCatId, getAllProductBySubCatName, getAllProductByThirdLevelCatId, getAllProductByThirdLevelCatName, getProductsCount, getSingleProduct, removeImageFromCloudnairy, updateProduct, uploadProductImages } from "../Controllers/productController.js";
 const productRouter = Router()
-productRouter.post('/uploadImages',auth, upload.array('images',2), uploadProductImages )
+productRouter.post('/uploadImages',auth, upload.array('images'), uploadProductImages )
 productRouter.post('/createProduct', auth, createProduct)
 productRouter.get('/getAllProduct', getAllProduct)
 productRouter.get('/getAllProductBYCatId/:id', getAllProductByCatId)
@@ -17,6 +17,7 @@ productRouter.get('/getAllProByRating', getAllProductByRating)
 productRouter.get('/getProCount', getProductsCount)
 productRouter.get('/getAllfeaturedPro', getAllFeaturedProduct)
 productRouter.delete('/deleteImage',auth,removeImageFromCloudnairy)
+productRouter.delete('/deleteAllProduct',deleteAllProduct)
 productRouter.delete('/:id', deleteProduct)
 productRouter.get('/:id', getSingleProduct)
 

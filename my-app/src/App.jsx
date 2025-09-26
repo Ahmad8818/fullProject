@@ -25,6 +25,9 @@ import CategorySection from "./Components/CategorySection";
 import EditCategoryPage from "./Pages/EditCategoryPage ";
 import { createContext } from 'react'
 import SubCategoryShow from "./Pages/SubCategoryShow";
+import ProductsSection from "./Components/ProductsSection";
+import EditProductPage from "./Components/Product/EditProductPage";
+import ProductDetail from "./Components/ProductDetail/index";
 
 
 
@@ -157,6 +160,10 @@ const handleEditCategory = (categoryId) => {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/add" element={<AddProductPage />} />
+            <Route path="/productsSection" element={<ProductsSection />} />
+            <Route path="/editProduct/:id" element={<EditProductPage />} />
+            <Route path='/productDetail/:id' exact={false} element={<ProductDetail/>} ></Route>
+
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/categories" element={<CategoryPage />} />
             <Route path="/categoriesSection" element={<CategorySection    alertBox={alertBox} />} />

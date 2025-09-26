@@ -87,6 +87,10 @@ const productSchema = new  mongoose.Schema({
         type:String,
         default:null
     }],
+    sale:{
+     type:Number,
+     default:0
+    },
     dateCreated:{
         type:Date,
         default:Date.now,

@@ -1,3 +1,37 @@
 @import "tailwindcss";
 
 
+.productContent .actions button {
+  min-width: 40px !important; 
+  height: 30px !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  color:  rgba(0, 0, 0, 0.7) !important;
+  }
+
+  .btn-org{background: #ff5252 !important;
+          color: #fff !important;
+          font-weight: 500 !important;
+          font-size: 16px !important;
+          padding: 7px 15px !important;
+          margin-top: 10px !important;
+}
+.btn-org:hover{ background-color: rgba(0, 0, 0, 0.87) !important;}
+
+.btn-org2{ 
+  background: rgba(247,247,247)!important;
+  border: 1px solid #ff5252 !important;
+  color: #ff5252 !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+   padding: 5px 16px !important;
+   margin-top: 10px !important;
+}
+.btn-org2:hover{
+  background: black !important;
+  color: #fff !important;
+  border: 1px solid black !important;
+ font-weight: 500 !important;
+  font-size: 16px !important;
+   padding: 5px 16px !important;
+   margin-top: 10px !important; 
+}
