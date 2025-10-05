@@ -3,8 +3,19 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import { Navigation ,Autoplay } from 'swiper/modules';
+import { useEffect } from 'react';
+import { getData } from '../../../../my-app/src/utils/api';
+import { useState } from 'react';
 
 const homeSlider = () => {
+   const [slideData,setSlideData] = useState([])
+useEffect(()=>{
+   getData("/api/slide/").then((res)=>{
+      setSlideData(res?.data)
+   })
+},[])
+
+
   return (
     
      <div className="homeSlider !py-4 ">
@@ -19,7 +30,18 @@ const homeSlider = () => {
           speed={800}
           loop={true} 
         className="mainSlider mySwiper  ">
-        <SwiperSlide>
+         {
+            slideData.length !== 0 && slideData.map((slide, ind)=>{
+               return(
+                 <SwiperSlide>
+          <div className="item rounded-[20px] overflow-hidden   " key={ind}>
+          <img src={slide?.images} alt={`images${ind}`} className='w-full' />
+           </div>
+        </SwiperSlide> 
+               )
+            }) 
+         }
+        {/* <SwiperSlide>
           <div className="item rounded-[20px] overflow-hidden  ">
           <img src="https://serviceapi.spicezgold.com/download/1748955883517_NewProject(6).jpg" alt="img1" className='w-full' />
            </div>
@@ -42,7 +64,7 @@ const homeSlider = () => {
           <img src="https://serviceapi.spicezgold.com/download/1748955943280_1723967638078_slideBanner1.6bbeed1a0c8ffb494f7c.jpg" alt="img1" className='w-full' />
            </div>
          
-        </SwiperSlide>
+        </SwiperSlide> */}
         
       </Swiper>
       </div>

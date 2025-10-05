@@ -33,16 +33,25 @@ const Transition = forwardRef(function Transition(props, ref) {
   
 const [isLogin, setIsLogin] =useState(false);
 const apiUrl = import.meta.env.VITE_API_URL;
-const [openProductDetailModal, setOpenProductDetailModal] = useState(false);
+const [openProductDetailModal, setOpenProductDetailModal] = useState({
+  open:false,
+  item:{}
+});
 const [fullWidth, setFullWidth] = React.useState(true);
 const [maxWidth, setMaxWidth] = React.useState('lg');
 const [userData , setUserData] = useState(null)
   // const handleClickOpen = () => {
   //   setOpenProductDetailModal(true);
   // };
-
+const [catData , setCatData] = useState([])
 const [openCartPannel, setOpenCartPannel] = useState(false);
-
+ const getCategory =  async () => {
+    const res = await getData(`/api/category/`).then((res)=>{
+      setCatData(res?.data)
+      console.log( "app.js",res?.data)
+    })
+  }
+  
   useEffect(()=>{
    const token = localStorage.getItem("accessToken")
    if(token !==undefined && token !== null && token !== ""){
@@ -54,8 +63,8 @@ const [openCartPannel, setOpenCartPannel] = useState(false);
         if(res?.response?.data?.message === "jwt expired"  ){
            localStorage.removeItem("accessToken")
            localStorage.removeItem("refreshToken")
-          alertBox("error","your session is Closed please login again")
            setIsLogin(false)
+          alertBox("error","your session is Closed please login again")
         }
       }
       if(res?.response?.data?.error === true){
@@ -70,14 +79,23 @@ const [openCartPannel, setOpenCartPannel] = useState(false);
    }else{
     setIsLogin(false)
    }
-
+getCategory();
     },[])
+
   const toggleCartPannel = (newOpen) => () => {
     setOpenCartPannel(newOpen);
   };
-
+const handleOpenProDetail = (status , item) => {
+   setOpenProductDetailModal({
+      open:status,
+      item:item
+    });
+}
   const handleClose = () => {
-    setOpenProductDetailModal(false);
+    setOpenProductDetailModal({
+      open:false,
+      item:{}
+    });
   };
   
   const openAlertBox = (status, msg)=>{
@@ -104,11 +122,14 @@ const alertBox = (type, msg )=>{
   toggleCartPannel,
   openCartPannel,
   openAlertBox,
+  handleOpenProDetail,
   isLogin,
   setIsLogin,
   alertBox,
   setUserData,
   userData,
+  catData,
+  setCatData
   }
 
   return (
@@ -120,7 +141,7 @@ const alertBox = (type, msg )=>{
     <Routes>
       <Route path='/' element={<Home/>} ></Route>
       <Route path='/productListing' exact={false} element={<ProductListing/>} ></Route>
-      <Route path='/productDetail/:id' exact={false} element={<ProductDetail/>} ></Route>
+      <Route path='/productDetail/:id' exact={false} element={<ProductDetail />} ></Route>
       <Route path='/login' exact={false} element={<Login/>} ></Route>
       <Route path='/register' exact={false} element={<Register/>} ></Route>
       <Route path='/verify' exact={false} element={<Verify/>} ></Route>
@@ -139,14 +160,14 @@ const alertBox = (type, msg )=>{
    <Toaster />
 
     <Dialog
-        open={openProductDetailModal}
+        open={openProductDetailModal.open}
         fullWidth={fullWidth}
         maxWidth={maxWidth}
         slots={{
           transition: Transition,
         }}
         keepMounted
-        onClose={handleClose}
+        onClose={  handleClose }
         aria-describedby="alert-dialog-slide-description"
         className='productModal !rounded-md'
       >
@@ -155,17 +176,22 @@ const alertBox = (type, msg )=>{
          <div className="flex items-center w-full prodModalContainer relative  ">
            <Button className=' !w-[45px] !h-[45px] !text-[35px] !min-w-[40px] !rounded-full !text-[black] !absolute  !-top-3
           !-right-4 !bg-[#f1f1f1]  '
-           onClick={handleClose}><IoClose/></Button>
+           onClick={  handleClose}><IoClose/></Button>
 
-          
-          
-          <div className="col1 w-[40%] overflow-hidden ">
-            <ProductZoom/>
+          {
+            openProductDetailModal?.item?.length !== 0 &&
+            <>
+            <div className="col1 w-[40%] overflow-hidden ">
+            <ProductZoom images={openProductDetailModal?.item?.images} />
             
           </div>
           <div className="col2 w-[60%] !py-8 !px-8 productContent ">
-             <ProductContent/>
+             <ProductContent item={openProductDetailModal?.item}/>
           </div>
+            </>
+          }
+          
+          
          </div>
         </DialogContent>
         

@@ -6,7 +6,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import { Navigation  } from 'swiper/modules';
 import './Style.css'
-const ProductZoom = () => {
+const ProductZoom = (props) => {
     const [slideIndex ,setSlideIndex] = useState(0)
     const zoomSlideBig = useRef();
     const zoomSlideSml = useRef();
@@ -32,14 +32,23 @@ zoomSlideBig.current.swiper.slideTo(i)
           direction={'vertical'}
           modules={[Navigation ]}
           className="zoomProThumbSlider homeCatSlider  h-[450px]  overflow-hidden ">
-            <SwiperSlide>
+
+            {
+                props?.images?.map((item ,ind)=>{
+                    return(
+               <SwiperSlide>
                 <div className={`item rounded-md overflow-hidden cursor-pointer group
-               ${slideIndex===0 ? "opacity-100" : "opacity-30"}`} 
-                onClick={()=> goto(0)  }>
-                    <img src="https://serviceapi.spicezgold.com/download/1742462909156_gdgd1.jpg" alt="productdetailzoom" />
+               ${slideIndex===ind ? "opacity-100" : "opacity-30"}`} 
+                onClick={()=> goto(ind)  }>
+                    <img src={item} />
                 </div>
             </SwiperSlide>
-             <SwiperSlide>
+                    )
+                
+                })
+            }
+            
+             {/* <SwiperSlide>
                 <div className={`item rounded-md overflow-hidden cursor-pointer group
                ${slideIndex===1 ? "opacity-100" : "opacity-30"}`}
                 onClick={()=> goto(1)  }>
@@ -66,7 +75,7 @@ zoomSlideBig.current.swiper.slideTo(i)
                 onClick={()=> goto(4)  }>
                     <img src="https://serviceapi.spicezgold.com/download/1742453278959_fgfg1.jpg" alt="productdetailzoom" />
                 </div>
-            </SwiperSlide>
+            </SwiperSlide> */}
             </Swiper>
         </div>
         <div className="zoomContainer w-[85%] h-[500px] overflow-hidden rounded-md ">
@@ -77,12 +86,20 @@ zoomSlideBig.current.swiper.slideTo(i)
           navigation={false} 
          
           className=" ">
-     <SwiperSlide>
+          {
+            props?.images?.map((item , ind)=>{
+                return(
+                         <SwiperSlide>
         <InnerImageZoom 
-        src="https://serviceapi.spicezgold.com/download/1742462909156_gdgd1.jpg"
+        src={item}
         zoomType='hover' zoomScale={1}  />
     </SwiperSlide>
-    <SwiperSlide>
+                )
+      
+            })
+          }  
+     
+    {/* <SwiperSlide>
         <InnerImageZoom 
         src="https://serviceapi.spicezgold.com/download/1742462909158_gdgd2.jpg"
         zoomType='hover' zoomScale={1}  />
@@ -101,7 +118,7 @@ zoomSlideBig.current.swiper.slideTo(i)
         <InnerImageZoom 
         src="https://serviceapi.spicezgold.com/download/1742453278959_fgfg1.jpg"
         zoomType='hover' zoomScale={1}  />
-    </SwiperSlide>
+    </SwiperSlide> */}
             </Swiper>
         </div>
       

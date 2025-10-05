@@ -13,6 +13,9 @@ import productRouter from './Routes/productRoute.js';
 import cartRouter from "./Routes/cartRoute.js"
 import myListRouter from './Routes/myListRoute.js';
 import addressRouter from './Routes/addressRoute.js';
+import homeSlideRouter from './Routes/homeSlideRoute .js';
+import homeBannerRouter from './Routes/homeBannerRoute.js';
+import homeBannerV1Router from './Routes/homeBannerV1Route.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
 app.use(cors());
@@ -36,6 +39,11 @@ app.use('/api/product',productRouter)
 app.use('/api/cart',cartRouter)
 app.use('/api/myList',myListRouter)
 app.use('/api/address',addressRouter)
+app.use('/api/slide',homeSlideRouter)
+app.use('/api/banner',homeBannerRouter)
+app.use('/api/bannerV1',homeBannerV1Router)
+
+
 
 
 

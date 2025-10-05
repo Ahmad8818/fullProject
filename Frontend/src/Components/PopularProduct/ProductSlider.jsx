@@ -21,31 +21,18 @@ const ProductSlider = (props) => {
         navigation={true}
         className="mySwiper !overflow-visible"
       >
-        <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
-       <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
-        <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
-        <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
-        <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
+        {
+            props?.data?.map((item,ind)=>{
+                return(
+               <SwiperSlide key={ind} >
+                     <ProductItems item={item}   />
+              </SwiperSlide>
+                )
+          
+            })
+        }
         
-        <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
-        <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
-        <SwiperSlide>
-            <ProductItems  />
-        </SwiperSlide>
+     
       </Swiper>
 
 </div>

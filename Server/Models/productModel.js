@@ -68,8 +68,8 @@ const productSchema = new  mongoose.Schema({
       default:0
     },
     isFeatured:{
-        type:Boolean,
-        default:false
+        type: Boolean,
+        default: false
     },
    discount:{
         type:Number,
@@ -90,6 +90,19 @@ const productSchema = new  mongoose.Schema({
     sale:{
      type:Number,
      default:0
+    },
+    bannerImages:[{
+     type:String,
+     
+    }],
+    bannerTitle:{
+     type:String,
+     default:null,
+    
+    },
+    isFeaturedBanner:{
+        type: Boolean,
+        default: false
     },
     dateCreated:{
         type:Date,

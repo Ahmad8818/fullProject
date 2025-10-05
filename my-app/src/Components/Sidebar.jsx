@@ -48,7 +48,7 @@ const logout = ()=>{
 
   return (
     <aside
-      className={`bg-white shadow-lg h-full !p-2 rounded-r-lg !transition-all !duration-200 overflow-y-scroll ${
+      className={`bg-white shadow-lg h-full !p-2 rounded-r-lg !transition-all !duration-200 overflow-y-scroll  ${
         isSidebarOpen ? '!w-64' : '!w-0 overflow-hidden'
       } md:w-64`}
     >
@@ -102,19 +102,19 @@ const logout = ()=>{
                 <li>
                   <Button
                     className={subMenuButtonClass('homeBanner')}
-                    onClick={() => onMenuClick("Home Banner List", "/home-banners")}
+                    onClick={() => onMenuClick("Home Slide List", "/Slides")}
                   >
                     <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
-                    Home Banner List
+                    Home Slide List
                   </Button>
                 </li>
                 <li>
                   <Button
                     className={subMenuButtonClass('addHomeBanner')}
-                     onClick={() => onMenuClick("Add Home Banner", "/home-banners/add")}
+                     onClick={() => onMenuClick("Add Home Slide", "/addHomeSlides")}
                   >
                     <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
-                    Add Home Banner Slide
+                    Add Home  Slide
                   </Button>
                 </li>
               </ul>
@@ -215,6 +215,24 @@ const logout = ()=>{
                     Product Upload
                   </Button>
                 </li>
+                <li>
+                  <Button
+                    className={subMenuButtonClass('addProduct')}
+                     onClick={() => onMenuClick("Products List", "/productRam")}
+                  >
+                    <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
+                    Product Ram
+                  </Button>
+                </li>
+                <li>
+                  <Button
+                    className={subMenuButtonClass('addProduct')}
+                     onClick={() => onMenuClick("Products List", "/productWeight")}
+                  >
+                    <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
+                    Product Weight
+                  </Button>
+                </li>
               </ul>
             </Collapse>
           </li>
@@ -262,7 +280,7 @@ const logout = ()=>{
                 <li>
                   <Button
                     className={subMenuButtonClass('bannerList')}
-                     onClick={() => onMenuClick("Banner List", "/home-banners")}
+                     onClick={() => onMenuClick("Banner List", "/banners")}
                   >
                     <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
                     Home Banners List
@@ -274,6 +292,23 @@ const logout = ()=>{
                   >
                     <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
                     Add Home Banner
+                  </Button>
+                </li>
+                <li>
+                  <Button
+                    className={subMenuButtonClass('bannerList')}
+                     onClick={() => onMenuClick("Banner List", "/bannersV2")}
+                  >
+                    <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
+                    Home Banners List V2
+                  </Button>
+                </li>
+                 <li>
+                  <Button className={subMenuButtonClass('addBanner')}
+                   onClick={() => onMenuClick("Banner List", "/home-bannersV2/add")}
+                  >
+                    <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
+                    Add Home Banner V2
                   </Button>
                 </li>
               </ul>

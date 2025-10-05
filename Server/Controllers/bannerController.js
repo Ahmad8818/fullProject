@@ -1,0 +1,284 @@
+import { v2 as cloudinary } from 'cloudinary';
+import fs from 'fs'
+import bannerModel from '../Models/bannerModel.js';
+cloudinary.config({
+  cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
+  api_key :process.env.CLOUDNAIRY_CONFIG_API_KEY,
+  api_secret :process.env.CLOUDNAIRY_CONFIG_API_SECRET,
+  secure:true
+
+})
+var imagesArray = [];
+
+
+export const uploadHomeBannerImages = async (req,res)=>{
+
+try {
+imagesArray = [];
+const image = req.files;
+if (!image){
+  return res.status(401).json({
+    error:true,
+    message :"image is not find"
+  })
+}
+const options ={
+
+use_filename:true,
+unique_filename:false,
+overwrite:false,
+
+};
+const uploadPromises = image.map(async (img) => {
+      const result = await cloudinary.uploader.upload(img.path, options);
+      fs.unlinkSync(`uploads/${img.filename}`); // delete local file
+      return result.secure_url;
+    });
+
+  const uploadedImages =  await Promise.all(uploadPromises);
+return res.status(200).json({
+images:uploadedImages,
+
+message : "images upload successfully",
+
+});
+
+} catch (error) {
+console.error('image not upload :', error);
+return res.status(500).json({
+message: error.message || 'An unexpected error occurred during upload category images  Verification.',
+error: true,
+success: false,
+});
+}
+}
+export const createHomeBanner = async (req,res)=>{
+  try {
+const {images } = req.body;
+
+let slider = new bannerModel({
+    images:images,
+})
+if(!slider){
+    return res.status(401).json({
+        error:true,
+        success:false,
+        message:"HomeSlider  not found "
+    })
+}
+
+slider = await slider.save();
+imagesArray= [];
+return res.status(200).json({
+  message:"Home Slider created",
+  data:slider
+});
+
+  } catch (error) {
+     console.error('images create HomeSlider  :', error); 
+       
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during  create Home Slider  .',
+      error: true,
+      success: false,
+    }); 
+  }
+}
+export const getHomeBanner = async (req,res) => {
+  try {
+    const slide = await bannerModel.find();
+    if(!slide){
+        return res.status(404).json({
+      message:"home Slide not found",
+      error:true,
+      success:false
+        })
+    }
+   
+    return res.status(200).json({
+      error:false,
+      success:true,
+      data:slide
+    })
+  } catch (error) {
+     console.error('get category  :', error); 
+       
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during  get category  .',
+      error: true,
+      success: false,
+    }); 
+  }
+}
+export const getBannerById = async (req,res) => {
+  try {
+    const slide = await bannerModel.findById(req.params.id);
+     
+ if (!slide){
+  res.status(500).json({
+    message: " the slide with the given id was not found",
+    success:false,
+    error:true
+  })
+ }  
+  return res.status(200).json({
+      message:   'the slide with the given id  found  .',
+      error: false,
+      success: true,
+      data:slide
+    }); 
+  } catch (error) {
+   
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during  get category Count  .',
+      error: true,
+      success: false,
+    }); 
+  }
+}
+export const removeImageFromCloudnairy = async (req, res) => {
+  try {
+    const imageUrl = req.query.img;
+
+    // Check if imageUrl is provided
+    if (!imageUrl) {
+      return res.status(400).json({ message: "Image URL is missing." });
+    }
+
+    // Extract the image public ID from the URL
+    // The public ID is the last part of the URL before the file extension
+    const urlParts = imageUrl.split('/');
+    const publicIdWithExtension = urlParts[urlParts.length - 1];
+    const publicId = publicIdWithExtension.split('.')[0];
+    
+    // Use the public ID to delete the image from Cloudinary
+    const response = await cloudinary.uploader.destroy(publicId);
+
+    if (response.result === 'ok') {
+      return res.status(200).json({
+        message: 'Image successfully deleted from Cloudinary.',
+        result: response,
+      });
+    } else {
+      return res.status(404).json({
+        message: 'Image not found on Cloudinary.',
+        result: response,
+      });
+    }
+
+  } catch (error) {
+    console.error('Error deleting image from Cloudinary:', error);
+    return res.status(500).json({
+      message: 'An internal server error occurred while deleting the image.',
+      error: error.message,
+    });
+  }
+};
+export const deleteHomeBanner = async (req, res) => {
+  try {
+    const slide = await bannerModel.findById(req.params.id);
+
+    if (!slide) {
+      return res.status(404).json({
+        message: "slide not found",
+        success: false,
+      });
+    }
+
+    //  Delete category images (Cloudinary)
+    if (slide.images && slide.images.length > 0) {
+      for (const imgUrl of slide.images) {
+        const urlArr = imgUrl.split("/");
+        const image = urlArr[urlArr.length - 1];
+        const imageName = image.split(".")[0];
+
+        await cloudinary.uploader.destroy(imageName);
+      }
+    }
+
+    
+    await bannerModel.findByIdAndDelete(req.params.id);
+return  res.status(200).json({
+      success: true,
+      message: "Home Slide deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting slide:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while deleting the slide.",
+      error: error.message,
+    });
+  }
+};
+export const deleteAllHomeBanner = async (req,res) => {
+ 
+const {ids} = req.body
+if(!ids || !Array.isArray(ids)){
+  return res.status(400).json({
+    error:true,
+    success:false,
+    message:"delete All ProductS ids not found"
+  })
+  
+}
+for(let i = 0; i < ids?.length ; i++ ){
+  const slide =  await bannerModel.findById(ids[i])
+  const images = slide.images;
+let img = "" ;
+for (img of images){
+  const imgUrl = img;
+  const urlArr = imgUrl.split("/");
+  const image = urlArr[urlArr.length - 1];
+  const imageName = image.split(".")[0];
+  if(imageName){
+    cloudinary.uploader.destroy(imageName, (err, result)=>{
+
+    })
+  }
+}
+}
+ try {
+await bannerModel.deleteMany({ _id: {$in : ids}})
+return res.status(200).json({
+  message :"All Home Slider Delete Successfully",
+  error:false,
+  success:true
+})
+
+} catch (error) {
+     console.error("Error get in deleteAllHomeSlide:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while deleteAllHomeSlide.",
+      error: error.message,
+    });
+  }
+}
+export const updateHomeBanner = async (req,res) => {
+  try {
+      const { images} = req.body
+  const slide = await bannerModel.findByIdAndUpdate(
+    req.params.id,{
+      images:imagesArray.length>0 ? imagesArray[0]: images,
+    },
+    { new: true }
+  );
+  if(!slide){
+    return res.status(401).json({
+    message:"slide can't be Updated",
+    success:false
+    })
+  }
+  imagesArray = [];
+  return res.status(200).json({
+    message:"slide can be Updated",
+    success:true,
+    data:slide
+  })
+}catch (error) {
+    console.error("Error update category:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while updating the category.",
+      error: error.message,
+    });
+  }
+}

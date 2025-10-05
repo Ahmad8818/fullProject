@@ -3,17 +3,17 @@ import ProductZoom from '../../Components/ProductZoom'
 import ProductSlider from '../../Components/PopularProduct/ProductSlider';
 import Review from './Review';
 import ProductContent from './ProductContent';
-const ProductDetail = () => {
+const ProductDetail = (props) => {
 const [activeTab,setAvtiveTab] =useState(0)
    return (
     <>
     <section className='!py-5 bg-white  '>
 <div className="container flex gap-4 items-center   ">
     <div className="productZoomContainer w-[40%]   overflow-hidden  ">
-     <ProductZoom/>
+     <ProductZoom />
     </div>
      <div className="productContent w-[60%] h-[70vh] overflow-hidden !pr-10 !ms-5 !pl-7 ">
-      <ProductContent/>
+      <ProductContent   />
 
      </div>
     {/* <div className="productContent w-[60%] h-[70vh] overflow-hidden !pr-10 !ms-5 !pl-7 ">

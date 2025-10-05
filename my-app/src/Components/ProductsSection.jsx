@@ -9,16 +9,14 @@ import {
   Select,
   TextField,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+import CircularProgress from '@mui/material/CircularProgress';
  import { FaPlus, FaSearch, FaEdit, FaTrashAlt, FaStar, FaRegStar } from 'react-icons/fa';
 import {  deleteAllData, deleteData, getData } from "../utils/api";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { myContext } from "../App";
 import { TbEyeShare } from "react-icons/tb";
 
-const ProductsSection = ({ onAddProductClick }) => {
+const ProductsSection = () => {
   const [formData,setFormData] = useState([])
   const [products, setProducts] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -26,23 +24,20 @@ const ProductsSection = ({ onAddProductClick }) => {
   const [subCategoryFilter, setSubCategoryFilter] = useState("");
   const [thirdLevelSubCategoryFilter, setThirdLevelSubCategoryFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedProducts, setSelectedProducts] = useState([]);
   const [sortedIds, setSortedIds] = useState([]);
-
+const [loading , setIsLoading]= useState(false)
   const context = useContext(myContext)
   const {id} = useParams();
-const [del , setDel] = useState(false)
-// useEffect(()=>{
-// getProducts();
-// // getAllProducts();
-// },[])
+
 const getProducts = async () => {
+
   getData("/api/product/getAllProduct").then((res)=>{
     setProducts(res?.products || []);
     
 })
 }
 const getAllProducts = async () => {
+  setIsLoading(true)
   getData("/api/product/getAllProduct").then((res)=>{
     let productArr = []
     if(res?.success === true){
@@ -52,7 +47,7 @@ const getAllProducts = async () => {
 
       }
 setProducts(productArr || []);
-console.log("check Box",productArr)
+setIsLoading(false)
 
     }
 })
@@ -70,8 +65,8 @@ const handleSelectAll = (e) => {
     ));
     setProducts(updateItems)   
     if(isChecked){
-      const ids = updateItems.map((items)=> items._id).sort((a, b)=> a - b);
-      // const ids = updateItems.map((item) => String(item._id)).sort((a, b) => a - b);
+      // const ids = updateItems.map((items)=> items._id).sort((a, b)=> a - b);
+      const ids = updateItems.map((item) => String(item._id)).sort((a, b) => a - b);
 
       console.log(ids)
       setSortedIds(ids)
@@ -93,28 +88,7 @@ const handleSelectAll = (e) => {
     );
   });
 
-  // Select all toggle done
-//   const handleSelectAll = (e) => {
-    
-//     if (e.target.checked) {
-//       setSelectedProducts(filteredProducts.map((p) => p._id));
-// console.log( "selectet",selectedProducts)
-      
-       
-      
-//     } else {
-//       setSelectedProducts([]);
-//     }
-//   };
-  
 
-  
-// done
-  // const handleSelectOne = (id) => {
-  //   setSelectedProducts((prev) =>
-  //     prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
-  //   );
-  // };
   const handleSelectOne = (e, id ,  index) => {
     const updateItems = products.map((item)=>
     item._id === id ? {...item,checked : !item.checked} :item
@@ -124,7 +98,7 @@ const selectedIds = updateItems
 .filter((item)=>item.checked)
 .map((item)=>item._id)
 .sort((a,b)=>a - b)
-setSortedIds(sortedIds)
+setSortedIds(selectedIds)
 console.log(selectedIds)
 
 
@@ -149,9 +123,7 @@ const handleDeleteAll = async () => {
     alert("No products selected");
     return;
   }
-
-  
-  try {
+ try {
    deleteAllData(`/api/product/deleteAllProduct`, {ids : sortedIds }).then((res)=>{
    getProducts();
    setSortedIds([]);
@@ -162,37 +134,24 @@ const handleDeleteAll = async () => {
     // alert("Error deleting products");
   }
 };
-// const handleChangeProCat = (e) => {
-//     const selectedId = e.target.value;
-//     setCategoryFilter(selectedId);
-//     // setFormData((prev) => ({
-//     //   ...prev,
-//     //   catId: selectedId,
-//     // }));
-//     // setFormData((prev) => ({
-//     //   ...prev,
-//     //   category: selectedId,
-//     // }));
-//     getData(`/api/product/getAllProductBYCatId/${selectedId}`).then((res)=>{
-//  if(res?.success){ // <-- FIX: use success
-//       setProducts(res?.products || []);
-//     } else {
-//       setProducts([]); // clear products if no match
-//     }
-//     })
-//   };
+
+
  const handleChangeProCat = async (e) => {
   const selectedId = e.target.value;
   setCategoryFilter(selectedId);
-
+setSubCategoryFilter("")
+setThirdLevelSubCategoryFilter("")
   if (!selectedId) {
     getProducts(); 
     return;
   }
-
+setIsLoading(true)
   const res = await getData(`/api/product/getAllProductBYCatId/${selectedId}`);
   if (res?.success) {
     setProducts(res?.products || []);
+   setTimeout(()=>{
+setIsLoading(false)
+      },300)
   } else {
     setProducts([]);
   }
@@ -203,14 +162,21 @@ const handleDeleteAll = async () => {
 const handleChangeProSubCat = async (e) => {
     const selectedId = e.target.value;
      setSubCategoryFilter(selectedId);
+     setCategoryFilter("")
+     setThirdLevelSubCategoryFilter("")
      if (!selectedId) {
     getProducts(); 
     return;
   }
+setIsLoading(true)
 
   const res = await getData(`/api/product/getAllProductBYSubCatId/${selectedId}`);
   if (res?.success) {
     setProducts(res?.products || []);
+setTimeout(()=>{
+setIsLoading(false)
+      },300)
+
   } else {
     setProducts([]);
   }
@@ -223,14 +189,21 @@ const handleChangeProSubCat = async (e) => {
   const handleChangeProThirdCat = async (e)  => {
     const selectedId = e.target.value;
      setThirdLevelSubCategoryFilter(selectedId);
+     setCategoryFilter("")
+     setSubCategoryFilter("")
       if (!selectedId) {
     getProducts(); 
     return;
   }
+setIsLoading(true)
 
   const res = await getData(`/api/product/getAllProductByThirdLevelCatId/${selectedId}`);
   if (res?.success) {
     setProducts(res?.products || []);
+    setTimeout(()=>{
+setIsLoading(false)
+      },300)
+
   } else {
     setProducts([]);
   }
@@ -245,7 +218,6 @@ const handleChangeProSubCat = async (e) => {
 <div className="bg-white shadow-md !p-6 rounded-lg">
   <div className="flex justify-end gap-4 items-center">
     <div className="flex  justify-end items-end  !mb-6">
-        {/* <h3 className="text-2xl font-bold text-gray-800">Products</h3> */}
        
 {sortedIds.length !== 0 && (
   <button
@@ -260,7 +232,6 @@ const handleChangeProSubCat = async (e) => {
         
       </div>
     <div className="flex  justify-end items-end  !mb-6">
-        {/* <h3 className="text-2xl font-bold text-gray-800">Products</h3> */}
         <button
           className="flex items-center justify-end  !space-x-2 !px-4 !py-2 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 transition-colors shadow-md text-sm"
         onClick={()=> navigate("/products/add")}
@@ -370,11 +341,7 @@ const handleChangeProSubCat = async (e) => {
                  <input
                  className="mr-2"
                   type="checkbox"
-                  // checked={
-                  //   filteredProducts?.length > 0 &&
-                  //   selectedProducts?.length === filteredProducts.length
-                    
-                  // }
+                  
                   checked={products?.length > 0 ? products.every((item)=>item.checked) : false }
                   onChange={handleSelectAll}
                 />
@@ -390,14 +357,14 @@ const handleChangeProSubCat = async (e) => {
             </tr>
           </thead>
           <tbody>
+            
             {  filteredProducts?.map((product, index) => (
               <tr key={product._id} className="border-b-2 border-gray-200">
                 <td className="px-6 py-4 flex items-center gap-4">
                   <input
                       className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                       type="checkbox"
-                      // checked={selectedProducts.includes(product._id)}
-                      checked={product.checked === true ? true :false}
+                      checked={product.checked === true ? true : false}
 
                       onChange={(e) => handleSelectOne(e, product._id , index)}
                     />
@@ -438,8 +405,7 @@ const handleChangeProSubCat = async (e) => {
                     </button>
                     <Link to={`/productDetail/${product?._id}`}
                       className="text-gray-500 hover:text-green-600 transition-colors"
-                      // onClick={() => handleEdit(product._id)}
-                      // onClick={() => navigate("/productDetail/4455")}
+                      
 
                     >
                       <TbEyeShare size={20} className="bold " />
@@ -457,7 +423,14 @@ const handleChangeProSubCat = async (e) => {
             {filteredProducts?.length === 0 && (
               <tr>
                 <td colSpan={8} className="text-center py-6 text-gray-500">
-                  No products found.
+                  {
+                    loading === true ?
+                     <CircularProgress color="inherit"/>
+                     :
+                 <>  No products found. </>
+
+                  }
+                  
                 </td>
               </tr>
             )}

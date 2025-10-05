@@ -103,7 +103,7 @@ return (
           <Button className="myAccountWrap flex items-center gap-3 !text-[#000000a4] cursor-pointer  "
            onClick={handleClick}>
             <>
-           <Button className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1]    '>
+           <Link className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1]    '>
             {
               userImg === userImg ?
              <img className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1] ' src={userImg} alt="profile" />
@@ -111,7 +111,7 @@ return (
              <FaRegUser className=' text-[16px] !text-[rgba(0,0,0,0.5)] ' />
             }
 
-           </Button>
+           </Link>
              
               </>
            {/* <Button className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1]    '>

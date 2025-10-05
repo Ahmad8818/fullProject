@@ -3,16 +3,13 @@ import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import Layout from "./Components/Layout";
 import DashboardPage from "./Pages/DashBoard";
 import ProductsPage from "./Pages/Product";
-import HomeSlidesPage from "./Pages/HomeSliderPage";
 import OrdersPage from "./Pages/OrderPage";
 import CategoryPage from "./Pages/CategoryPage";
 import AddCategoryPage from "./Pages/AddCategoryPage";
 import SubCategoryPage from "./Pages/SubCategoryPage ";
 import AddSubCategoryPage from "./Components/SubCategory/AddSubCategoryPage";
 import AddProductPage from "./Components/Product/AddProductPage";
-import AddHomeBannerPage from "./Components/AddHomeBanner";
 import UsersPage from "./Components/UserPage";
-import BannerList from "./Components/BannerList";
 import BlogListPage from "./Components/BlogListPage";
 import Login from "./Pages/Login/Login";
 import Register from "./Pages/Register/Register";
@@ -28,15 +25,23 @@ import SubCategoryShow from "./Pages/SubCategoryShow";
 import ProductsSection from "./Components/ProductsSection";
 import EditProductPage from "./Components/Product/EditProductPage";
 import ProductDetail from "./Components/ProductDetail/index";
-
-
-
+import AddProductRam from "./Components/Product/AddProductRam";
+import AddProductWeight from "./Components/Product/AddProductWeight";
+import AddHomeBanner from "./Components/HomeBanner/AddHomeBanner";
+import BannerList from "./Components/HomeBanner/BannerList"
+import HomeSliderSection from "./Components/HomeSlide/HomeSliderSection";
+import AddHomeSlide from "./Components/HomeSlide/AddHomeSlide";
+import EditHomeSlide from "./Components/HomeSlide/EditHomeSlide ";
+import EditHomeBanner from "./Components/HomeBanner/EditHomeBanner"
+import BannerListV2 from "./Components/HomeBannerV2/BannerListV2";
+import AddHomeBannerV2 from "./Components/HomeBannerV2/AddHomeBannerV2";
+import EditHomeBannerV2 from "./Components/HomeBannerV2/EditHomeBannerV2 ";
 const myContext = createContext();
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [activeMenu, setActiveMenu] = useState("ProductList");
   const navigate = useNavigate();
   const [userData , setUserData] = useState(null)
   const [catData,setCatData] = useState([])
@@ -81,11 +86,12 @@ useEffect(()=>{
       console.log(res?.response?.data);
       if(res?.response?.data?.error === true){
         if(res?.response?.data?.message === "jwt expired"  ){
+          // setIsAuthentication(false)
            localStorage.removeItem("accessToken")
            localStorage.removeItem("refreshToken")
-          alertBox("error","your session is Closed please login again")
-          //  setIsLogin(false)
            navigate("/login")
+          alertBox("error","your session is Closed please login again")
+           
         }
       }
       if(res?.response?.data?.error === true){
@@ -163,6 +169,9 @@ const handleEditCategory = (categoryId) => {
             <Route path="/productsSection" element={<ProductsSection />} />
             <Route path="/editProduct/:id" element={<EditProductPage />} />
             <Route path='/productDetail/:id' exact={false} element={<ProductDetail/>} ></Route>
+            <Route path='/productRam' exact={false} element={<AddProductRam/>} ></Route>
+            <Route path='/productWeight' exact={false} element={<AddProductWeight/>} ></Route>
+
 
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/categories" element={<CategoryPage />} />
@@ -173,9 +182,21 @@ const handleEditCategory = (categoryId) => {
             <Route path="/subCategoriesShow" element={<SubCategoryShow />} />
             <Route path="/subcategories" element={<SubCategoryPage  />} />
             <Route path="/subcategories/add" element={<AddSubCategoryPage />} />
-            <Route path="/banners" element={<BannerList />} />
-            <Route path="/home-banners" element={<HomeSlidesPage />} />
-            <Route path="/home-banners/add" element={<AddHomeBannerPage />} />
+            <Route path="/slides" element={<HomeSliderSection />} />
+            <Route path="/addHomeSlides" element={<AddHomeSlide />} />
+            <Route path="/editHomeSlide/:id" element={<EditHomeSlide />} />
+
+            <Route path="/banners" element={<BannerList/>} />
+            <Route path="/home-banners/add" element={<AddHomeBanner />} />
+            <Route path="/editHomeBanner/:id" element={<EditHomeBanner />} />
+
+            <Route path="/bannersV2" element={<BannerListV2/>} />
+            <Route path="/home-bannersV2/add" element={<AddHomeBannerV2 />} />
+            <Route path="/editHomeBannerV2/:id" element={<EditHomeBannerV2 />} />
+
+
+
+
             <Route path="/blogs" element={<BlogListPage />} />
             <Route path="/users" element={<UsersPage />} />
             <Route path="/profile" element={<UserProfile userData={userData} alertBox={alertBox} isAuthenticated={isAuthenticated}  />} />

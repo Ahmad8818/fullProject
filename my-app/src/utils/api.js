@@ -124,7 +124,7 @@ export const postImages = async (url , formData) => {
         "Authorization": `Bearer ${token}`,
         "Content-Type": "application/json",
       },
-      data: updateData, // ✅ this is the body
+      data: updateData, 
     });
 
     return response.data;

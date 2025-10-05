@@ -14,7 +14,7 @@
   left: 0px !important;
 }
 .addBannerSlider .swiper-button-next {
-  right: 0px !important;
+  right: 20px !important;
 }
  .addBannerSlider { border: 1px solid rgba(0,0,0,0.1);}
 .addBannerSlider .swiper-button-prev:hover , .swiper-button-next:hover{ background-color: #ff5252 !important;}

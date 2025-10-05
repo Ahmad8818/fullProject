@@ -10,8 +10,8 @@ const index = (props) => {
   return (
     <>
     <section className='!py-6 '>
-    <div className="container flex  gap-5  ">
-        <div className="part1 w-[70%]">
+    <div className="container flex  gap-5 h-[72vh]  ">
+        <div className="part1 w-[70%] bg-white ">
        <HomeSliderV2/>
         </div>
        <div className="part2 w-[30%] flex itam-center justify-between flex-col gap-4">

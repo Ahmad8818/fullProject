@@ -2,8 +2,9 @@ import React, { useState, useRef } from 'react';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Button } from '@mui/material';
 import "./Style.css";
-import { postData } from '../../utils/api';
+import { getData, postData } from '../../utils/api';
 import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 
 const Login = ({ onSingup, onForgotPass, onVerify, onLoginSuccess , alertBox }) => {
 const [formData, setFormData] = useState({ email: '', password: '' });
@@ -13,6 +14,8 @@ const passwordInputRef = useRef(null);
 const [isLoading, setIsLoding] = useState(false);
 const emailRegex=/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
  const navigate = useNavigate();
+ 
+ 
   // Modal state
 const [modal, setModal] = useState({ show: false, message: '' });
 

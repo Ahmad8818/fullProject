@@ -6,7 +6,6 @@ const index = () => {
   return (
     <>
 <ProductHeader/>
-<ProductSlider items={6} />
 
     </>
   )

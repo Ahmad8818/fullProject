@@ -8,7 +8,7 @@ const BannerBoxV2 = (props) => {
      relative" >
        <img src={props.img} alt="textBanner" 
   className=' h-[211px] w-full transition-all duration-150 group-hover:scale-105' />
-  <div className= {` info !p-5 absolute top-0 text-[#000000d5] ${props.info==="left" ? 'left-0' :'right-0 !pl-5'} w-[50%]
+  <div className= {` info !p-5 absolute top-0 text-[#000000d5] ${props.info ==="left" ? 'left-0' :'right-0 !pl-5'} w-[50%]
   h-[100%] z-50 ` } >
 <h2 className='text-[20px] font-[600]  '>Buy Men's Footwear with low price</h2>
 <span className='text-[20px] font-[600] text-[#ff5252] w-full  '>₹1500</span>

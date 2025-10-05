@@ -10,30 +10,50 @@ import {
   IconButton,
   Button,
 } from '@mui/material';
+import { useNavigate, useParams } from "react-router-dom";
+
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import { useState } from 'react';
+import { useEffect } from 'react';
+import { deleteData, getData } from '../../utils/api';
+import { useContext } from 'react';
+import { myContext } from '../../App';
 
-const BannerList = ({ onAddBannerClick }) => {
-  // Sample slider data
-  const sliders = [
-    {
-      id: 1,
-      image: 'https://placehold.co/200x80/E0F2F7/000000?text=Slider1',
-    },
-    {
-      id: 2,
-      image: 'https://serviceapi.spicezgold.com/download/1741663408792_1737020756772_New_Project_1.png',
-    },
-    {
-      id: 3,
-      image: 'https://placehold.co/200x80/E0F2F7/000000?text=Slider3',
-    },
-    {
-      id: 4,
-      image: 'https://placehold.co/200x80/E0F2F7/000000?text=Slider4',
-    },
-  ];
+const BannerListV2 = () => {
+const [getBanner , setBanner] = useState([])
+const context =useContext(myContext)
+const bannerData = async () => {
+  const res = await getData("/api/bannerV1/").then((res)=>{
+    console.log( "BannerDataWithInfo",res?.data)
+    setBanner(res?.data)
+  })
+}
+  const navigate = useNavigate();
+  
+  useEffect(()=>{
+    bannerData();
+  },[])
+ 
+const handleDelete = async (id) => {
+
+  try {
+   
+    const res = await deleteData(`/api/bannerV1/${id}`);
+    bannerData();
+
+    
+  } catch (error) {
+    console.error("Delete error:", error);
+    alert( "Something went wrong while deleting category.");
+  }
+};
+const handleEdit = (sliderId) => {
+  console.log("Editing slider with ID:", sliderId); 
+   navigate(`/editHomeBannerV2/${sliderId}`);
+
+  };
 
   return (
     <section className="bg-white shadow-md !p-6 rounded-lg">
@@ -43,7 +63,7 @@ const BannerList = ({ onAddBannerClick }) => {
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          onClick={onAddBannerClick}
+          onClick={()=> navigate("/home-bannersV2/add")}
           sx={{
             bgcolor: '#2563EB',
             '&:hover': {
@@ -56,6 +76,7 @@ const BannerList = ({ onAddBannerClick }) => {
             boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
             textTransform: 'none',
           }}
+        
         >
           Add Home Banner
         </Button>
@@ -71,11 +92,11 @@ const BannerList = ({ onAddBannerClick }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {sliders.map((slider) => (
-              <TableRow key={slider.id} hover>
+            {getBanner.map((slider , ind) => (
+              <TableRow key={ind} hover>
                 <TableCell>
                   <img
-                    src={slider.image}
+                    src={slider.images}
                     alt={`Slider ${slider.id}`}
                     className="w-48 h-20 object-cover rounded-md transition-transform duration-200 hover:scale-105"
                   />
@@ -83,13 +104,15 @@ const BannerList = ({ onAddBannerClick }) => {
                 <TableCell>
                   <IconButton
                     color="primary"
-                    onClick={() => console.log('Edit', slider.id)}
+                   onClick={() =>{ handleEdit(slider?._id)} }
+
                   >
                     <EditIcon />
                   </IconButton>
                   <IconButton
                     color="error"
-                    onClick={() => console.log('Delete', slider.id)}
+                   onClick={() => handleDelete(slider._id)}
+
                   >
                     <DeleteIcon />
                   </IconButton>
@@ -103,4 +126,4 @@ const BannerList = ({ onAddBannerClick }) => {
   );
 };
 
-export default BannerList;
+export default BannerListV2;

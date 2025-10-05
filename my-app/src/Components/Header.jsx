@@ -5,7 +5,7 @@ import NotificationsIcon from "@mui/icons-material/Notifications";
 import { useNavigate } from "react-router-dom";
 import { getData } from "../utils/api";
 
-const Header = ({ handleSidebarToggle, onUserProfile ,userData}) => {
+const Header = ({ handleSidebarToggle, onUserProfile ,userData, className = ""}) => {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ const userImg = userData?.avatar
   };
 
   return (
-    <header className="flex justify-between items-center  bg-white shadow-md !p-4 rounded-lg !mb-8">
+    <header className={`flex justify-between items-center  bg-white shadow-md !p-4 rounded-lg !mb-8 ${className} `} >
       {/* Left Side */}
       <div className="flex items-center">
         <IconButton onClick={handleSidebarToggle} className="!mr-4">

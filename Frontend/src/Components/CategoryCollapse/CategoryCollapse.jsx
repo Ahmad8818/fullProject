@@ -1,88 +1,132 @@
-import React , { useState } from 'react'
-import { Link } from 'react-router-dom'
+import React , { useContext, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import Button from '@mui/material/Button';
 import { FiMinusSquare } from "react-icons/fi";
 import { FaRegSquarePlus } from "react-icons/fa6";
-
+import { getData } from '../../utils/api';
+import { myContext } from '../../App';
 
 const CategoryCollapse = () => {
- const [submenuindex, setSubmenuindex] = useState(null);
-  const [innersubmenuindex, setInnersubmenuindex] = useState(null);
+  const [catData , setCatData] = useState([])
+const context = useContext(myContext)
+const navigate  = useNavigate();
+  const getCategory =  async () => {
+    const res = await getData(`/api/category/`).then((res)=>{
+      setCatData(res?.data)
+      console.log(res?.data)
+    })
+  }
+  useEffect(()=>{
+    getCategory();
+  },[])
+  const [openCategory, setOpenCategory] = useState(null);
+  const catData1 = Array.isArray(catData) ? catData : [];
+  const [openSubCategory, setOpenSubCategory] = useState(null); // NEW state for 2nd level collapse
 
 
      const toggleDrawer = (newOpen) => () => {
     setOpen(newOpen);
   };
-   const openSubmenu = (index) => {
-    if (submenuindex === index) {
-      setSubmenuindex(null)
-    } else (
-      setSubmenuindex(index)
-
-    )
+  const toggleCategory = (ind) => {
+    setOpenCategory(openCategory === ind ? null : ind);
+    setOpenSubCategory(null); // close all subcategories when switching main category
   };
-  const openInnerSubmenu = (index) => {
-    if (innersubmenuindex === index) {
-      setInnersubmenuindex(null)
-    } else (
-      setInnersubmenuindex(index)
+  const toggleSubCategory = (ind) => {
+    setOpenSubCategory(openSubCategory === ind ? null : ind);
+  };
 
-    )
-  }
+  
+  
   return (
-    <>
+  <>
      <div className="scroll">
         <ul className='w-full'>
-          {/* 0 index menu */}
-          <li className='list-none flex items-center relative top-[10px] flex-col '>
-            <Link to='/' className='w-full' onClick={() => { openSubmenu(0) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>Fashion</Button></Link>
+          
+          {
+            catData?.map(( cat,catInd ) =>{
+              return(
+          <li key={catInd} className='list-none flex items-center relative top-[10px] flex-col '>
+            {/* first level */}
+            <Link to='/' className='w-full' onClick={() => { toggleCategory(catInd) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>{cat?.name ?? "Unnamed Category"}</Button></Link>
+            
             {
-              submenuindex === 0 ?
-                <FiMinusSquare onClick={() => { openSubmenu(0) }} className='absolute !top-[10px] right-[15px] cursor-pointer ' />
+             openCategory === catInd ?
+                <FiMinusSquare
+                 onClick={() => { toggleCategory(catInd) }}
+                  className='absolute !top-[10px] right-[15px] cursor-pointer ' />
                 :
-                <FaRegSquarePlus onClick={() => { openSubmenu(0) }} className='absolute !top-[10px] right-[15px] cursor-pointer ' />
+                <FaRegSquarePlus 
+                onClick={() => { toggleCategory(catInd) }}
+                 className='absolute !top-[10px] right-[15px] cursor-pointer ' />
             }
 
+             {/* second level */}
+             {
+             
+             }
+             
+            {openCategory === catInd && (
+              Array.isArray(cat?.children) && cat.children.length > 0 ?(
+                cat.children?.map((subCat , subInd)=>{
+                  return(
+                    
+              <ul  className='submenue w-full !pl-2 '>
 
-            {submenuindex === 0 && (
-              <ul className='submenue w-full !pl-2 '>
-                <li className='list-none relative mb-1 '>
-                  <Link to='/' className='w-full' onClick={() => { openInnerSubmenu(0) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>appreal</Button></Link>
+                <li key={`${catInd}-${subInd}`} className='list-none relative mb-1 '>
+                  <Link to='/' className='w-full' onClick={() => { toggleSubCategory( subInd) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>{subCat?.name}</Button></Link>
                   {
-                    innersubmenuindex === 0 ?
-                      <FiMinusSquare onClick={() => { openInnerSubmenu(0) }} className='absolute !top-[10px] right-[15px] cursor-pointer ' />
+                    toggleSubCategory ===  subInd?
+                      <FiMinusSquare 
+                      onClick={() => { toggleSubCategory( subInd) }} 
+                      className='absolute !top-[10px] right-[15px] cursor-pointer ' />
                       :
-                      <FaRegSquarePlus onClick={() => { openInnerSubmenu(0) }} className='absolute !top-[10px] right-[15px] cursor-pointer ' />
+                      <FaRegSquarePlus
+                       onClick={() => { toggleSubCategory( subInd) }}
+                        className='absolute !top-[10px] right-[15px] cursor-pointer ' />
                   }
 
 
 
                 </li>
+                {/* third Level */}
                 {
-                  innersubmenuindex === 0 &&
-                  <ul className=' w-full !pl-3 '>
-                    <li className='list-none relative !mb-1 '>
-                      <Link to='/' className='link w-full !text-left  !justify-start !px-3 transition text-[14px] '>Tshirt</Link>
+                 
+                  openSubCategory ===subInd &&
+                  
+                    Array.isArray(subCat?.children) && subCat.children.length > 0 && (
+                       subCat.children?.map((thirdCat , thirdInd)=>{
+                        return(
+                   <ul key={`${catInd}-${subInd}-${thirdInd}`} className=' w-full !pl-3 '>
+                    <li   
+                    key={`${catInd}-${subInd}-${thirdInd}`}
+                    className='list-none relative !mb-1 '>
+                      <Link to='/' className='link w-full !text-left  !justify-start !px-3 transition text-[14px] '>{thirdCat?.name}</Link>
                     </li>
-                    <li className='list-none relative !mb-1'>
-                      <Link to='/' className='link w-full !text-left  !justify-start !px-3 transition text-[14px] '>smart tablet</Link>
-                    </li>
-                    <li className='list-none relative !mb-1'>
-                      <Link to='/' className='link w-full !text-left  !justify-start !px-3 transition text-[14px] '>leather bag</Link>
-                    </li>
-                    <li className='list-none relative !mb-1'>
-                      <Link to='/' className='link w-full !text-left  !justify-start !px-3 transition text-[14px] '>roling dimond</Link>
-                    </li>
-                  </ul>
+                    
+                   </ul>
+                        )
+                       })
+                    )
+                  
+                 
                 }
 
               </ul>
+                  )
+                })
+              ) :("hello")
+
             )
             }
           </li>
+              )
+            })
+           
+            
+          }
+          
 
-          {/* 1 index menu */}
-           <li className='list-none flex items-center relative top-[10px] flex-col '>
+           {/* <li className='list-none flex items-center relative top-[10px] flex-col '>
             <Link to='/' className='w-full' onClick={() => { openSubmenu(1) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>OutWear</Button></Link>
             {
               submenuindex === 1 ?
@@ -129,7 +173,6 @@ const CategoryCollapse = () => {
             }
           </li>
 
-          {/* 2 index menu */}
            <li className='list-none flex items-center relative top-[10px] flex-col '>
             <Link to='/' className='w-full'onClick={() => { openSubmenu(2) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>Eloctronics</Button></Link>
             {
@@ -176,7 +219,6 @@ const CategoryCollapse = () => {
             )
             }
           </li>
-          {/* 3 index menu */}
 
 
            <li className='list-none flex items-center relative top-[10px] flex-col '>
@@ -225,7 +267,6 @@ const CategoryCollapse = () => {
             )
             }
           </li>
-          {/* 4 index menu */}
 
 
            <li className='list-none flex items-center relative top-[10px] flex-col '>
@@ -273,7 +314,7 @@ const CategoryCollapse = () => {
               </ul>
             )
             }
-          </li>
+          </li> */}
 
 
            
@@ -283,6 +324,7 @@ const CategoryCollapse = () => {
     
     </>
   )
+
 }
 
 export default CategoryCollapse

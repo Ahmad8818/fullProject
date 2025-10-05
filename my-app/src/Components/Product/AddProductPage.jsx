@@ -7,21 +7,24 @@ import {
   MenuItem,
   Rating,
   Select,
+  Switch,
   TextField,
   Typography,
 } from "@mui/material";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { myContext } from "../../App";
-import { deleteImages, postData, postImages } from "../../utils/api";
+import { deleteImages, getData, postData, postImages } from "../../utils/api";
 import { CiCircleRemove } from "react-icons/ci";
 import { useNavigate } from "react-router-dom";
 import CircularProgress from '@mui/material/CircularProgress';
+import { useEffect } from "react";
 
 const AddProductPage = ({ onBackClick }) => {
   const context = useContext(myContext);
   const navigate = useNavigate();
 
   const [preview, setPreview] = useState([]);
+  const [bannerPreview, setBannerPreview] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [productRams, setProductRams] = useState([]);
   const [productWeight, setProductWeight] = useState([]);
@@ -32,11 +35,16 @@ const AddProductPage = ({ onBackClick }) => {
   const [isFeatured, setIsFeatured] = useState(false);
    const [productImage, setProductImage] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [ramsData, setRamsData] = useState([]);
+  const [weightData, setWeightData] = useState([]);
+  const [showBannerImagesToggle, setShowBannerImagesToggle] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     images: [],
+    bannerImages:[],
+    bannerTitle:"",
     brand: "",
     price: "",
     oldPrice: "",
@@ -54,6 +62,7 @@ const AddProductPage = ({ onBackClick }) => {
     proCatRam: [],
     size: [],
     productWeight: [],
+    isFeaturedBanner: false
   });
 
   const onChangeInput = (e) => {
@@ -76,6 +85,22 @@ const AddProductPage = ({ onBackClick }) => {
       category: selectedId,
     }));
   };
+const getAllProductRam = async () => {
+  const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
+    setRamsData(res?.productRams)
+    console.log(res)
+  })
+}
+const getAllProductWeight = async () => {
+  const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
+    setWeightData(res?.productWeight)
+    console.log(res)
+  })
+}
+  useEffect(()=>{
+  getAllProductRam();
+  getAllProductWeight();
+},[])
 
   const selectCatByName = (name) =>
     setFormData((prev) => ({ ...prev, catName: name }));
@@ -196,6 +221,46 @@ const AddProductPage = ({ onBackClick }) => {
     }
   };
 
+  const onChangeFile2 = async (e, apiEndPoint) => {
+    try {
+      const files = e.target.files;
+      setUploading(true);
+      const formData1 = new FormData();
+
+      for (let i = 0; i < files.length; i++) {
+        if (
+          files[i] &&
+          ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+            files[i].type
+          )
+        ) {
+          formData1.append("bannerImages", files[i]);
+        } else {
+          context?.alertBox(
+            "error",
+            "Please select a valid jpg, png, or webp image file"
+          );
+          setUploading(false);
+          return;
+        }
+      }
+
+      const res = await postImages(apiEndPoint, formData1);
+      setUploading(false);
+
+      if (res?.data?.bannerImages?.length > 0) {
+        setBannerPreview((prev) => [...prev, ...res.data.bannerImages]);
+        setFormData((prev) => ({
+          ...prev,
+          bannerImages: [...prev.bannerImages, ...res.data.bannerImages],
+        }));
+      }
+    } catch (error) {
+      console.error(error);
+      setUploading(false);
+    }
+  };
+
   const removeImage = async (image, index) => {
     try {
       const res = await deleteImages(`/api/product/deleteImage?img=${image}`);
@@ -204,6 +269,24 @@ const AddProductPage = ({ onBackClick }) => {
         setFormData((prev) => ({
           ...prev,
           images: prev.images.filter((_, i) => i !== index),
+        }));
+      } else {
+        console.warn("Failed to delete image:", res.data);
+      }
+      
+    } catch (error) {
+      console.error("Error deleting image:", error);
+    }
+  };
+  const removeBannerImages = async (image, index) => {
+    try {
+      const res = await deleteImages(`/api/product/deleteImage?img=${image}`);
+      
+       if (res.data?.result?.result === "ok") {
+        setBannerPreview((prev) => prev.filter((_, i) => i !== index));
+        setFormData((prev) => ({
+          ...prev,
+          bannerImages: prev.bannerImages.filter((_, i) => i !== index),
         }));
       } else {
         console.warn("Failed to delete image:", res.data);
@@ -240,14 +323,27 @@ if (preview?.length === 0){
     });
   };
 
-  const rams = ["4GB", "8GB", "16GB", "32GB"];
-  const weights = ["Light", "Medium", "Heavy"];
-  const sizes = ["Small", "Medium", "Large", "XL"];
+  
+  const sizes = ["S", "M", "L", "XL","XXL"];
 
   return (
+
+    
    <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">
-      <div className="flex justify-between items-center !mb-6">
+     <div className="flex justify-between items-center !mb-6">
         <h3 className="text-2xl font-semibold text-gray-800">Add Product</h3>
+         <Button
+          variant="outlined"
+          onClick={()=> navigate("/productRam")}
+          sx={{
+            py: 1,
+            px: 2,
+            borderRadius: '8px',
+            textTransform: 'none',
+          }}
+        >
+          Add Product Ram
+        </Button>
         <Button
           variant="outlined"
           onClick={()=> navigate("/productsSection")}
@@ -260,6 +356,7 @@ if (preview?.length === 0){
         >
           Back to List
         </Button>
+
       </div>
       <form onSubmit={handleSubmit}>
         <TextField
@@ -436,6 +533,7 @@ if (preview?.length === 0){
           {/*productRams*/}
           <FormControl fullWidth variant="outlined" margin="normal">
             <InputLabel>Product RAMS</InputLabel>
+            
             <Select
               multiple
               value={productRams}
@@ -444,8 +542,8 @@ if (preview?.length === 0){
               sx={{ borderRadius: '8px' }}
             >
 
-              {rams.map((ram) => (
-                <MenuItem key={ram} value={ram}>{ram}</MenuItem>
+              {ramsData.map((ram , ind) => (
+                <MenuItem key={ind} value={ram?.name}>{ram?.name}</MenuItem>
               ))}
             </Select>
           </FormControl>
@@ -460,8 +558,8 @@ if (preview?.length === 0){
               sx={{ borderRadius: '8px' }}
             >
               <MenuItem value=""><em>Select Weight</em></MenuItem>
-              {weights.map((weight) => (
-                <MenuItem key={weight} value={weight}>{weight}</MenuItem>
+              {weightData.map((weight , ind) => (
+                <MenuItem key={ind} value={weight?.name}>{weight?.name}</MenuItem>
               ))}
             </Select>
           </FormControl>
@@ -495,10 +593,9 @@ if (preview?.length === 0){
             size="large"
           />
         </div>
-
-        <div className="mt-6">
-          <Typography variant="h6" className="font-semibold !mb-2">Media & Images</Typography>
-          <div className="flex items-center justify-center w-48 h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+        <Typography variant="h6" className="font-semibold !mb-2 !mt-6 ">Media & Images</Typography>
+    <div className="flex p-4  items-center justify-center gap-4 w-full   rounded-lg bg-gray-100">
+       <div className="flex items-center justify-center w-[20%] h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
             <label htmlFor="product-image-upload" className="flex flex-col items-center justify-center w-full h-full">
               <CloudUploadIcon sx={{ fontSize: 40, color: 'text.secondary' }} />
               <p className="mt-2 text-sm text-gray-500">Image Upload</p>
@@ -515,35 +612,119 @@ if (preview?.length === 0){
                  name="images"
                  setPreview={setPreview}
             />
-          </div>
-          {productImage && (
-            <div className="mt-4 p-4 border border-gray-200 rounded-lg">
-              <Typography variant="subtitle1">Selected file: {formData.images}</Typography>
-            </div>
-          )}
         </div>
- <div className="!mt-4 flex items-center space-x-4 border border-gray-200 rounded-lg p-4 "  >
+       <div className=" w-[80%] flex items-center gap-2 space-x-4 rounded-lg p-4 h-48 overflow-x-scroll overflow-y-hidden "  >
 
        {
 
         preview?.length > 0 && preview?.map((image, index)=>{
          return(
-              <span className="relative flex gap-1" key={index}>
-               <CiCircleRemove className=' bg-[red] rounded-full text-white text-[18px] absolute  bottom-21 left-21' 
+              <div className="relative flex gap-1 h-47 w-42 !pt-5" key={index}>
+               <CiCircleRemove className=' bg-[red] rounded-full text-white text-[18px] absolute  left-36' 
               onClick={()=>{removeImage(image , index)}}
               />
               <img
                src={image}
               alt="Product Preview"
-              className="w-24 h-24 object-cover rounded-md"
+              className="w-40 h-46 object-cover rounded-md"
             />
-              </span>
+              </div>
 
             
          )
         })
        }
+        </div>
+    </div>
+
+       
+ 
+
+
+
+            
+          
+                  {/* Image Upload */}
+         <div className="flex  gap-5  items-center !mb-3 !mt-5">
+                  <Typography variant="h6" className="font-semibold  ">Banner Images</Typography>
+
+                   <Switch
+                     checked={showBannerImagesToggle}
+                     onChange={(e) => 
+                    {
+                    setShowBannerImagesToggle(e.target.checked)
+                    formData.isFeaturedBanner = e.target.checked
+                     }}
+                   />
+                 </div>
+          <div className="flex p-4  items-center justify-center gap-4 w-full   rounded-lg bg-gray-100">
+            
+             <div className="flex items-center justify-center w-[20%] h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 mb-0">
+                    <label
+                      htmlFor="banner-image-upload"
+                      className="flex flex-col items-center justify-center w-full h-full"
+                    >
+                      <CloudUploadIcon sx={{ fontSize: 40, color: "text.secondary" }} />
+                      <p className="mt-2 text-sm text-gray-500">Image Upload</p>
+                    </label>
+                    <input
+                      id="banner-image-upload"
+                      type="file"
+                      accept="image/*"
+                       className="hidden"
+                      onChange={(e)=>{
+                        onChangeFile2(e, "/api/product/uploadBannerImages")
+                      }}
+                      multiple
+                      name="bannerImage"
+                      setBannerPreview={setBannerPreview}
+                    />
+                   
+             </div>
+                {/* Preview Selected Image */}
+              <div className="mt-0 p-0  h-48 w-[80%]  rounded-lg overflow-x-scroll overflow-y-hidden ">
+                     {
+                          bannerPreview?.length > 0 && bannerPreview?.map((image, index)=>{
+                              return(
+          
+                                
+                                   <div className="relative flex gap-1 h-47 w-42 !pt-5" key={index}>
+               <CiCircleRemove className=' bg-[red] rounded-full text-white text-[18px] absolute  left-36' 
+              onClick={()=>{removeBannerImages(image , index)}}
+              />
+              <img
+               src={image}
+              alt="Product Preview"
+              className="w-40 h-46 object-cover rounded-md"
+            />
+              </div>
+                     
+                               )
+                             })
+                            }
+              </div>
           </div>
+                 
+
+
+         <TextField
+          fullWidth
+          label="Banner Title"
+          variant="outlined"
+          margin="normal"
+          multiline
+          rows={1}
+          name='bannerTitle'
+          value={formData.bannerTitle}
+          onChange={onChangeInput}
+          // required
+          sx={{ borderRadius: '8px' }}
+        />
+                 
+          {/* Banner images */}
+          
+
+
         <div className="flex justify-end mt-8">
           <Button
             type="submit"
@@ -572,9 +753,6 @@ if (preview?.length === 0){
           </Button>
         </div>
       </form>
-
-
-      
     </section>
     
   );

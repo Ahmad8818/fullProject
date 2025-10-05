@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import HomeSlider from '../../Components/HomeSlider/homeSlider'
 import HomeCatSlider from '../../Components/HomeSlider/HomeCatSlider'
 import FreeShipping from './FreeShipping'
@@ -12,45 +12,87 @@ import Footer from '../../Components/Footer/index'
 import HomeSliderV2 from '../../Components/HomeSliderV2/index'
 import ProductListing from '../ProductListing/index'
 import ProductDetail from '../ProductDetail/index'
+import ProductHeader from '../../Components/PopularProduct/ProductHeader'
+import { getData } from '../../utils/api'
+import { myContext } from '../../App'
+import ProductLoading from '../../Components/ProductLoading'
 const home = () => {
+  
+ const context = useContext(myContext)
+ const [popularProData,setPopularProData] = useState([])
+ const [featuredProData,setFeaturedProData] = useState([])
+
+ 
+ const getFeaturedProduct = async () => {
+    setFeaturedProData([])
+    getData(`/api/product/getAllfeaturedPro`).then((res)=>{
+    setFeaturedProData(res?.products)
+  })
+}
+useEffect(()=>{
+    setPopularProData([])
+   getData(`/api/product/getAllProduct`).then((res)=>{
+    console.log("Products from API:", res?.products);
+    setPopularProData(res?.products)
+  })
+  getFeaturedProduct()
+},[])
+
+ 
+
   return (
-    < >
-
-{/* <ProductDetail/> */}
-
-
+<>
 <HomeSlider/>
 <HomeCatSlider/>
 {/* popular Product */}
-<section className='bg-white !py-5  '>
+<div className="bg-[white] !py-5 !mb-5">
   <PopularProduct/>
-  <HomeSliderV2/>
+
+  </div>
+<section className='bg-white !py-5   '>
+  
+{/* <HomeSliderV2 slide={popularProData}/> */}
+<HomeSliderV2 />
+
+  
+  
 <FreeShipping/>
 
 {/* Banners with Latest Product */}
  <div className="latestProduct   ">
     <h2 className=' !px-10 !pt-8 text-[22px] font-[600] !pb-[-10] text-[#000000d0] ' >Latest Product</h2>
-    <ProductSlider  items={6}  />
+    {
+      popularProData?.length === 0 &&
+      <ProductLoading/>
+    }
+    {
+      popularProData?.length !== 0 && 
+        <ProductSlider items={6} data={popularProData} />
+    }
     <AddBannerSliderV2 items={4} />
   </div>
   {/* featured Product */}
   <div className="featuredProduct   ">
     <h2 className=' !px-10 !pt-8 text-[22px] font-[600] !pb-[-10] text-[#000000d0] ' >Feature Product</h2>
-    <ProductSlider  items={6}  />
-        {/* <AddBannerSlider items={3} /> */}
-
+    {
+      featuredProData?.length === 0 &&
+      <ProductLoading/>
+    }
+    {
+      featuredProData?.length !== 0 && 
+        <ProductSlider items={6} data={featuredProData} />
+    }
+  <AddBannerSlider items={3} />
   </div>
-
 </section>
+
 {/* Blogs */}
 <section className='py-5 pt-0 !pb-8 bg-white blogSection '>
 <div className="container">
   <BlogItem/>
 </div>
 </section>
-
-
-    </>
+</>
   )
 }
 

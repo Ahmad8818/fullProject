@@ -1,10 +1,9 @@
 import productModel from "../Models/productModel.js";
-
-
-
+import productRamModel from "../Models/productRamModel.js";
 import { v2 as cloudinary } from 'cloudinary';
 import { error } from "console";
 import fs from 'fs'
+import productWeightModel from "../Models/productWeightModel .js";
 cloudinary.config({
   cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
   api_key :process.env.CLOUDNAIRY_CONFIG_API_KEY,
@@ -34,20 +33,76 @@ overwrite:false,
 
 };
 
-for(let i=0 ; i<image?.length; i++){
+// for(let i=0 ; i<image?.length; i++){
 
-const img = await cloudinary.uploader.upload(
+// const img = await cloudinary.uploader.upload(
 
-image[i].path,
-options,
-function(err,result){
-imagesArr.push(result.secure_url);
-fs.unlinkSync(`uploads/${image[i].filename}`); //req.files[i].filename
-}
-)};
+// image[i].path,
+// options,
+// function(err,result){
+// imagesArr.push(result.secure_url);
+// fs.unlinkSync(`uploads/${image[i].filename}`); //req.files[i].filename
+// }
+// )};
+const uploadPromises = image.map(async (img) => {
+      const result = await cloudinary.uploader.upload(img.path, options);
+      fs.unlinkSync(`uploads/${img.filename}`); // delete local file
+      return result.secure_url;
+    });
+
+  const uploadedImages =  await Promise.all(uploadPromises);
+
 return res.status(200).json({
+images:uploadedImages,
 
-images:imagesArr,
+// images:imagesArr,
+message : "images upload successfully",
+
+});
+
+} catch (error) {
+console.error('image not upload :', error);
+return res.status(500).json({
+message: error.message || 'An unexpected error occurred during upload category images  Verification.',
+error: true,
+success: false,
+});
+}
+}
+
+var bannerImages = [];
+export const uploadBannerImages = async (req,res)=>{
+
+try {
+//uploadimages
+bannerImages = [];
+const image = req.files;
+if (!image){
+  return res.status(401).json({
+    error:true,
+    message :"image is not find"
+  })
+}
+const options ={
+
+use_filename:true,
+unique_filename:false,
+overwrite:false,
+
+};
+
+const uploadPromises = image.map(async (img) => {
+      const result = await cloudinary.uploader.upload(img.path, options);
+      fs.unlinkSync(`uploads/${img.filename}`); // delete local file
+      return result.secure_url;
+    });
+
+  const uploadedImages =  await Promise.all(uploadPromises);
+
+return res.status(200).json({
+bannerImages:uploadedImages,
+
+// images:imagesArr,
 message : "images upload successfully",
 
 });
@@ -67,12 +122,14 @@ export const createProduct = async (req,res) => {
        const {name,description, images, brand, price,
          oldPrice, catName, catId, subCatId, subCat,
          thirdSubCat, thirdSubCatId, countInStock, rating 
-         ,isFeatured, discount, proCatRam, size, productWeight ,category
+         ,isFeatured, discount, proCatRam, size, isFeaturedBanner, productWeight ,
+         category, bannerImages, bannerTitle
           } = req.body
        const product = new productModel({
         name,
         description,
         images:images,
+        isFeaturedBanner,
         brand,
         price,
         oldPrice,
@@ -89,7 +146,9 @@ export const createProduct = async (req,res) => {
         discount,
         proCatRam,
         size,
-        productWeight
+        productWeight,
+        bannerImages,
+        bannerTitle
        })
         await product.save();
        if(!product){
@@ -592,7 +651,7 @@ for (img of images){
     })
   }
 }
-const deletedProduct = await productModel.findByIdAndDelete(req.params.id);
+const deleteProduct = await productModel.findByIdAndDelete(req.params.id);
 if(!deleteProduct){
   return res.status(404).json({
     message:"product not deleted",
@@ -727,7 +786,7 @@ export const updateProduct = async (req,res) => {
      const {name,description, images, brand, price,
          oldPrice, catName, catId, subCatId, subCat,
          thirdSubCat, thirdSubCatId, countInStock, rating 
-         ,isFeatired, discount, proCatRam, size, productWeight 
+         ,isFeatured, isFeaturedBanner, discount, proCatRam, size, productWeight, bannerImages, bannerTitle 
           } = req.body
     const product = await productModel.findByIdAndUpdate(
       req.params.id,
@@ -735,6 +794,9 @@ export const updateProduct = async (req,res) => {
        name: name,
        description: description,
         images:imagesArr.length>0 ? imagesArr[0]: images,
+        bannerImages: bannerImages,
+        bannerTitle:bannerTitle,
+        isFeaturedBanner:isFeaturedBanner,
         brand: brand,
         price: price,
         oldPrice: oldPrice,
@@ -746,7 +808,7 @@ export const updateProduct = async (req,res) => {
         thirdSubCatId,
         countInStock,
         rating ,
-        isFeatired, 
+        isFeatured, 
         discount,
         proCatRam,
         size,
@@ -777,4 +839,341 @@ export const updateProduct = async (req,res) => {
   }
 }
 
+//Product Ram Model Controller
+export const createProductRam = async (req,res) => {
+    try {
+      const productRam = new productRamModel({name:req.body.name})
+      //  const productRam = new productRamModel({name})
+        await productRam.save();
+       if(!productRam){
+       return res.status(400).json({
+            message:"productRam is not found",
+            error:true
+        })
+       }
+      res.status(200).json({
+        message:"product Ram Successfully created",
+        error:false,
+        product:productRam
+    })
 
+    } catch (error) {
+        console.error("Error cteate Product Ram:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while create the Product.",
+      error: error.message,
+    });
+    }
+}
+export const deleteProductRam = async (req,res) => {
+  try {
+const products = await productRamModel.findById(req.params.id)
+
+if (!products ){
+  return res.status(400).json({
+    message:"product not find to delete ",
+    success:false,
+  })
+}
+
+const deleteProduct = await productRamModel.findByIdAndDelete(req.params.id);
+if(!deleteProduct){
+  return res.status(404).json({
+    message:"Ram not deleted",
+    error:true,
+
+  })
+}
+return res.status(200).json({
+    message:"Ram  deleted",
+    error:false,
+    success:true
+
+  })
+} catch (error) {
+     console.error("Error get in delete Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while delete Product.",
+      error: error.message,
+    });
+  }
+}
+export const deleteAllProductRam = async (req,res) => {
+ 
+const {ids} = req.body
+if(!ids || !Array.isArray(ids)){
+  return res.status(400).json({
+    error:true,
+    success:false,
+    message:"delete All ProductS ids not found"
+  })
+  
+}
+
+ try {
+await productRamModel.deleteMany({ _id: {$in : ids}})
+return res.status(200).json({
+  message :"All Ram Delete Successfully",
+  error:false,
+  success:true
+})
+
+} catch (error) {
+     console.error("Error get in delete Product Ram:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while delete All Product.",
+      error: error.message,
+    });
+  }
+}
+export const updateProductRam = async (req,res) => {
+  try {
+      // const productRam = new productRamModel.find(({ _id:req?.body?.id}))
+
+     const {name} = req.body
+     const { id } = req.params;
+    const product = await  productRamModel.findByIdAndUpdate(
+      id,
+      {
+       name: name,
+      },
+      {new: true}
+    )
+    if(!product){
+      return res.status(400).json({
+        message:"productRam update faied",
+        error:true
+      })
+    }
+
+     return res.status(200).json({
+        message:"productRam updated",
+        error:false,
+        success:true,
+        product:product
+      })
+  } catch (error) {
+     console.error("Error get in update ProductRam:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while update Product.",
+      error: error.message,
+    });
+  }
+}
+export const getAllProductRam = async (req,res) => {
+  try {
+    
+
+     const productRam = await productRamModel.find()
+if (!productRam){
+  return res.status(400).json({
+    message:"product Ram not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    productRams: productRam,
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+export const getProductRam = async (req,res) => {
+  try {
+    
+
+     const productRam = await productRamModel.findById( req.params.id)
+if (!productRam){
+  return res.status(400).json({
+    message:"product Ram not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    productRams: productRam,
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}
+//Product Weight Model Controller
+export const createProductWeight = async (req,res) => {
+    try {
+      const productWeight = new productWeightModel({name:req.body.name})
+      //  const productRam = new productRamModel({name})
+        await productWeight.save();
+       if(!productWeight){
+       return res.status(400).json({
+            message:"productWeight is not found",
+            error:true
+        })
+       }
+      res.status(200).json({
+        message:"productWeight Successfully created",
+        error:false,
+        productWeight:productWeight
+    })
+
+    } catch (error) {
+        console.error("Error cteate productWeight:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while create the productWeight.",
+      error: error.message,
+    });
+    }
+}
+export const deleteProductWeight = async (req,res) => {
+  try {
+const products = await productWeightModel.findById(req.params.id)
+
+if (!products ){
+  return res.status(400).json({
+    message:"product not find to delete ",
+    success:false,
+  })
+}
+
+const deleteProduct = await productWeightModel.findByIdAndDelete(req.params.id);
+if(!deleteProduct){
+  return res.status(404).json({
+    message:"Ram not deleted",
+    error:true,
+
+  })
+}
+return res.status(200).json({
+    message:"Ram  deleted",
+    error:false,
+    success:true
+
+  })
+} catch (error) {
+     console.error("Error get in delete Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while delete Product.",
+      error: error.message,
+    });
+  }
+}
+export const deleteAllProductWeight = async (req,res) => {
+ 
+const {ids} = req.body
+if(!ids || !Array.isArray(ids)){
+  return res.status(400).json({
+    error:true,
+    success:false,
+    message:"delete All ProductS ids not found"
+  })
+  
+}
+
+ try {
+await productWeightModel.deleteMany({ _id: {$in : ids}})
+return res.status(200).json({
+  message :"All Ram Delete Successfully",
+  error:false,
+  success:true
+})
+
+} catch (error) {
+     console.error("Error get in delete Product Ram:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while delete All Product.",
+      error: error.message,
+    });
+  }
+}
+export const updateProductWeight = async (req,res) => {
+  try {
+      // const productRam = new productRamModel.find(({ _id:req?.body?.id}))
+
+     const {name} = req.body
+     const { id } = req.params;
+    const product = await  productWeightModel.findByIdAndUpdate(
+      id,
+      {
+       name: name,
+      },
+      {new: true}
+    )
+    if(!product){
+      return res.status(400).json({
+        message:"productRam update faied",
+        error:true
+      })
+    }
+
+     return res.status(200).json({
+        message:"productRam updated",
+        error:false,
+        success:true,
+        productWeight:product
+      })
+  } catch (error) {
+     console.error("Error get in update ProductRam:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while update Product.",
+      error: error.message,
+    });
+  }
+}
+export const getAllProductWeight = async (req,res) => {
+  try {
+    
+
+     const productWeight = await productWeightModel.find()
+if (!productWeight){
+  return res.status(400).json({
+    message:"productWeight not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"productWeight successfully find  ",
+    success:true,
+    productWeight: productWeight,
+  })
+  } catch (error) {
+     console.error("Error get all productWeight:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all productWeight.",
+      error: error.message,
+    });
+  }
+}
+export const getProductWeight = async (req,res) => {
+  try {
+    
+
+     const productWeight = await productWeightModel.findById( req.params.id)
+if (!productWeight){
+  return res.status(400).json({
+    message:"product Ram not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    productWeight: productWeight,
+  })
+  } catch (error) {
+     console.error("Error get all Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all Product.",
+      error: error.message,
+    });
+  }
+}

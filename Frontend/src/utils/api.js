@@ -91,5 +91,44 @@ export const uploadImages = async (url , updateData) => {
   const {res} = await axios.delete( apiUrl + url, params)
   return res
  }
+ export const deleteAllData = async (url, updateData = {}) => {
+  const token = localStorage.getItem("accessToken");
+
+  try {
+    const response = await axios.delete(apiUrl + url, {
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      data: updateData, 
+    });
+
+    return response.data;
+  } catch (err) {
+    console.error("Delete error:", err.response?.data || err.message);
+    throw err;
+  }
+};
+
+
+ export const deleteImages = async (url , image) => {
+  const token = localStorage.getItem("accessToken")
+   const params = {
+         headers:{
+        'Authorization': `Bearer ${token}`, // include your api
+        'Content-Type':'application/json', //adjust the content type as method
+      },
+}
+     var response;
+    await  axios.delete(apiUrl + url,  params).then((res)=>{
+        response = res;
+      console.log(response)
+
+    })
+     return response;
+
+
+
+ }
 
 

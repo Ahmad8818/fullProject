@@ -1,5 +1,5 @@
 import React from 'react'
-import HomeSliderSection from '../Components/HomeSliderSection'
+import HomeSliderSection from '../Components/HomeSlide/HomeSliderSection'
 
 const HomeSlidesPage = ({ onAddBannerClick }) => {
   return (

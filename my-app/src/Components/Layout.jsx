@@ -28,9 +28,10 @@ setIsAuthenticated={setIsAuthenticated}
 
 {/* Main content */}
 <main
-className={`transition-all duration-300 overflow-y-auto h-full flex-1 p-4 md:p-8`}
+className={`transition-all duration-300 overflow-y-auto h-full flex-1 p-4 md:p-4`}
 >
 <Header
+className="sticky top-0 left-80 right-10 z-50  bg-white shadow-sm"
 handleSidebarToggle={handleSidebarToggle}
 onMenuClick={onMenuClick}
 onUserProfile={handleUserProfile}
