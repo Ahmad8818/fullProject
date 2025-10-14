@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react'
-import CategoryCollapse from '../../../../CategoryCollapse/CategoryCollapse'
+import CategoryCollapse from '../CategoryCollapse/CategoryCollapse'
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import {Collapse} from 'react-collapse';

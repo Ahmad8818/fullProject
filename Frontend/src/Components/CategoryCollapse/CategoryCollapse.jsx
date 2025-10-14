@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import Button from '@mui/material/Button';
 import { FiMinusSquare } from "react-icons/fi";
 import { FaRegSquarePlus } from "react-icons/fa6";
-import { getData } from '../Frontend/src/utils/api';
-import { myContext } from '../Frontend/src/App';
+import { getData } from '../../utils/api';
+import { myContext } from '../../App';
 
 const CategoryCollapse = () => {
   const [catData , setCatData] = useState([])
