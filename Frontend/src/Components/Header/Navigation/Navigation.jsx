@@ -17,7 +17,6 @@ const [open, setOpen] = useState(false);
 const getCategory =  async () => {
     const res = await getData(`/api/category/`).then((res)=>{
       setCatData(res?.data)
-      console.log(res?.data)
     })
   }
   useEffect(()=>{
@@ -36,7 +35,7 @@ const opencatPan = ()=>{
   return (
     <>
     <header className='py-2 bg-[#FDFDFD] border-b-2  border-gray-100   '>
-        <div className="container flex items-center justify-end gap-8  ">
+        <div className="container flex items-center justify-end gap-8   ">
             <div className="col1 w-[20%] ">
                 <Button onClick={opencatPan} className='w-full gap-2 !text-[13px] !text-[#000000cb] !font-bold  ' >
                     <AiOutlineMenuFold className='!font-bold text-[18px]  ' /> Shop by Catagories
@@ -54,8 +53,9 @@ const opencatPan = ()=>{
                     {
                         catData?.map((cat , catInd)=>{
                           return(
-                             <li key={catInd} className='list-none relative'>
-                       <Link to ='/productListing' className='link  transition text-[14px] font-[500] '>
+                            // to ={`/productListing/${cat?._id}`}
+                             <li  key={catInd} className='list-none relative'>
+                       <Link to={`/productListing?catId=${cat?._id}`}  className='link  transition text-[14px] font-[500] '>
                         <Button className='link transition !font-bold !text-gray-600 hover:!text-[#ff5252] '>{cat.name}</Button>
                         </Link>
 
@@ -67,7 +67,8 @@ const opencatPan = ()=>{
                      <ul>
                         <li key={`${catInd}-${subInd}`}  className='list-none w-full' >
                             {/* Men menu */}
-                            <Link to='/' className='w-full'> 
+                            {/* to ={`/productListing/${subCat?._id}`} */}
+                            <Link to={`/productListing?subCatId=${subCat?._id}`}   className='w-full'> 
                              <Button className='!text-[rgba(0,0,0,0.8)] w-full !rounded-none !text-left !justify-start hover:!text-[#ff5252]'>{subCat.name}</Button>
                             </Link>
                             
@@ -79,7 +80,8 @@ const opencatPan = ()=>{
                                 return(
                                     <ul>
                         <li  key={`${catInd}-${subInd}-${thirdInd}`} className='list-none w-full' >
-                            <Link to='/' className='w-full'> 
+                          {/* to ={`/productListing/${thirdCat?._id}`} */}
+                            <Link to={`/productListing?thirdSubCatId=${thirdCat?._id}`}   className='w-full'> 
                              <Button className='!text-[rgba(0,0,0,0.8)] w-full !rounded-none !text-left !justify-start hover:!text-[#ff5252]'>{thirdCat.name}</Button>
                             </Link>
                         </li>

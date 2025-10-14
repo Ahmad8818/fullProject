@@ -4,7 +4,7 @@ import userModel from "../Models/userModel.js"
 export const addToCartItemController = async (req,res) => {
     try {
         const userId = req.userId;
-        const {productId, quantity} = req.body
+        const {productId, quantity,images, productTitle, rating, price, subTotal, countInStock  } = req.body
 if(!productId){
     return res.status(400).json({
         message:"provide Product id ",
@@ -22,9 +22,17 @@ if(checkItemCart){
     })
 }
 const cartItem = new cartProductModel({
-    quantity:1,
+    quantity:quantity,
     userId:userId,
-    productId:productId
+    productId:productId,
+    productTitle:productTitle,
+    images:images,
+    rating:rating,
+    subTotal:subTotal,
+    price:price,
+    countInStock:countInStock
+
+
 })
 const save = await cartItem.save();
 const updateCartUser = await userModel.updateOne({_id : userId},{
@@ -53,10 +61,11 @@ export const getCartItemController = async (req,res) => {
         const cartItem = await cartProductModel.find({
             userId:userId,
             
-        }).populate('productId')     
+        })     
         return res.status(200).json({
         message:"item get Successfully  ",
         error:false,
+        success:true,
         data:cartItem
     }) 
     } catch (error) {
@@ -71,7 +80,7 @@ success: false,
 export const updateCartItemQtyController = async (req,res) => {
     try {
       const userId = req.userId;
-      const {_id, quantity} = req.body
+      const { _id, quantity ,subTotal} = req.body
 if(!_id || !quantity){
     return res.status(400).json({
         message:"provid qty & id ",
@@ -82,8 +91,12 @@ const updateCartItem = await cartProductModel.updateOne({
     _id : _id,
     userId:userId,
 },{
-quantity:quantity
-})
+quantity:quantity,
+subTotal:subTotal
+},{
+    new:true
+}
+)
  return res.status(200).json({
         message:"item update Successfully  ",
         error:false,
@@ -102,29 +115,30 @@ success: false,
 export const deleteCartItemQtyController = async (req,res) => {
 try {
   const userId = req.userId ;
-  const {_id, productId} = req.body 
-if(!_id ){
+//   const {_id} = req.body 
+  const {id} = req.params
+if(!id ){
     return res.status(400).json({
         message:"provid  id ",
         error:true
     })
 }
-const deleteCartItem = await cartProductModel.deleteOne({_id: _id, userId:userId})
+const deleteCartItem = await cartProductModel.deleteOne({_id: id, userId:userId})
 if(!deleteCartItem ){
     return res.status(400).json({
         message:"the product in the cart not found ",
         error:true
     })
 }
-const user = await userModel.findOne({
-    _id:userId
-})
-const cartItem = user?.shopping_cart;
-const updateUserCart = [  ...cartItem.slice(0,cartItem.indexOf(productId)),
-    ...cartItem.slice(cartItem.indexOf(productId) + 1 )
-]
-user.shopping_cart = updateUserCart
-await user.save();
+// const user = await userModel.findOne({
+//     _id:userId
+// })
+// const cartItem = user?.shopping_cart;
+// const updateUserCart = [  ...cartItem.slice(0,cartItem.indexOf(productId)),
+//     ...cartItem.slice(cartItem.indexOf(productId) + 1 )
+// ]
+// user.shopping_cart = updateUserCart
+// await user.save();
  return res.status(200).json({
         message:"item delete Successfully  ",
         error:false,

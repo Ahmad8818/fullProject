@@ -6,12 +6,23 @@ import { Navigation ,Autoplay } from 'swiper/modules';
 import './Banner.css'
 import BannerBoxV2 from './BannerBoxV2';
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useEffect } from 'react';
+import { getData } from '../../utils/api';
  const images = import.meta.glob('../../assets/bannerV2/*.{png,jpg,jpeg,svg}', { eager: true });
 
 const imageArray = Object.values(images);
-const AddBannerSlider = (props) => {
+const AddBannerSlider = (props ) => {
 
-
+const [getBanners , setBanners] = useState([])
+const getBanner = async () => {
+   const res = await  getData("/api/bannerV1/").then((res)=>{
+        setBanners(res?.data)
+    })
+}
+useEffect(()=>{
+    getBanner()
+},[])
 
   return (
     <div className='!pt-1 !pb-0 w-full  '>
@@ -25,24 +36,25 @@ const AddBannerSlider = (props) => {
           
             className="addBannerSlider !overflow-visible !border-none   "
           >
-<SwiperSlide>
-    <BannerBoxV2 info='right'  img={imageArray[0].default} link={"/"} />  
-     
-</SwiperSlide>
-<SwiperSlide>
-    <BannerBoxV2 info='right' img={imageArray[2].default} link={"/"} /> 
+{
+  getBanners.map((item, ind)=>{
+    return(
+      <SwiperSlide key={ind}>
+    <BannerBoxV2 data={item} link={"/"} /> 
 
     
 </SwiperSlide>
-<SwiperSlide>
-    <BannerBoxV2 info='left' img={imageArray[3].default} link={"/"} />   
 
-    
-</SwiperSlide>
-<SwiperSlide>
-    <BannerBoxV2 info='left' img={imageArray[1].default} link={"/"} />   
-    
-</SwiperSlide>
+
+    )
+  })
+}
+
+
+
+
+
+
 
 
           </Swiper>

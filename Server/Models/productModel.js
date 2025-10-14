@@ -22,6 +22,26 @@ const productSchema = new  mongoose.Schema({
          default: 0
 
     },
+    minPrice:{
+         type: Number,
+         default: 0
+
+    },
+    maxPrice:{
+         type: Number,
+         default: 0
+
+    },
+    page:{
+         type: Number,
+         default: 0
+
+    },
+    limit:{
+         type: Number,
+         default: 0
+
+    },
     oldPrice:{
          type: Number,
          default: 0

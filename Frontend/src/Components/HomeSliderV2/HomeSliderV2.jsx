@@ -15,7 +15,6 @@ const HomeSliderV2 = () => {
   const [productData,setProductData] = useState([])
 useEffect(()=>{
   getData("/api/product/getAllProduct").then((res)=>{
-  console.log("sliderData", productData)
 
     setProductData(res?.products)
 

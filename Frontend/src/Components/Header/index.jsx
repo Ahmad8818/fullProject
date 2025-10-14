@@ -10,7 +10,7 @@ const Header = () => {
     <>
    
     <Nav/>
-    <Navigation/>
+    <Navigation className="sticky top-[40px] z-[100]"/>
    
     
     </>

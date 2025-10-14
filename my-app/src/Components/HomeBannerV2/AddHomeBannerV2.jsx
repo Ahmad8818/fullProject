@@ -180,7 +180,7 @@ const handleSubmit = (e) => {
         <h3 className="text-2xl font-semibold text-gray-800">Add New Banner</h3>
         <Button
           variant="outlined"
-          onClick={() => navigate("/bannersV2")} // ✅ navigate instead of onBackClick
+          onClick={() => navigate("/bannersV2")}  
           sx={{
             py: 1,
             px: 2,
@@ -192,7 +192,7 @@ const handleSubmit = (e) => {
         </Button>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="w-full">
         {/* Toggle */}
         <div className="flex justify-between items-center mb-4">
           <Typography variant="body1">Banner Images</Typography>

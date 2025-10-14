@@ -3,7 +3,7 @@ import SideBar from './SideBar'
 const index = () => {
   return (
     <>
-    <SideBar/>
+    {/* <SideBar/> */}
     </>
   )
 }

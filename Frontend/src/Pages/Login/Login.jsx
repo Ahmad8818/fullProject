@@ -6,6 +6,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { myContext } from '../../App';
 import { Button } from '@mui/material';
 import { postData } from '../../utils/api';
+import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { fireBaseApp } from '../../fireBase';
+const auth = getAuth(fireBaseApp);
+const googleProvider = new GoogleAuthProvider();
 // Main App component
 const Login = () => {
  const navigate = useNavigate();
@@ -112,21 +116,64 @@ const passwordInputRef = useRef(null);
 
     // Handle Google Sign-up/Login
     const handleGoogleLogin = () => {
-        
-        console.log('Google Sign-up/Login clicked!');
-        // Implement Google OAuth logic here
-        const messageBox = document.createElement('div');
-        messageBox.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50';
-        messageBox.innerHTML = `
-            <div class="bg-white p-6 rounded-lg shadow-xl text-center">
-                <p class="text-lg font-semibold mb-4">Google Sign-up/Login functionality would go here!</p>
-                <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-200" onclick="this.closest('.fixed').remove()">
-                    OK
-                </button>
-            </div>
-        `;
-        document.body.appendChild(messageBox);
-    };
+        signInWithPopup(auth, googleProvider)
+      .then((result) => {
+        // This gives you a Google Access Token. You can use it to access the Google API.
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        const token = credential.accessToken;
+        // The signed-in user info.
+        const user = result.user;
+        const field={
+            name: user.providerData[0].displayName,
+            email: user.providerData[0].email,
+            password:null,
+            avatar:user.providerData[0].photoURL,
+            mobile:user.providerData[0].phoneNumber,
+            // signUpWithGoogle:true,
+        }
+    
+          postData("/api/user/authWithGoogle",field).then((res)=>{
+    
+                console.log(res)
+                if(res?.error !== true){
+                setIsLoding(false)
+                context.alertBox("success", res?.message);
+                localStorage.setItem("userEmail",field.email)
+                localStorage.setItem("userName",field.name)
+                localStorage.setItem("accessToken",res?.data?.accessToken)
+                localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
+                context?.setIsLogin(true)
+    
+    
+                
+                navigate("/")
+                }else{
+                    context.alertBox("error", res?.message);
+                    setIsLoding(false)
+                }
+                
+            })
+        console.log(user)
+        // IdP data available using getAdditionalUserInfo(result)
+        // ...
+      }).catch((error) => {
+        // Handle Errors here.
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        // The email of the user's account used.
+        const email = error.customData.email;
+        // The AuthCredential type that was used.
+        const credential = GoogleAuthProvider.credentialFromError(error);
+        // ...
+      });    
+    
+    
+    
+    
+    
+            console.log('Google Sign-up/Login clicked!');
+            
+        };
 
 
      const forgotPassword = ()=>

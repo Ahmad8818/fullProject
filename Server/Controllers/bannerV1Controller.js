@@ -296,3 +296,147 @@ export const updateHomeBannerV1 = async (req,res) => {
     });
   }
 }
+
+
+export const getAllBannerByCatId = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const banner = await bannerModelV1.find({catId: req.params.id}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!banner){
+  return res.status(400).json({
+    message:"banner not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"banner successfully find  ",
+    success:true,
+    banner: banner,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all banner:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all banner.",
+      error: error.message,
+    });
+  }
+}
+export const getAllBannerBySubCatId = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const banner = await bannerModelV1.find({subCatId: req.params.id}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!banner){
+  return res.status(400).json({
+    message:"product not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"product successfully find  ",
+    success:true,
+    banner: banner,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all banner:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all banner.",
+      error: error.message,
+    });
+  }
+}
+export const getAllBannerByThirdLevelCatId = async (req,res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 1000 ;
+    const totalPosts = await productModel.countDocuments() ;
+    const totalPages = Math.ceil(totalPosts / perPage ) ;
+if(page> totalPages){
+  return res.status(400).json({
+    message:"page not foud ",
+    success:false
+  })
+}
+
+     const banner = await bannerModelV1.find({thirdSubCatId: req.params.id}).populate("category")
+     .skip((page - 1)*perPage)
+     .limit(perPage)
+     .exec();
+if (!banner){
+  return res.status(400).json({
+    message:"banner not find ",
+    success:false,
+  })
+}
+ return res.status(200).json({
+    message:"banner successfully find  ",
+    success:true,
+    banner: banner,
+    page:page,
+    totalPages:totalPages
+  })
+  } catch (error) {
+     console.error("Error get all banner:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while get all banner.",
+      error: error.message,
+    });
+  }
+}
+// export const getCategory = async (req,res) => {
+//   try {
+
+//     const banner = await bannerModelV1.findById(req.params.id);
+//     if(!banner){
+//       return res.status(500).json({
+//       message: 'the category With the given Id was not found  .',
+//       error: true,
+//       success: false,
+//     }); 
+//     }
+    
+//     return res.status(200).json({
+//       message:"upload success for rootCategpries",
+//       error:false,
+//       success:true,
+//       data:rootCategories
+//     })
+//   } catch (error) {
+//      console.error('get banner  :', error); 
+       
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during  get category  .',
+//       error: true,
+//       success: false,
+//     }); 
+//   }
+// }

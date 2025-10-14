@@ -33,23 +33,33 @@ const [formData , setFormData] = useState({
   alignInfo:[]
   
   })
-   useEffect(() => {
-        getData(`/api/bannerV1/${id}`).then((res) => {
-          setFormData({
-        images: res?.data?.images || [],
-        catId: res?.data.catId || "",
-        subCatId: res?.data.subCatId || "",
-        thirdSubCatId: res?.data.thirdSubCatId || "",
-        bannerTitle: res?.data?.bannerTitle,
-        price:res?.data?.price,
-        alignInfo:res?.data?.alignInfo
+  useEffect(() => {
+  getData(`/api/bannerV1/${id}`).then((res) => {
+    const data = res?.data || {};
 
+    console.log("Fetched BannerV1 data:", data);
+
+    // Set main form data
+    setFormData({
+      images: data?.images || [],
+      catId: data?.catId || "",
+      subCatId: data?.subCatId || "",
+      thirdSubCatId: data?.thirdSubCatId || "",
+      bannerTitle: data?.bannerTitle || "",
+      price: data?.price || "",
+      alignInfo: Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo],
+    });
+
+    // Sync state for selects & preview
+    setPreview(data?.images || []);
+    setProductCategory(data?.catId || "");
+    setProductSubCategory(data?.subCatId || "");
+    setProductThirdLevelCategory(data?.thirdSubCatId || "");
+    setAlignInfo(Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo]);
+  });
+}, [id]);
 
   
-          });
-          setPreview(res?.data?.images || []);
-        });
-      }, [id]);
 
 const onChangeInput = (e) => {
     const { name, value } = e.target;
@@ -182,7 +192,7 @@ const handleSubmit = async (e) => {
            images: preview, // make sure latest preview is sent
          });
          context.alertBox("success", "Category updated successfully");
-         navigate("/bannersV1");
+         navigate("/bannersV2");
        } catch (error) {
          console.error("Error updating category:", error);
          context.alertBox("error", "Failed to update category");
@@ -239,7 +249,7 @@ const handleSubmit = async (e) => {
             {
               context?.catData?.length !== 0 && 
               <Select
-              value={productCategory}
+              value={String(productCategory)}
               label="Product Category"
               onChange={handleChangeProCat}
               sx={{ borderRadius: '8px' }}
@@ -259,7 +269,7 @@ const handleSubmit = async (e) => {
             { 
             context?.catData?.children !== 0 && 
             <Select
-              value={productSubCategory}
+               value={String(productSubCategory)}
               label="Product Sub Category"
               onChange={handleChangeProSubCat}
               sx={{ borderRadius: '8px' }}
@@ -289,7 +299,7 @@ const handleSubmit = async (e) => {
             { 
             context?.catData?.children !== 0 && 
             <Select
-              value={productThirdLevelCategory}
+              value={String(productThirdLevelCategory)}
               label="Product ThirdSub Category"
               onChange={handleChangeProThirdCat}
               sx={{ borderRadius: '8px' }}
@@ -329,7 +339,7 @@ const handleSubmit = async (e) => {
                      <InputLabel>Align Info</InputLabel>
                      
                      <Select
-                       value={alignInfo}
+                       value={alignInfo[0] || ""}  
                        label="Product RAMS"
                        onChange={handleChangeAlignInfo}
                        sx={{ borderRadius: '8px' }}

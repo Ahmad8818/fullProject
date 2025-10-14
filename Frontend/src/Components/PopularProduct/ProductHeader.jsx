@@ -21,7 +21,6 @@ const context = useContext(myContext)
  const [popularProData,setPopularProData] = useState([])
 // const getFilterProduct = async () => {
 //   getData(`/api/product/getAllProductBYCatId/${id}`).then((res)=>{
-//     console.log(res)
 //   })
 // }
 useEffect(()=>{
@@ -30,7 +29,6 @@ useEffect(()=>{
 
 useEffect(()=>{
    getData(`/api/product/getAllProductBYCatId/${context?.catData[0]?._id}`).then((res)=>{
-    console.log(res?.products)
     setPopularProData(res?.products)
   })
 },[context?.catData])
@@ -45,7 +43,6 @@ const filterByCatId = (id)=>{
 
  getData(`/api/product/getAllProductBYCatId/${id}`).then((res)=>{
 
-    console.log(res?.products)
     setPopularProData(res?.products)
   })
 }
@@ -87,9 +84,12 @@ const filterByCatId = (id)=>{
           {/* <ProductLoading/> */}
         
     </div>
-.{
+{
+  
     popularProData?.length === 0 &&
       <ProductLoading/>
+      
+     
        }
 
     {

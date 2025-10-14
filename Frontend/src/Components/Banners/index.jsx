@@ -17,24 +17,7 @@ const AdsBannerSlider = (props) => {
   return (
 <>  
     <AddBannerSlider items={4} />
-    {/* <BannerBox/> */}
-    {/* <div className='py-5 w-full'>
-        <Swiper
-            slidesPerView={props.items}
-            spaceBetween={10}
-            
-            modules={[Navigation]}
-            navigation={true}
-            className="mySwiper !overflow-visible"
-          >
-<SwiperSlide>
-    <div className="box bannerBox">
-        <img src={imageArray[0].default} alt="404" srcset="" />
-    </div>
-</SwiperSlide>
-
-          </Swiper>
-    </div> */}
+    
     </>
   )
 }

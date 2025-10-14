@@ -838,6 +838,77 @@ export const updateProduct = async (req,res) => {
     });
   }
 }
+export const filterProduct = async (req,res) => {
+   
+       const { minPrice, maxPrice, 
+        catId, subCatId, 
+          thirdSubCatId,  rating , page, limit
+          } = req.body
+          const filter = {}
+      
+       if(catId?.length){
+        filter.catId = {$in: catId}
+         }
+        if(subCatId?.length){
+        filter.subCatId = {$in: subCatId}
+         }
+         if(thirdSubCatId?.length){
+        filter.thirdSubCatId = {$in: thirdSubCatId}
+         }
+          if(minPrice || maxPrice){
+        filter.price = {$gte: +minPrice || 0, $lte : +maxPrice || Infinity}
+         }
+         if(rating?.length){
+        filter.rating = {$in: rating}
+         }
+
+ try {
+   const product = await productModel.find(filter).populate("category").skip((page - 1)*limit).limit(parseInt(limit))
+     const total = await productModel.countDocuments(filter)
+   return res.status(200).json({
+        message:"product Successfully created",
+        error:false,
+        success:true,
+        product:product,
+        total:total,
+        page:parseInt(page),
+        totalPages: Math.ceil(total/limit)
+    })
+
+    } catch (error) {
+        console.error("Error cteate Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while create the Product.",
+      error: error.message,
+    });
+    }
+}
+const sortItems = (product, sortBy, order)=>{
+return product.sort((a,b)=>{
+  if(sortBy === 'name'){
+ return order === 'asc' ? a.name.localeCompare(b.name) :
+  b.name.localeCompare(a.name)
+  }
+  if (sortBy === 'price'){
+  return  order === 'asc' ? a.price - b.price : b.price - a.price
+}
+return ;
+})
+
+}
+export const sortBy = async (req,res) => {
+  const {product, sortBy, order} = req.body;
+  const sortedItem = sortItems([...product?.product],sortBy, order)
+  return res.status(200).json({
+    error:false,
+    success:true,
+    product:sortedItem,
+    page:0,
+    totalPages:0,
+  })
+}
+
+
 
 //Product Ram Model Controller
 export const createProductRam = async (req,res) => {
@@ -1177,3 +1248,4 @@ if (!productWeight){
     });
   }
 }
+

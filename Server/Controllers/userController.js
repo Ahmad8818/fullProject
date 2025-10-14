@@ -10,6 +10,7 @@ import genrateRefreshToken from '../Utils/genrateRefreshToken.js';
 import { v2 as cloudinary } from 'cloudinary';
 import fs from 'fs'
 import { error } from 'console';
+import reviewModel from '../Models/reviewModel.js';
 cloudinary.config({
   cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
   api_key :process.env.CLOUDNAIRY_CONFIG_API_KEY,
@@ -185,6 +186,80 @@ return res.json({
         refreshToken
       }
 })
+ } catch (error) {
+   console.error('Login user  :', error); 
+       
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during Login  Verification.',
+      error: true,
+      success: false,
+    }); 
+ }
+}
+export const authWithGoogleController = async (req ,res)=>{
+ try {
+   const { name, email, password, avatar,mobile, signUpWithGoogle, role ,verify_email} = req.body;
+
+    
+    const existingUser = await userModel.findOne({ email });
+
+    if (!existingUser) {
+      const user = await userModel.create({
+        name:name,
+        email:email,
+        mobile:mobile,
+        password:"null",
+        avatar:avatar,
+        signUpWithGoogle:true,
+        role:"USER",
+        verify_email:true
+        
+      });
+      await user.save();
+      const accessToken = await genrateAccessToken(user._id);
+      const refreshToken = await genrateRefreshToken(user._id);
+       await userModel.findByIdAndUpdate(user?._id,{last_login_date:new Date()})
+       const cookiesOption = {
+        httpOnly:true,
+        secure:true,
+        sameSite:"None",
+       }
+       res.cookie('accessToken',accessToken, cookiesOption)
+       res.cookie('refreshToken',refreshToken, cookiesOption)
+       return res.status(200).json({
+        massage:"Login Successfully",
+        error:false,
+        success:true,
+        data:{
+          accessToken,
+          refreshToken
+        }
+       })
+
+
+
+    }else{
+       const accessToken = await genrateAccessToken( existingUser._id);
+      const refreshToken = await genrateRefreshToken( existingUser._id);
+       await userModel.findByIdAndUpdate( existingUser?._id,{last_login_date:new Date()})
+       const cookiesOption = {
+        httpOnly:true,
+        secure:true,
+        sameSite:"None",
+       }
+       res.cookie('accessToken',accessToken, cookiesOption)
+       res.cookie('refreshToken',refreshToken, cookiesOption)
+       return res.status(200).json({
+        massage:"Login Successfully",
+        error:false,
+        success:true,
+        data:{
+          accessToken,
+          refreshToken
+        }
+       })
+    }
+
  } catch (error) {
    console.error('Login user  :', error); 
        
@@ -469,7 +544,7 @@ await updatedUser.save();
     }
 };
 
-//this api send an error ye resolve hony waly ha 
+//ye api send an error ye resolve hony waly ha 
 export const verifyForgotOtp = async (req,res) => {
   try {
      const {email , otp} = req.body;
@@ -551,6 +626,16 @@ export const resetPassword = async (req,res) => {
             success: false
         });
     }
+    if(user?.signUpWithGoogle === false ){
+      const checkPassword = await bcryptjs.compare(oldPassword, user.password)
+    if(!checkPassword){
+      return res.status(400).json({
+          message: 'your old Password is wrong',
+            error: true,
+            success: false
+      })
+    }
+    }
     const checkPassword = await bcryptjs.compare(oldPassword, user.password)
     if(!checkPassword){
       return res.status(400).json({
@@ -569,6 +654,8 @@ export const resetPassword = async (req,res) => {
    const salt = await bcryptjs.genSalt(10);
    const hashPassword = await bcryptjs.hash(newPassword, salt);
    user.password = hashPassword
+   user.signUpWithGoogle = false;
+
    await user.save()
   //  const update  = await userModel.findByIdAndUpdate(
   //   user._id,
@@ -645,6 +732,66 @@ export const userDetails = async (req,res) => {
             error: false,
             success: true
         });
+  } catch (error) {
+     console.error('Error in user details:', error);
+        return res.status(500).json({
+            message: 'An internal server error occurred while user Details.',
+            error: error.message,
+            success: false
+        });
+  }
+}
+
+
+
+// Review Controller
+export const addReview = async (req,res) => {
+  try {
+    const {images , review , name, rating, userId , productId} = req.body;
+    const userReview = new reviewModel({
+      images:images,
+      userId:userId,
+      name:name,
+      review:review,
+      rating:rating,
+      productId:productId,
+      
+    })
+    await userReview.save();
+     return res.json({
+            message: '  Review added successfully',
+            error: false,
+            success: true
+        });
+  } catch (error) {
+     console.error('Error in user details:', error);
+        return res.status(500).json({
+            message: 'An internal server error occurred while user Details.',
+            error: error.message,
+            success: false
+        });
+  }
+}
+export const getReview = async (req,res) => {
+  try {
+    const productId = req.query.productId;
+    const reviews = await reviewModel.find({productId:productId});
+    if(!reviews){
+       return res.status(400).json({
+            // message: '  Review added successfully',
+            error: true,
+            success: false
+        });
+    }
+     return res.status(200).json({
+            // message: '  Review get successfully',
+            error: false,
+            success: true,
+            reviews:reviews
+        });
+
+    
+    
   } catch (error) {
      console.error('Error in user details:', error);
         return res.status(500).json({

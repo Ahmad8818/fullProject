@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import CategoryCollapse from '../CategoryCollapse/CategoryCollapse'
+import React, { useContext, useEffect, useState } from 'react'
+import CategoryCollapse from '../../../../CategoryCollapse/CategoryCollapse'
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import {Collapse} from 'react-collapse';
@@ -12,15 +12,119 @@ import Rating from '@mui/material/Rating';
 
 
 import './Style.css'
-const SideBar = () => {
+import { myContext } from '../../App';
+import { useLocation } from 'react-router-dom';
+import { postData } from '../../utils/api';
+const SideBar = (props) => {
+  const context = useContext(myContext)
   const  [isOpenCategoryFilter,setIsOpenCategoryFilter] = useState(true)
   const  [isOpenAvabilityFilter,setIsOpenAvabilityFilter] = useState(true)
   const  [isSizeFilter,setIsSizeFilter] = useState(true)
+  const [price,setPrice]= useState(0, 60000)
+  const location = useLocation()
+  const [filters, setFiltrers]= useState({
+    catId:[],
+    subCatId:[],
+    thirdSubCatId:[],
+    minPrice:'',
+    maxPrice:'',
+    rating:'',
+    page: 1,
+    limit: 10,
 
+  })
+const handleCheckBoxChange = (field, value)=>{
+  const currentValues = filters[field] || []
+  const updatedValues =  currentValues.includes(value) 
+  ?
+  currentValues.filter((item)=> item !== value)
+  : 
+  [...currentValues, value]
+setFiltrers((prev)=>({
+  ...prev,
+  [field]:updatedValues
+}))
+if(field === "catId"){
+ setFiltrers((prev)=>({
+  ...prev,
+  subCatId:[],
+  thirdSubCatId:[],
+})) 
+}
+
+
+}
+
+useEffect(()=>{
+ const url = window.location.href;
+ const queeryParameter = new URLSearchParams(location.search);
+if(url.includes("catId")){
+  const categoryId = queeryParameter.get("catId")
+  const catArr = [];
+  catArr.push(categoryId);
+  filters.catId = catArr;
+  filters.subCatId = [];
+  filters.thirdSubCatId = [];
+  filters.rating = [];
+
+
+}
+if(url.includes("subCatId")){
+  const subCategoryId = queeryParameter.get("subCatId")
+  const subCatArr = [];
+  subCatArr.push(subCategoryId);
+  filters.subCatId = subCatArr
+  filters.catId = []
+  filters.thirdSubCatId = []
+  filters.rating = [];
+
+
+}
+if(url.includes("thirdSubCatId")){
+  const thirdSubCatId = queeryParameter.get("thirdSubCatId")
+  const thirdCatArr = [];
+  thirdCatArr.push(thirdSubCatId);
+  filters.thirdSubCatId = thirdCatArr
+  filters.catId = []
+  filters.subCatId = []
+  filters.rating = [];
+
+
+}
+
+filters.page = 1;
+
+setTimeout(()=>{
+  filtersData();
+},200)
+},[location])
+const filtersData =()=>{
+  props?.setIsLoading(true)
+  postData(`/api/product/filter`, filters).then((res)=>{
+    props.setProductData(res)
+    props?.setIsLoading(false)
+    props.setTotalPages(res?.totalPages)
+    window.scrollTo(0,0)
+
+  })
+}
+useEffect(()=>{
+  filters.page = props.page;
+  filtersData();
+},[filters, props.page])
+
+useEffect(()=>{
+ setFiltrers((prev)=>({
+  ...prev,
+  minPrice:price[0],
+  maxPrice:price[1]
+ }))
+},[price])
 
   return (
     <>
-    <aside className='sideBar !py-8 '>
+    <aside className='sideBar !py-8  '>
+     
       {/* Category */}
       <div className="box text-[#000000da] !mt-3 ">
         <h3 className=' w-full text-[16px] font-[600] !pr-5 flex items-center'>
@@ -35,79 +139,50 @@ const SideBar = () => {
           </h3>
         <Collapse isOpened={isOpenCategoryFilter}>
         <div className="scroll !px-3 relative -left-[10px] ">
-           <FormControlLabel control={<Checkbox size='small' />} label="Fashions" className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="Electronics"  className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="Bags"   className='w-full'/>
-           <FormControlLabel control={<Checkbox size='small' />} label="FootWear"   className='w-full'/>
-           <FormControlLabel control={<Checkbox size='small' />} label="Groceries"  className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="Beauty"   className='w-full'/>
-           <FormControlLabel control={<Checkbox size='small' />} label="Wellness"  className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="Jewellery"   className='w-full'/>
+          {
+            context?.catData?.length !== 0 && context?.catData?.map((item, ind)=>{
+              return(
+           <FormControlLabel 
+           key={ind}
+           value={item?._id}
+           control={<Checkbox  />} 
+           checked={filters?.catId?.includes(item?._id)}
+           label={item?.name}
+           onChange={()=>{handleCheckBoxChange('catId',item?._id)}}
+           className='w-full'
+             />
+              )
            
-        </div>
-        </Collapse>
-        {/* <CategoryCollapse/> */}
-      </div>
-         {/* Availibility */}
-        <div className="box text-[#000000da] !mt-3 ">
-        <h3 className=' w-full text-[16px] font-[600] !pr-5 flex items-center'>
-          Avability
-          <Button className= '!w-[30px] !h-[30px] !min-w-[30px] !rounded-full !ml-auto !text-[black] '
-           onClick={()=>{setIsOpenAvabilityFilter(!isOpenAvabilityFilter)} }>
-            {
-              isOpenAvabilityFilter === true ? <FaAngleUp/> : <FaAngleDown />
-            }
-           
-          </Button>
-          </h3>
-        <Collapse isOpened={isOpenAvabilityFilter}>
-        <div className="scroll !px-3 relative -left-[10px] ">
-           <FormControlLabel control={<Checkbox size='small' />} label="Available (17) " className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="inStock (14) "  className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="Not Available (1) "   className='w-full'/>
+
+            }) 
+          }
            
            
         </div>
         </Collapse>
         {/* <CategoryCollapse/> */}
       </div>
-      {/* Size */}
-       <div className="box text-[#000000da] !mt-3 ">
-        <h3 className=' w-full text-[16px] font-[600] !pr-5 flex items-center'>
-          Shop Category
-          <Button className= '!w-[30px] !h-[30px] !min-w-[30px] !rounded-full !ml-auto !text-[black] '
-           onClick={()=>{setIsSizeFilter(!isSizeFilter)} }>
-            {
-              isSizeFilter === true ? <FaAngleUp/> : <FaAngleDown />
-            }
-           
-          </Button>
-          </h3>
-        <Collapse isOpened={isSizeFilter}>
-        <div className="scroll !px-3 relative -left-[10px] ">
-           <FormControlLabel control={<Checkbox size='small' />} label="Small" className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="medium"  className='w-full' />
-           <FormControlLabel control={<Checkbox size='small' />} label="large"   className='w-full'/>
-           <FormControlLabel control={<Checkbox size='small' />} label="XL"   className='w-full'/>
-           <FormControlLabel control={<Checkbox size='small' />} label="XXL"  className='w-full' />
-          
-           
-        </div>
-        </Collapse>
-        {/* <CategoryCollapse/> */}
-      </div>
+        
+      
       {/* Price */}
        <div className="box text-[#000000da] !mt-3 ">
         <h3 className=' w-full text-[16px] font-[600] !pr-5 flex items-center'>
         Filter By  Price
          </h3>
-        <RangeSlider className='!mt-5 ' />
+        <RangeSlider 
+        className='!mt-5 ' 
+        value={price}
+        onInput={setPrice}
+        min={100}
+        max={60000}
+        step={5}
+        />
         <div className="flex !pt-4 !pb-2">
          <span className='text-[13px]'>
-        From: <strong className='text-[dark]'>Rs:100</strong>  
+        From: <strong className='text-[dark]'>{price[0]}</strong>  
         </span >
          <span className='text-[13px] !ml-auto ' >
-        From: <strong className='text-[dark]'>Rs:5000</strong>  
+        From: <strong className='text-[dark]'>{price[1]}</strong>  
         </span>
         </div>
       </div>
@@ -116,21 +191,72 @@ const SideBar = () => {
         <h3 className=' w-full text-[16px] font-[600] !pr-5 flex items-center'>
         Filter By  Rating
          </h3>
-        <div className="w-full">
-            <Rating name="size-small" readOnly defaultValue={1} size="medium" />
-        </div>
-         <div className="w-full">
-            <Rating name="size-small" readOnly defaultValue={2} size="medium" />
-        </div>
-         <div className="w-full">
-            <Rating name="size-small" readOnly defaultValue={3} size="medium" />
-        </div>
-         <div className="w-full">
-            <Rating name="size-small" readOnly defaultValue={4} size="medium" />
-        </div>
-         <div className="w-full">
-            <Rating name="size-small" readOnly defaultValue={5} size="medium" />
-        </div>
+         <div className="flex items-center"> 
+          <FormControlLabel 
+           key={5}
+          //  value={item?._id}
+           control={<Checkbox  />} 
+           checked={filters?.rating?.includes(5)}
+          //  label={item?.name}
+           onChange={()=>{handleCheckBoxChange('rating',5)}}
+           className='w-full'
+             />
+            <Rating name="rating" readOnly defaultValue={5} size="medium" />
+
+             </div>
+          <div className="flex items-center"> 
+          <FormControlLabel 
+           key={4}
+          //  value={item?._id}
+           control={<Checkbox  />} 
+           checked={filters?.rating?.includes(4)}
+          //  label={item?.name}
+           onChange={()=>{handleCheckBoxChange('rating',4)}}
+           className='w-full'
+             />
+            <Rating name="rating" readOnly defaultValue={4} size="medium" />
+
+             </div>
+          <div className="flex items-center"> 
+          <FormControlLabel 
+           key={3}
+          //  value={item?._id}
+           control={<Checkbox  />} 
+           checked={filters?.rating?.includes(3)}
+          //  label={item?.name}
+           onChange={()=>{handleCheckBoxChange('rating',3)}}
+           className='w-full'
+             />
+            <Rating name="rating" readOnly defaultValue={3} size="medium" />
+
+             </div>
+          <div className="flex items-center"> 
+          <FormControlLabel 
+           key={2}
+          //  value={item?._id}
+           control={<Checkbox  />} 
+           checked={filters?.rating?.includes(2)}
+          //  label={item?.name}
+           onChange={()=>{handleCheckBoxChange('rating',2)}}
+           className='w-full'
+             />
+            <Rating name="rating" readOnly defaultValue={2} size="medium" />
+
+             </div>
+          <div className="flex items-center"> 
+          <FormControlLabel 
+           key={1}
+          //  value={item?._id}
+           control={<Checkbox  />} 
+           checked={filters?.rating?.includes(1)}
+          //  label={item?.name}
+           onChange={()=>{handleCheckBoxChange('rating',1)}}
+           className='w-full'
+             />
+            <Rating name="rating" readOnly defaultValue={1} size="medium" />
+
+             </div>
+        
          
           
          

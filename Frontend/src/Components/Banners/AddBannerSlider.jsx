@@ -16,7 +16,6 @@ const AddBannerSlider = (props) => {
 const [getBanners , setBanners] = useState([])
 const getBanner = async () => {
    const res = await  getData("/api/banner/").then((res)=>{
-       console.log( "bannersData" ,res.data)
         setBanners(res?.data)
     })
 }
@@ -48,21 +47,6 @@ useEffect(()=>{
     })
    }
 
-{/* <SwiperSlide>
-    <BannerBox img={imageArray[2].default} />   
-</SwiperSlide>
-<SwiperSlide>
-    <BannerBox img={imageArray[3].default} />   
-</SwiperSlide>
-<SwiperSlide>
-    <BannerBox img={imageArray[4].default} />   
-</SwiperSlide>
-<SwiperSlide>
-    <BannerBox img={imageArray[5].default} />   
-</SwiperSlide>
-<SwiperSlide>
-    <BannerBox img={imageArray[0].default} />   
-</SwiperSlide> */}
 
           </Swiper>
     </div>

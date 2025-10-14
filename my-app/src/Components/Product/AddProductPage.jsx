@@ -332,18 +332,7 @@ if (preview?.length === 0){
    <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">
      <div className="flex justify-between items-center !mb-6">
         <h3 className="text-2xl font-semibold text-gray-800">Add Product</h3>
-         <Button
-          variant="outlined"
-          onClick={()=> navigate("/productRam")}
-          sx={{
-            py: 1,
-            px: 2,
-            borderRadius: '8px',
-            textTransform: 'none',
-          }}
-        >
-          Add Product Ram
-        </Button>
+         
         <Button
           variant="outlined"
           onClick={()=> navigate("/productsSection")}

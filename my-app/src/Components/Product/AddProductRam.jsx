@@ -52,7 +52,6 @@ setIsLoading(false)
     setRams(newRams);
   };
 
-  // Note: Edit functionality is left as a placeholder as it requires more complex state management.
   const handleEdit = (id) => {
     setIsLoading(true)
 getData(`/api/product/getProRam/${id}`).then((res)=>{

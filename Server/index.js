@@ -16,6 +16,7 @@ import addressRouter from './Routes/addressRoute.js';
 import homeSlideRouter from './Routes/homeSlideRoute .js';
 import homeBannerRouter from './Routes/homeBannerRoute.js';
 import homeBannerV1Router from './Routes/homeBannerV1Route.js';
+import blogRouter from './Routes/blogRoute.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
 app.use(cors());
@@ -42,6 +43,8 @@ app.use('/api/address',addressRouter)
 app.use('/api/slide',homeSlideRouter)
 app.use('/api/banner',homeBannerRouter)
 app.use('/api/bannerV1',homeBannerV1Router)
+app.use('/api/blog',blogRouter)
+
 
 
 

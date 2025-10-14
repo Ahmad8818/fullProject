@@ -3,17 +3,46 @@ import mongoose, { Schema } from "mongoose";
 const cartProductSchema = new  mongoose.Schema({
     
     
-  productId:{
-     type:mongoose.Schema.ObjectId,
-     ref:"product"
+    images:[{
+      type: String,
+      required:true,
+
+    }],
+    productTitle:{
+     type:String,
+     required:true,
+    },
+    rating:{
+     type:Number,
+     required:true,
+    },
+    price:{
+     type:Number,
+     required:true,
     },
     quantity:{
      type:Number,
-     default: 1
+     required:true,
+    },
+    subTotal:{
+     type:Number,
+     required:true,
+    },
+    productId:{
+        type:String,
+        required:true
     },
     userId:{
-     type:mongoose.Schema.ObjectId,
-     ref:"User"
+        type:String,
+        required:true
+    },
+    countInStock:{
+     type:Number,
+     required:true,
+    },
+    dateCreated:{
+        type:Date,
+        default:Date.now,
     },
 },
 {timestamps:true}

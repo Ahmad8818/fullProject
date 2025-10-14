@@ -6,6 +6,10 @@ import "./Style.css"
 import { Link, useNavigate } from 'react-router-dom';
 import { postData } from '../../utils/api';
 import { myContext } from '../../App';
+import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { fireBaseApp } from '../../fireBase';
+const auth = getAuth(fireBaseApp);
+const googleProvider = new GoogleAuthProvider();
 const Register = () => {
 const emailRegex=/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
   const [error,setError]=useState(false)
@@ -138,7 +142,65 @@ const navigate = useNavigate()
         console.log('Form submitted:', formData);
       
      };
+const handleGoogleLogin = () => {
+    signInWithPopup(auth, googleProvider)
+  .then((result) => {
+    // This gives you a Google Access Token. You can use it to access the Google API.
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    const token = credential.accessToken;
+    // The signed-in user info.
+    const user = result.user;
+    const field={
+        name: user.providerData[0].displayName,
+        email: user.providerData[0].email,
+        password:null,
+        avatar:user.providerData[0].photoURL,
+        mobile:user.providerData[0].phoneNumber,
+        // signUpWithGoogle:true,
+    }
 
+      postData("/api/user/authWithGoogle",field).then((res)=>{
+
+            console.log(res)
+            if(res?.error !== true){
+            setIsLoding(false)
+            context.alertBox("success", res?.message);
+            localStorage.setItem("userEmail",field.email)
+            localStorage.setItem("userName",field.name)
+            localStorage.setItem("accessToken",res?.data?.accessToken)
+            localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
+            context?.setIsLogin(true)
+
+
+            
+            navigate("/")
+            }else{
+                context.alertBox("error", res?.message);
+                setIsLoding(false)
+            }
+            
+        })
+    console.log(user)
+    // IdP data available using getAdditionalUserInfo(result)
+    // ...
+  }).catch((error) => {
+    // Handle Errors here.
+    const errorCode = error.code;
+    const errorMessage = error.message;
+    // The email of the user's account used.
+    const email = error.customData.email;
+    // The AuthCredential type that was used.
+    const credential = GoogleAuthProvider.credentialFromError(error);
+    // ...
+  });    
+
+
+
+
+
+        console.log('Google Sign-up/Login clicked!');
+        
+    };
     return (
        
         <div className="font-inter bg-gray-100 flex items-center justify-center min-h-screen !p-4">
@@ -282,7 +344,25 @@ const navigate = useNavigate()
                        
                     </button>
                 </form>
+ <div className="flex items-center my-6">
+                    <div className="flex-grow border-t border-gray-300"></div>
+                    <span className="flex-shrink mx-4 text-gray-500 text-sm">OR</span>
+                    <div className="flex-grow border-t border-gray-300"></div>
+                </div>
 
+                {/* Google Sign-up Button */}
+                <button
+                    type="button"
+                    onClick={handleGoogleLogin}
+                    className="bg-white text-gray-700 border border-gray-300 rounded-xl !py-3 !px-6 font-semibold w-full text-lg
+                               flex items-center justify-center gap-3
+                               transition-all duration-300 ease-in-out shadow-md
+                               hover:bg-gray-50 hover:shadow-lg hover:-translate-y-0.5
+                               active:translate-y-0 active:shadow-sm"
+                >
+                    <i className="fab fa-google text-red-500 text-xl"></i> {/* Google icon */}
+                    Sign in with Google
+                </button>
                 <p className="text-center text-gray-600 text-sm !mt-6">
                     Already have an account? <Link to="/login" className="text-red-500 hover:text-red-700 font-medium transition-colors duration-200">Log In</Link>
                        

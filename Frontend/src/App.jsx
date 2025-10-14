@@ -1,9 +1,9 @@
 import React, { forwardRef, useEffect, useState } from 'react'
 import './App.css'
 import Header from './Components/Header'
-import { BrowserRouter,Route,Routes } from 'react-router-dom'
+import { BrowserRouter,Route,Routes, useNavigate } from 'react-router-dom'
 import Home from "./Pages/Home/home.jsx"
-import ProductListing from './Pages/ProductListing/index.jsx'
+import ProductListing from './Pages/ProductListing/ProductListing.jsx'
 import Footer from './Components/Footer/Footer.jsx'
 import ProductDetail from './Pages/ProductDetail/ProductDetail.jsx'
 import { createContext } from 'react'
@@ -21,11 +21,12 @@ import CheckOut from "./Pages/CheckOut/index.jsx"
 import toast, { Toaster } from 'react-hot-toast';
 import ForgotPass from './Pages/ForgotPassword/ForgotPass.jsx'
 import Profile from './Pages/MyProfile/Profile.jsx'
-import { getData } from './utils/api.js'
+import { getData, postData } from './utils/api.js'
 import Address from './Pages/MyProfile/Address.jsx'
-
+import ViewCart from './Components/CaartPannel/ViewCart.jsx'
 
 const myContext = createContext();
+
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
@@ -40,11 +41,14 @@ const [openProductDetailModal, setOpenProductDetailModal] = useState({
 const [fullWidth, setFullWidth] = React.useState(true);
 const [maxWidth, setMaxWidth] = React.useState('lg');
 const [userData , setUserData] = useState(null)
+const [cartData , setCartData] = useState({})
   // const handleClickOpen = () => {
   //   setOpenProductDetailModal(true);
   // };
 const [catData , setCatData] = useState([])
 const [openCartPannel, setOpenCartPannel] = useState(false);
+const navigate = useNavigate()
+
  const getCategory =  async () => {
     const res = await getData(`/api/category/`).then((res)=>{
       setCatData(res?.data)
@@ -58,7 +62,6 @@ const [openCartPannel, setOpenCartPannel] = useState(false);
     setIsLogin(true)
     getData(`/api/user/userDetails`).then((res) => {
       setUserData(res.data);
-      console.log(res?.response?.data);
        if(res?.response?.data?.error === true){
         if(res?.response?.data?.message === "jwt expired"  ){
            localStorage.removeItem("accessToken")
@@ -76,11 +79,47 @@ const [openCartPannel, setOpenCartPannel] = useState(false);
         }
       }
     })
+      getCartItems();
+
    }else{
     setIsLogin(false)
    }
 getCategory();
-    },[])
+    },[isLogin, navigate])
+// useEffect(() => {
+//   const token = localStorage.getItem("accessToken");
+
+//   if (token) {
+//     setIsLogin(true);
+
+//     getData(`/api/user/userDetails`)
+//       .then((res) => {
+//         if (res?.response?.data?.error === true) {
+//           const msg = res?.response?.data?.message;
+
+//           if (msg === "jwt expired" || msg === "Provide Token || You have not login") {
+//             localStorage.removeItem("accessToken");
+//             localStorage.removeItem("refreshToken");
+//             setIsLogin(false);
+//             navigate("/login");
+//             alertBox("error", "Your session is closed. Please login again.");
+//           }
+//         } else {
+//           setUserData(res.data);
+//         }
+//       })
+//       getCartItems();
+
+//       // .catch((err) => {
+//       //   console.error("User detail fetch error:", err);
+//       // });
+//   } else {
+//     setIsLogin(false);
+//   }
+
+//   getCategory();
+// }, [isLogin, navigate]); 
+
 
   const toggleCartPannel = (newOpen) => () => {
     setOpenCartPannel(newOpen);
@@ -115,7 +154,47 @@ const alertBox = (type, msg )=>{
     toast.error(msg)
   }
 }
-  
+ const getCartItems = async ()=>{
+const res =  await  getData("/api/cart/get").then((res)=>{
+  console.log("getCartItem", res?.data)
+        if(res?.success === true ){
+        setCartData(res?.data)
+
+        }
+       })
+ } 
+const addToCart = async (product, userId, quantity, setIsAdded)=>{
+  if(userId === undefined){
+
+alertBox("error","you are not login Please login first ")
+setIsAdded(false)
+return false
+
+  }
+  const data = {
+    productTitle:product?.name,
+    images:product?.images,
+    rating:product?.rating,
+    price:product?.price,
+    quantity:quantity ,
+    subTotal:parseInt(product?.price * quantity),
+    productId:product?._id,
+    countInStock:product?.countInStock,
+    userId:userId,
+  }
+ await postData(`/api/cart/add`,data).then((res)=>{
+    if(res?.error === false){
+       alertBox("success",res.message)
+       getCartItems();
+     
+    }else
+      (alertBox("error",res.message))
+      
+    
+
+  })
+}
+
   const values ={
   setOpenProductDetailModal,
   setOpenCartPannel,
@@ -129,13 +208,16 @@ const alertBox = (type, msg )=>{
   setUserData,
   userData,
   catData,
-  setCatData
+  setCatData,
+  addToCart,
+  cartData,
+  getCartItems,
   }
 
   return (
     <>
     
-    <BrowserRouter>
+    {/* <BrowserRouter> */}
     <myContext.Provider value={values}>
     <Header/>
     <Routes>
@@ -147,6 +229,7 @@ const alertBox = (type, msg )=>{
       <Route path='/verify' exact={false} element={<Verify/>} ></Route>
       <Route path='/forgotPass' exact={false} element={<ForgotPass/>} ></Route>
       <Route path='/checkOut' exact={false} element={<CheckOut/>} ></Route>
+      <Route path='/cart' exact={false} element={<ViewCart/>} ></Route>
       <Route path='/profile' exact={false} element={<Profile/>} ></Route>
       <Route path='/address' exact={false} element={<Address/>} ></Route>
 
@@ -155,7 +238,7 @@ const alertBox = (type, msg )=>{
     <Footer/>
     </myContext.Provider>
 
-    </BrowserRouter>
+    {/* </BrowserRouter> */}
 
    <Toaster />
 

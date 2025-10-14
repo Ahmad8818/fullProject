@@ -5,7 +5,17 @@ import 'swiper/css/navigation';
 import { Navigation  } from 'swiper/modules';
 import BlogItem from './BlogItem';
 import './Blog.css'
+import { useEffect } from 'react';
+import { getData } from '../../utils/api';
+import { useState } from 'react';
 const BlogSlider = (props) => {
+    const [getBlog, setBlog]= useState([])
+useEffect(()=>{
+    getData(`/api/blog/`).then((res)=>{
+setBlog(res?.data)
+    })
+},[])
+
   return (
     <>
     <div className="blogSlider !border-none ">
@@ -21,24 +31,18 @@ const BlogSlider = (props) => {
           
             className="blogSlider !border-none"
           >
-<SwiperSlide>
-    <BlogItem/> 
+{
+getBlog !==0 && getBlog.map((item,ind)=>{
+    return(
+<SwiperSlide key={ind}>
+    <BlogItem  data={item}/> 
 </SwiperSlide>
-<SwiperSlide>
-    <BlogItem/> 
-</SwiperSlide>
-<SwiperSlide>
-    <BlogItem/> 
-</SwiperSlide>
-<SwiperSlide>
-    <BlogItem/> 
-</SwiperSlide>
-<SwiperSlide>
-    <BlogItem/> 
-</SwiperSlide>
-<SwiperSlide>
-    <BlogItem/> 
-</SwiperSlide>
+    )
+
+})
+    }
+
+
 </Swiper>
         </div>
     

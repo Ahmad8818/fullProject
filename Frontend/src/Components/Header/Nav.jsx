@@ -51,10 +51,10 @@ const userImg = context?.userData?.avatar
 const logout = ()=>{
   setAnchorEl(null);
   getData(`/api/user/logout?token=${localStorage.getItem('accessToken')}`,{withCredentials: true}).then((res)=>{
-    console.log(res);
     context.setIsLogin(false);
     localStorage.removeItem("accessToken")
     localStorage.removeItem("refreshToken")
+    context.setUserData([])
     navigate("/")
   })
 }
@@ -252,7 +252,7 @@ return (
                   <IconButton aria-label="cart" 
                    onClick={()=>{context.setOpenCartPannel(true) }}
                    >
-                    <StyledBadge badgeContent={4} color="secondary" className='carticon'>
+                    <StyledBadge badgeContent={context?.cartData.length} color="secondary" className='carticon'>
                       < IoCartOutline />
                     </StyledBadge>
                   </IconButton>

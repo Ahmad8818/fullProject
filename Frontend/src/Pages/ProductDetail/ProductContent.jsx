@@ -1,20 +1,95 @@
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import Rating from '@mui/material/Rating';
 import  Button  from '@mui/material/Button';
 import QuantityBox from '../../Components/QuantityBox';
 import { IoCartOutline } from "react-icons/io5";
 import { FaRegHeart } from "react-icons/fa";
 import { IoIosGitCompare } from "react-icons/io";
-
+import { myContext } from '../../App';
+import { deleteData, editData } from '../../utils/api';
+import { FaAngleUp } from "react-icons/fa";
+import { FaAngleDown } from "react-icons/fa";
 
 const ProductContent = (props) => {
+const context = useContext(myContext)
 const [productActionInd, setProductActionInd] = useState(null)
 const [productActionInd1, setProductActionInd1] = useState(null)
 const [productActionInd2, setProductActionInd2] = useState(null)
+const [quantity, setQuantity] = useState(1)
+const [isAdded, setIsAdded] = useState(false)
+const [cartItem, setCartItem] = useState([])
+const addToCart= (product, userId, quantity, setIsAdded)=>{
+    context?.addToCart(product, userId, quantity, setIsAdded )
+    setIsAdded(true)
+
+  }
+useEffect(() => {
+
+  // ✅ Always treat cartData as an array
+  const cartItems = Array.isArray(context?.cartData) ? context.cartData : [];
+
+  // ✅ Use strict equality (not includes)
+  const item = cartItems.find(
+    (cartItem) => cartItem?.productId === props?._id
+  );
+  if (item) {
+    setQuantity(item?.quantity)
+    
+    setCartItem([item]);
+    setIsAdded(true);
+  } else {
+    setCartItem([]);
+    setIsAdded(false);
+    setQuantity(1)
+
+  }
+}, [context?.cartData, props?._id]);
+
+const removeQty = ()=>{
+ if(quantity !== 1 && quantity > 1){
+    setQuantity(quantity - 1)
+    }else{
+      setQuantity(1)
+    }
+    if(quantity === 0){
+      deleteData(`/api/cart/delete/${ cartItem[0]?._id}`).then((res)=>{
+      //  setIsAdded(false)
+       
+        context?.alertBox("success",res?.message)
+        context?.getCartItems();
 
 
 
+      })
+    }else{
+       const obj = {
+      _id:cartItem[0]?._id,
+      quantity:quantity - 1,
+      subTotal: props.item.price * (quantity -1)
 
+
+    }
+    editData(`/api/cart/update`,obj).then((res)=>{
+
+    })
+    }
+  }
+  const addQty = ()=>{
+    setQuantity(quantity  + 1)
+    const obj = {
+      _id:cartItem[0]?._id,
+      quantity:quantity + 1,
+      subTotal: props.item.price * ( quantity + 1 )
+
+
+    }
+    editData(`/api/cart/update`,obj).then((res)=>{
+         context?.alertBox("success",res?.data?.message)
+         context?.getCartItems();
+    })
+
+            
+  }
   return (
     <>
     
@@ -24,7 +99,7 @@ const [productActionInd2, setProductActionInd2] = useState(null)
           Brand : <span className='font-[500] opacity-75 text-[black] '>{props.item.brand}</span>
          </span>
             {/* <Rating name="size-small" readOnly defaultValue={props?.item.rating } size="small" /> */}
-         <span className=' text-[13px] cursor-pointer '>Review(4)</span>
+         <span className=' text-[13px] cursor-pointer ' onClick={props?.goToReviews}>Review({props?.reviewCount})</span>
          
      </div>
      <div className="flex items-center gap-5 !mb-0  !mt-4 ">
@@ -34,7 +109,7 @@ const [productActionInd2, setProductActionInd2] = useState(null)
          
         </div>
         <p className='!mt-3 !pr-10 !mb-5'>
-         {props.item.description}
+         {props.item.description?.substr(0,100)}
           
         </p>
         {
@@ -109,9 +184,23 @@ const [productActionInd2, setProductActionInd2] = useState(null)
           <p className='text-[14px] !mt-4 text-[#000000ce] '  > Free Shipping (Est. Delivery Time 2-3 Days)</p>
         <div className="flex items-center !mt-4 gap-4 ">
           <div className="qtyBoxWrapper w-[70px] ">
-            <QuantityBox/>
+            <div className="quantityBox flex items-center !mt-2 relative ">
+      <span className=' w-full !pl-3 h-[41px] text-[15px] !p-2 border
+         border-[rgba(0,0,0,0.2)] rounded-md '  > {quantity} </span>
+        {/* <input type="number" className=' w-full !pl-3 h-[41px] text-[15px] !p-2 border
+         border-[rgba(0,0,0,0.2)] rounded-md '  value={qtyVal}  /> */}
+         <div className="counter flex items-center flex-col justify-between h-[40px] !top-0 !right-0 !z-50 absolute ">
+         <Button className=' !w-[30px] !min-w-[30px] !h-[20px]  !text-[#000000ab] hover:!bg-gray-200 '
+            onClick={addQty}><FaAngleUp /></Button>
+         <Button className=' !w-[30px] !min-w-[30px] !h-[20px] !text-[#000000ab] hover:!bg-gray-200 '
+        onClick={removeQty}><FaAngleDown /></Button>
+
+    </div>
+    
+    </div>
+            {/* <QuantityBox addQty={addQty} removeQty={removeQty} quantity={quantity} /> */}
           </div>
-            <Button className='btn-org flex gap-2 !text-[12px] !font-bold' >
+            <Button onClick={()=>addToCart(props?.item, context?.userData?._id, quantity )} className='btn-org flex gap-2 !text-[12px] !font-bold' >
                <IoCartOutline className='!text-[25px]  ' />
                Add to Cart
             </Button>

@@ -345,7 +345,7 @@ const logout = ()=>{
                 </li>
                 <li>
                   <Button className={subMenuButtonClass('addBlog')}
-                   onClick={() => onMenuClick("Blog List", "/blogs/add")}
+                   onClick={() => onMenuClick("Blog List", "/addBlogs")}
                   >
                     <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
                     Add Blog

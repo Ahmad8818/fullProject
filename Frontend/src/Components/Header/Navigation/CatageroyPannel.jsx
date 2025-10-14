@@ -8,7 +8,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import { IoClose } from "react-icons/io5";
 import '../Navigation/style.css'
-import CategoryCollapse from '../../CategoryCollapse/CategoryCollapse';
+import CategoryCollapse from '../../../../../CategoryCollapse/CategoryCollapse';
 const CatageroyPannel = ({ open, setOpen }) => {
 
   // const [submenuindex, setSubmenuindex] = useState(null);

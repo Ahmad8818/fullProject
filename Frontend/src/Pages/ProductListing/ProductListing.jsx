@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import SideBar from '../../Components/Sidebar/index'
+import React, { useEffect, useState } from 'react'
+import SideBar from '../../Components/Sidebar/SideBar'
 import Typography from '@mui/material/Typography';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Link from '@mui/material/Link';
@@ -11,47 +11,60 @@ import ProductItemView from '../../Components/ProductItemView'
 import Pagination from '@mui/material/Pagination';
  import { IoGridSharp } from "react-icons/io5";
 import { BiMenuAltLeft } from "react-icons/bi";
+import ProductGridLoading from '../../Components/ProductLoading/productGridLoading';
+import ProductLoading from '../../Components/ProductLoading';
+import { getData, postData } from '../../utils/api';
+import { useParams } from 'react-router-dom';
 
  
 const productListing = () => {
+  const { id } = useParams();
+const [productData, setProductData]=useState([])
+const [isLoading, setIsLoading]= useState(false)
+const [page, setPage]=useState(1)
+const [totalPages, setTotalPages]=useState(1)
+const [selectSortVal, setSeletSortVal] = useState("Name A to Z")
 
 
-
-  const [itemView, setItemView] = useState('grid')
-  const [anchorEl, setAnchorEl] = React.useState(null);
-  const open = Boolean(anchorEl);
-  const handleClick = (event) => {
+const [itemView, setItemView] = useState('grid')
+const [anchorEl, setAnchorEl] = React.useState(null);
+const open = Boolean(anchorEl);
+const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
   };
-  const handleClose = () => {
+ 
+
+const handleClose = () => {
     setAnchorEl(null);
   };
+  const handleSortBy = (name, order, product, value)=>{
+    setSeletSortVal(value);
+    postData(`/api/product/sortBy`,{
+      product:product,
+      sortBy:name,
+      order:order
+    }).then((res)=>{
+      setProductData(res)
+      setAnchorEl(null)
+    })
+  }
+
+
   return (
     <>
     <section className=' !pb-0 '>
-      {/* <div className="container" >
-       <Breadcrumbs aria-label="breadcrumb">
-        <Link underline="hover" color="inherit" href="/" className='link transition'>
-          Home
-        </Link>
-        <Link
-          underline="hover"
-          color="inherit"
-          href='/'
-          className='link transition'
-        >
-          Fashion
-        </Link>
-       
-      </Breadcrumbs>
-      </div> */}
-      
-         
-      
+    
     <div className="bg-white !p-2" >
      <div className="container flex gap-3 ">
-      <div className="sideBarWrapper !w-[16%] h-full bg-white  ">
-        <SideBar/>
+      <div className="sideBarWrapper !w-[16%]  bg-white  ">
+        <SideBar
+        productData={productData}
+        setProductData={setProductData}
+        isLoading={isLoading}
+        setIsLoading = {setIsLoading} 
+        page={page}
+        setTotalPages={setTotalPages}
+          />
       </div>
       {/* rightBar */}
        <div className="rightContent !w-[84%] !py-3  ">
@@ -67,7 +80,9 @@ const productListing = () => {
                 onClick={()=>setItemView('grid')} >
                 <IoGridSharp className='text-[rgba(0,0,0,0.7) ] '/>
               </Button>
-                <span className=' text-[#000000ce] text-[14px] font-[500]  '>There are 25 Products </span>
+                <span className='text-[#000000ce] text-[14px] font-[500]'>
+              There are {productData?.product?.length || 0} Products
+                   </span>
             </div>
             <div className="col2 !ml-auto flex items-center justify-end !pr-4 gap-3 ">
               <span className=' text-[#000000ce] text-[14px] font-[500]  '>Short By </span>
@@ -80,7 +95,7 @@ const productListing = () => {
         onClick={handleClick}
         className=' !bg-white !text-[12px] !text-[#000000ec] !capitalize '
       >
-        Sales, higest to lowest
+        {selectSortVal}
       </Button>
       <Menu
         id="basic-menu"
@@ -93,23 +108,19 @@ const productListing = () => {
           },
         }}
       >
-        <MenuItem onClick={handleClose}
-         className=' !text-[13px] !text-[#000000ec] !capitalize '>
-          Sales, higest to lowest
-        </MenuItem>
-        <MenuItem onClick={handleClose}
-         className=' !text-[13px] !text-[#000000ec] !capitalize '>
-          Relevance 
-        </MenuItem>
-        <MenuItem onClick={handleClose}
+        <MenuItem onClick={()=>{handleSortBy('name' ,'asc' ,productData, 'Name A to Z')}}
          className=' !text-[13px] !text-[#000000ec] !capitalize '>
           Name A to Z
-          </MenuItem>
-        <MenuItem onClick={handleClose}
+        </MenuItem>
+         <MenuItem onClick={()=>{handleSortBy('name' ,'desc' ,productData, 'Name Z to A')}}
+         className=' !text-[13px] !text-[#000000ec] !capitalize '>
+          Name Z to A
+        </MenuItem>
+        <MenuItem onClick={()=>{handleSortBy('price' ,'desc' ,productData, 'Price high to low ')}}
          className='  !text-[13px] !text-[#000000ec] !capitalize '>
           Price high to low 
         </MenuItem>
-        <MenuItem onClick={handleClose}
+        <MenuItem onClick={()=>{handleSortBy('price' ,'asc' ,productData, 'Price low to high ')}}
          className='  !text-[13px] !text-[#000000ec] !capitalize '>
           Price low to high 
         </MenuItem>
@@ -118,34 +129,39 @@ const productListing = () => {
    
             </div>
         </div>
+
         <div className={`grid ${itemView === 'grid' ? 
-        ' grid-cols-5 md:grid-cols-5 ' 
+        ' grid-cols-5 md:grid-cols-5  ' 
         :
          'grid grid-cols-1 md:grid-cols-1 '} gap-5`}>
           {
             itemView === 'grid' ?
             <>
-           <ProductItems/>
-            <ProductItems/>
-            <ProductItems/>
-            <ProductItems/>
-            <ProductItems/>
-            <ProductItems/>
-            <ProductItems/>
+            {
+              isLoading === true ? <ProductLoading  view={itemView}/>
+              :
+              productData?.product?.length !== 0 && productData.product?.map((item, ind)=>{
+                return(
+               <ProductItems  key={ind} item={item} />
+                )
+              })
+            }
+           
             </>
             : 
             <>
-             
-             <ProductItemView/>
-             <ProductItemView/>
-             <ProductItemView/>
-             <ProductItemView/>
-             <ProductItemView/>
-             <ProductItemView/>
-             <ProductItemView/>
-             <ProductItemView/>
-             <ProductItemView/>
 
+             {
+              isLoading === true ? <ProductGridLoading view={itemView}/>
+              :
+              productData?.product?.length !== 0 && productData?.product?.map((item, ind)=>{
+                return(
+               <ProductItemView   key={ind} item={item} />
+                )
+              })
+            }
+             
+             
             
             </> 
 
@@ -153,9 +169,18 @@ const productListing = () => {
             
              
         </div>
+        {
+          totalPages > 1 &&
         <div className="flex items-center justify-center !mt-5">
-         <Pagination count={10} showFirstButton showLastButton />
+         <Pagination 
+        count={totalPages}
+        showFirstButton showLastButton
+        page={page}
+        onChange={(e,value)=>setPage(value)}
+           />
         </div>
+        }
+        
          
         </div> 
        

@@ -211,11 +211,18 @@ const Footer = () => {
     
      <div className="flex items-center justify-between  !py-3 !px-4 gap-3] 
                 border-b border-[#0000003d] overflow-hidden ">
-                <h1 className=' text-[18px] font-[500] '>Shopping cart (1) </h1>
+                <h1 className=' text-[18px] font-[500] '>Shopping cart ({context?.cartData?.length}) </h1>
                  <IoClose className=' text-[25px] font-bold cursor-pointer '  onClick={context.toggleCartPannel(false)} />
                 </div>
+                {
+                  context?.cartData?.length !== 0 ?
+                <CartPannel data={context?.cartData}/>
+                :
+                "cart Empty"
+
+
+                }
     
-                <CartPannel/>
              
               </div>
                

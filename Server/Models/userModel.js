@@ -53,12 +53,12 @@ const userSchema = mongoose.Schema({
             ref:"address"
         }
     ],
-    shopping_cart:[
-        {
-            type:mongoose.Schema.ObjectId,
-            ref:"cartProduct"
-        }
-    ],
+    // shopping_cart:[
+    //     {
+    //         type:mongoose.Schema.ObjectId,
+    //         ref:"cartProduct"
+    //     }
+    // ],
      order_history:[
         {
             type:mongoose.Schema.ObjectId,
@@ -77,6 +77,10 @@ const userSchema = mongoose.Schema({
         type: String,
         enum:["Admin" , "User"],
         default:"User"
+    },
+    signUpWithGoogle:{
+       type:Boolean,
+       default:false
     }
 
 

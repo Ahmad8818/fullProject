@@ -159,7 +159,7 @@ const selectCatByName = (name) =>
         <h3 className="text-2xl font-semibold text-gray-800">Add New Banner</h3>
         <Button
           variant="outlined"
-          onClick={() => navigate("/banners")} // ✅ navigate instead of onBackClick
+          onClick={() => navigate("/banners")}  
           sx={{
             py: 1,
             px: 2,
@@ -313,17 +313,7 @@ const selectCatByName = (name) =>
                  </div>
        
 
-        {/* Banner Title */}
-        {/* <TextField
-          fullWidth
-          label="Banner Title"
-          variant="outlined"
-          margin="normal"
-          value={bannerTitle}
-          onChange={(e) => setBannerTitle(e.target.value)}
-          required
-          sx={{ borderRadius: "8px" }}
-        /> */}
+       
 
         {/* Submit */}
         <Button

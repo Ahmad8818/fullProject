@@ -36,14 +36,6 @@ setSliderData(res?.data)
 };
 
 
-  // Sample slider data
-  // const sliders = [
-  //   { id: 1, image: "https://placehold.co/200x80/E0F2F7/000000?text=Slider1" },
-  //   { id: 2, image: "https://placehold.co/200x80/E0F2F7/000000?text=Slider2" },
-  //   { id: 3, image: "https://placehold.co/200x80/E0F2F7/000000?text=Slider3" },
-  //   { id: 4, image: "https://placehold.co/200x80/E0F2F7/000000?text=Slider4" },
-  // ];
-
   return (
     <section className="bg-white shadow-md p-6 rounded-lg">
       {/* Header */}

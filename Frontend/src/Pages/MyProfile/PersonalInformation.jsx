@@ -122,17 +122,12 @@ const [changePassword, setChangePassword] = useState({
                 context.alertBox("error","please enter oldPassword Correct")
                 setIsLoding2(false)
                  return flase
-    
-    
-            }
+                }
              if(changePassword.newPassword.length < 6 ){
                 context.alertBox("error","please enter new Password atleast 6 chracter")
                     setIsLoding2(false)
                  return false
-    
-    
-               
-            }
+                }
             if( changePassword.confirmPassword !== changePassword.newPassword){
                 context.alertBox("error","confirm Password not match" )
                 setIsLoding2(false)
@@ -142,7 +137,6 @@ const [changePassword, setChangePassword] = useState({
             
             postData(`/api/user/resetPassword`,changePassword).then((res)=>{
     
-                console.log(res)
                 if(res?.error !== true){
                 setIsLoding2(false)
                 context.alertBox("success", res?.message);
@@ -274,7 +268,10 @@ const [changePassword, setChangePassword] = useState({
  <form className="!space-y-6" onSubmit={handleSubmitChangePassword}>
                   
  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 !mb-6">
-        <div>
+    {
+            context?.userData?.signUpWithGoogle === false && 
+ <div className='col'>
+        
           <label htmlFor="oldPassword" className="block text-sm font-medium text-gray-700 !mb-1">old Password</label>
           <input
            type="text"
@@ -286,8 +283,10 @@ const [changePassword, setChangePassword] = useState({
             onChange={handleChange}
           />
         </div>
+      }
        
-        <div className="!md:col-span-2">
+       
+        <div className="!md:col-span-2 col">
           <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 !mb-1">new Password</label>
           <input
             type="text"
@@ -298,7 +297,7 @@ const [changePassword, setChangePassword] = useState({
             onChange={handleChange}
           />
         </div>
-        <div>
+        <div className='col'>
           <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 !mb-1">Confirm Password</label>
           <div className="flex">
            

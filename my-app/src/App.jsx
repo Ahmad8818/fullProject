@@ -10,7 +10,6 @@ import SubCategoryPage from "./Pages/SubCategoryPage ";
 import AddSubCategoryPage from "./Components/SubCategory/AddSubCategoryPage";
 import AddProductPage from "./Components/Product/AddProductPage";
 import UsersPage from "./Components/UserPage";
-import BlogListPage from "./Components/BlogListPage";
 import Login from "./Pages/Login/Login";
 import Register from "./Pages/Register/Register";
 import ForgotPass from "./Pages/ForgotPassword/ForgotPass";
@@ -36,6 +35,10 @@ import EditHomeBanner from "./Components/HomeBanner/EditHomeBanner"
 import BannerListV2 from "./Components/HomeBannerV2/BannerListV2";
 import AddHomeBannerV2 from "./Components/HomeBannerV2/AddHomeBannerV2";
 import EditHomeBannerV2 from "./Components/HomeBannerV2/EditHomeBannerV2 ";
+import BannerShow from "./Components/HomeBannerV2/BannerShow";
+import BlogListPage from "./Components/Blogs/BlogListPage"
+import AddBlog from "./Components/Blogs/AddBlog";
+import EditBlog from "./Components/Blogs/EditBlog";
 const myContext = createContext();
 
 export default function App() {
@@ -107,7 +110,7 @@ useEffect(()=>{
     setIsAuthenticated(false)
    }
 
-    },[])
+    },[isAuthenticated, navigate])
  useEffect(()=>{
   getCat()
   },[])
@@ -193,11 +196,17 @@ const handleEditCategory = (categoryId) => {
             <Route path="/bannersV2" element={<BannerListV2/>} />
             <Route path="/home-bannersV2/add" element={<AddHomeBannerV2 />} />
             <Route path="/editHomeBannerV2/:id" element={<EditHomeBannerV2 />} />
+            <Route path='/homeBanner/:id' exact={false} element={<BannerShow/>} ></Route>
+
 
 
 
 
             <Route path="/blogs" element={<BlogListPage />} />
+            <Route path="/addBlogs" element={<AddBlog />} />
+            <Route path="/editBlogs/:id" element={<EditBlog />} />
+
+
             <Route path="/users" element={<UsersPage />} />
             <Route path="/profile" element={<UserProfile userData={userData} alertBox={alertBox} isAuthenticated={isAuthenticated}  />} />
             <Route path="*" element={<Navigate to="/" />} />

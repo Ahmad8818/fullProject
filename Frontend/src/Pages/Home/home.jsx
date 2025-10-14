@@ -10,38 +10,50 @@ import AddBannerSliderV2 from '../../Components/Banners/AddBannerSliderV2'
 import BlogItem from '../../Components/BlogItem/index'
 import Footer from '../../Components/Footer/index'
 import HomeSliderV2 from '../../Components/HomeSliderV2/index'
-import ProductListing from '../ProductListing/index'
+import ProductListing from '../ProductListing/ProductListing'
 import ProductDetail from '../ProductDetail/index'
 import ProductHeader from '../../Components/PopularProduct/ProductHeader'
 import { getData } from '../../utils/api'
 import { myContext } from '../../App'
 import ProductLoading from '../../Components/ProductLoading'
+import ProductGridLoading from '../../Components/ProductLoading/productGridLoading'
+
 const home = () => {
   
  const context = useContext(myContext)
  const [popularProData,setPopularProData] = useState([])
  const [featuredProData,setFeaturedProData] = useState([])
-
+ const [bannerV2,setBannerV2] = useState([])
  
  const getFeaturedProduct = async () => {
     setFeaturedProData([])
-    getData(`/api/product/getAllfeaturedPro`).then((res)=>{
+   const res = await getData(`/api/product/getAllfeaturedPro`).then((res)=>{
     setFeaturedProData(res?.products)
   })
 }
+const getBannerV2 = async () => {
+    setBannerV2([])
+  const res= await  getData(`/api/bannerV1/`).then((res)=>{
+    setBannerV2(res?.data)
+  })
+}
+
 useEffect(()=>{
     setPopularProData([])
-   getData(`/api/product/getAllProduct`).then((res)=>{
-    console.log("Products from API:", res?.products);
+  getData(`/api/product/getAllProduct`).then((res)=>{
     setPopularProData(res?.products)
   })
-  getFeaturedProduct()
+  getFeaturedProduct();
+  getBannerV2();
+  window.scrollTo(0,0)
+
 },[])
 
  
 
   return (
 <>
+
 <HomeSlider/>
 <HomeCatSlider/>
 {/* popular Product */}
@@ -52,7 +64,7 @@ useEffect(()=>{
 <section className='bg-white !py-5   '>
   
 {/* <HomeSliderV2 slide={popularProData}/> */}
-<HomeSliderV2 />
+<HomeSliderV2  />
 
   
   
@@ -82,7 +94,13 @@ useEffect(()=>{
       featuredProData?.length !== 0 && 
         <ProductSlider items={6} data={featuredProData} />
     }
-  <AddBannerSlider items={3} />
+    {/* {
+       bannerV2?.length !==0 && 
+    ( <AddBannerSlider items={3} data={bannerV2} />)
+   } */}
+    {Array.isArray(bannerV2) && bannerV2.length > 0 && (
+  <AddBannerSlider items={3} data={bannerV2} />
+)}
   </div>
 </section>
 
@@ -90,6 +108,7 @@ useEffect(()=>{
 <section className='py-5 pt-0 !pb-8 bg-white blogSection '>
 <div className="container">
   <BlogItem/>
+  <ProductGridLoading/>
 </div>
 </section>
 </>

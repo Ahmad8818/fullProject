@@ -1,6 +1,9 @@
 import { Router} from "express";
 import {
+  addReview,
+  authWithGoogleController,
   fotgotPassword,
+    getReview,
     loginUserController, 
     logoutController, 
     refreshToken, 
@@ -21,6 +24,7 @@ const userRouter =Router()
 userRouter.post('/register',registerUserController)
 userRouter.post('/verifyEmail',verifyEmailController)
 userRouter.post('/login',loginUserController)
+userRouter.post('/authWithGoogle',authWithGoogleController)
 userRouter.get('/logout',auth,logoutController)
 userRouter.put('/userAvatar',auth,upload.array('avatar'), userAvatorController)
 userRouter.delete('/deleteImage',auth,removeImageFromCloudnairy)
@@ -30,6 +34,9 @@ userRouter.post('/verifyForgotPasswordOtp',verifyForgotOtp);// ye api check karn
 userRouter.post('/resetPassword',resetPassword);
 userRouter.post('/refreshToken',refreshToken);
 userRouter.get('/userDetails', auth,userDetails);
+userRouter.post('/addReview', auth, addReview)
+userRouter.get('/getReview',  getReview)
+
 
 
 

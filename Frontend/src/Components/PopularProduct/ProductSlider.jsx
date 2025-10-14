@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/pagination';
@@ -6,17 +6,14 @@ import { Navigation } from 'swiper/modules';
 import ProductItems from './ProductItems';
 import './PopularProduct.css'
 
-
 const ProductSlider = (props) => {
 
-  
   return (
     <>
 <div className="productSlider !py-3 ">
 <Swiper
         slidesPerView={props.items}
         spaceBetween={10}
-        
         modules={[Navigation]}
         navigation={true}
         className="mySwiper !overflow-visible"
@@ -32,7 +29,6 @@ const ProductSlider = (props) => {
             })
         }
         
-     
       </Swiper>
 
 </div>

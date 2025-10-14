@@ -6,6 +6,6 @@ const cartRouter =Router()
 cartRouter.post('/add',auth, addToCartItemController )
 cartRouter.get('/get',auth, getCartItemController )
 cartRouter.put('/update',auth, updateCartItemQtyController )
-cartRouter.delete('/delete',auth, deleteCartItemQtyController )
+cartRouter.delete('/delete/:id',auth, deleteCartItemQtyController )
 
 export default cartRouter
