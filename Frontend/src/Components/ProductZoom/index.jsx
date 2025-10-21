@@ -48,34 +48,7 @@ zoomSlideBig.current.swiper.slideTo(i)
                 })
             }
             
-             {/* <SwiperSlide>
-                <div className={`item rounded-md overflow-hidden cursor-pointer group
-               ${slideIndex===1 ? "opacity-100" : "opacity-30"}`}
-                onClick={()=> goto(1)  }>
-                    <img src="https://serviceapi.spicezgold.com/download/1742462909158_gdgd2.jpg" alt="productdedailzoom" />
-                </div>
-            </SwiperSlide>             
-             <SwiperSlide>
-                <div className={`item rounded-md overflow-hidden cursor-pointer group
-               ${slideIndex===2 ? "opacity-100" : "opacity-30"}`}
-                onClick={()=> goto(2)  }>
-                    <img src="https://serviceapi.spicezgold.com/download/1742462909161_gdgd3.jpg" alt="productdetailzoom" />
-                </div>
-            </SwiperSlide>
-             <SwiperSlide>
-                <div className={`item rounded-md overflow-hidden cursor-pointer group
-               ${slideIndex===3 ? "opacity-100" : "opacity-30"}`} 
-                onClick={()=> goto(3)  }>
-                    <img src="https://serviceapi.spicezgold.com/download/1742462909162_gdgd4.jpg" alt="productdetailzoom" />
-                </div>
-            </SwiperSlide>
-             <SwiperSlide>
-                <div className={`item rounded-md overflow-hidden cursor-pointer group
-               ${slideIndex===4 ? "opacity-100" : "opacity-30"}`} 
-                onClick={()=> goto(4)  }>
-                    <img src="https://serviceapi.spicezgold.com/download/1742453278959_fgfg1.jpg" alt="productdetailzoom" />
-                </div>
-            </SwiperSlide> */}
+            
             </Swiper>
         </div>
         <div className="zoomContainer w-[85%] h-[500px] overflow-hidden rounded-md ">
@@ -99,26 +72,7 @@ zoomSlideBig.current.swiper.slideTo(i)
             })
           }  
      
-    {/* <SwiperSlide>
-        <InnerImageZoom 
-        src="https://serviceapi.spicezgold.com/download/1742462909158_gdgd2.jpg"
-        zoomType='hover' zoomScale={1}  />
-    </SwiperSlide>
-    <SwiperSlide>
-        <InnerImageZoom 
-        src="https://serviceapi.spicezgold.com/download/1742462909161_gdgd3.jpg"
-        zoomType='hover' zoomScale={1}  />
-    </SwiperSlide>
-    <SwiperSlide>
-        <InnerImageZoom 
-        src="https://serviceapi.spicezgold.com/download/1742462909162_gdgd4.jpg"
-        zoomType='hover' zoomScale={1}  />
-    </SwiperSlide>
-    <SwiperSlide>
-        <InnerImageZoom 
-        src="https://serviceapi.spicezgold.com/download/1742453278959_fgfg1.jpg"
-        zoomType='hover' zoomScale={1}  />
-    </SwiperSlide> */}
+    
             </Swiper>
         </div>
       

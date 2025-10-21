@@ -91,6 +91,7 @@ export const uploadImages = async (url , updateData) => {
   const {res} = await axios.delete( apiUrl + url, params)
   return res
  }
+ 
  export const deleteAllData = async (url, updateData = {}) => {
   const token = localStorage.getItem("accessToken");
 

@@ -26,6 +26,7 @@ overflow-x: hidden;
 .container{width: 95%; margin: auto;  font-weight:450; color: grey;}
  /* header .tp-strip{border-top: 1px solid black ; border-bottom: 1px solid black ;} */
  .link:hover{color:#ff5252 ;}
+ .link:hover ,.Mui-checked{color: #ff5252 !important; }
  .col3{
     padding-left: 2rem;
  }
@@ -89,7 +90,7 @@ color: black;
   background: rgba(247,247,247)!important;
   border: 1px solid #ff5252 !important;
   color: #ff5252 !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   font-size: 16px !important;
    padding: 5px 16px !important;
    margin-top: 10px !important;

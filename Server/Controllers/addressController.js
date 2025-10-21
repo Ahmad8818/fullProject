@@ -6,7 +6,7 @@ import userModel from '../Models/userModel.js'
 export const addAddress = async (req,res) => {
 
     try {
-     const  {address_line, city, state, pincode, country, mobile,  status } = req.body   
+     const  {address_line, city, state, pincode, country, mobile ,addressType, landMark} = req.body   
      const userId = req.userId
     // if(!address || !city  || !pincode || !country || !mobile || !status ){
     //    return res.status(400).json({
@@ -17,7 +17,7 @@ export const addAddress = async (req,res) => {
     // }
     
     const address = new addressModel({
-        address_line, city, state, pincode, country, mobile,  status, userId
+        address_line, city, state, pincode, country, mobile, landMark, userId, addressType
     })
      const saveAddress = await address.save() 
     const updateCartAddress = await userModel.updateOne({_id : userId},{
@@ -74,7 +74,45 @@ export const getAddress = async (req,res) => {
         });
     }
 }
+export const updateAddress = async (req,res) => {
+  try {
+        const  {address_line, city, state, pincode, country, mobile, addressType ,landMark} = req.body   
 
+    const product = await addressModel.findByIdAndUpdate(
+      req.params.id,
+      {
+       address_line:address_line,
+        city:city,
+        state:state,
+        pincode:pincode,
+        country:country, 
+        mobile:mobile, 
+        addressType:addressType,
+        landMark:landMark,
+      },
+      {new: true}
+    )
+    if(!product){
+      return res.status(400).json({
+        message:"address update faied",
+        error:true
+      })
+    }
+
+     return res.status(200).json({
+        message:"address updated",
+        error:false,
+        success:true,
+        product:product
+      })
+  } catch (error) {
+     console.error("Error get in update Product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while update Product.",
+      error: error.message,
+    });
+  }
+}
 
 export const selectAddress = async (req,res) => {
 

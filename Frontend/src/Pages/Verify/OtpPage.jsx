@@ -14,7 +14,8 @@ const OtpPage = () => {
   const navigate = useNavigate();
   const context = useContext(myContext)
   const actionType = localStorage.getItem("actionType")
-
+  const action = localStorage.getItem("verifyEmail")
+   
   const handleOtpChange = (newOtp) => {
     setOtp(newOtp);
     if (message) setMessage('otp change'); // Clear message when OTP changes
@@ -24,10 +25,27 @@ useEffect(() => {
 }, []);
   const handleSubmit = (e) => {
     e.preventDefault();
+//     if (action  !== "verifyemail" )
+//     {
+//     postData("/api/user/verifyEmail",{
+//         email:localStorage.getItem("userEmail1"),
+//         otp:otp
+//       }).then((res)=>{
+//          if(res?.error === false){
+//           context.alertBox("success",res?.message)
+//            localStorage.removeItem("userEmail1") // to remove the email from localStorage but i remove in login page 
+//           navigate("/")
+//          }else{
+//           context.alertBox("error",res?.message)
+
+//          }
+//       })
+// }
   const actionType = localStorage.getItem("actionType")
   if(actionType !== 'forgotPassword'){
 
 setIsLoading(true); // Show loading state
+
  if (otp.length === 6) {
       // Simulate API call for OTP verification
       postData("/api/user/verifyEmail",{

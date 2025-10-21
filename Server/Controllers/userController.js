@@ -132,7 +132,7 @@ export  const  verifyEmailController = async (req,res) =>{
 // login user
 export const loginUserController = async (req ,res)=>{
  try {
-   const {email ,password} = req.body;
+   const { email ,password} = req.body;
   const user  = await userModel.findOne({email:email})
   if(!user){
     res.status(400).json({
@@ -543,6 +543,9 @@ await updatedUser.save();
         });
     }
 };
+
+//verifyEmail
+
 
 //ye api send an error ye resolve hony waly ha 
 export const verifyForgotOtp = async (req,res) => {

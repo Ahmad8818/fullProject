@@ -4,7 +4,12 @@ import userModel from "../Models/userModel.js"
 export const addToCartItemController = async (req,res) => {
     try {
         const userId = req.userId;
-        const {productId, quantity,images, productTitle, rating, price, subTotal, countInStock  } = req.body
+        const {productId, quantity,images, productTitle,
+             rating, price, oldPrice, subTotal, countInStock,
+             discount, size, ram, weight, brand
+
+            
+            } = req.body
 if(!productId){
     return res.status(400).json({
         message:"provide Product id ",
@@ -30,7 +35,14 @@ const cartItem = new cartProductModel({
     rating:rating,
     subTotal:subTotal,
     price:price,
-    countInStock:countInStock
+    oldPrice:oldPrice,
+    countInStock:countInStock,
+    brand:brand,
+    size:size,
+    weight:weight,
+    ram:ram,
+    discount:discount,
+
 
 
 })
@@ -77,41 +89,94 @@ success: false,
 });  
     }
 }
-export const updateCartItemQtyController = async (req,res) => {
-    try {
-      const userId = req.userId;
-      const { _id, quantity ,subTotal} = req.body
-if(!_id || !quantity){
-    return res.status(400).json({
-        message:"provid qty & id ",
-        error:true
-    })
-}
-const updateCartItem = await cartProductModel.updateOne({
-    _id : _id,
-    userId:userId,
-},{
-quantity:quantity,
-subTotal:subTotal
-},{
-    new:true
-}
-)
- return res.status(200).json({
-        message:"item update Successfully  ",
-        error:false,
-        update:updateCartItem
-    })
+// export const updateCartItemQtyController = async (req,res) => {
+//     try {
+//       const userId = req.userId;
+//       const { _id, quantity ,subTotal,size,ram,weight} = req.body
+// if(!_id || !quantity){
+//     return res.status(400).json({
+//         message:"provid qty & id ",
+//         error:true
+//     })
+// }
+// const updateCartItem = await cartProductModel.updateOne({
+//     _id : _id,
+//     userId:userId,
+// },{
+// quantity:quantity,
+// subTotal:subTotal,
+// size:size,
+// weight:weight,
+// ram:ram,
+// },{
+//     new:true
+// }
+// )
+//  return res.status(200).json({
+//         message:"item update Successfully  ",
+//         error:false,
+//         update:updateCartItem
+//     })
 
-    } catch (error) {
-          console.error('updateQtyCart not find:', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during updateCartItemQtyController   .',
-error: true,
-success: false,
-});
+//     } catch (error) {
+//           console.error('updateQtyCart not find:', error);
+// return res.status(500).json({
+// message: error.message || 'An unexpected error occurred during updateCartItemQtyController   .',
+// error: true,
+// success: false,
+// });
+//     }
+// }
+export const updateCartItemQtyController = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const { _id, quantity, subTotal, size, weight, ram } = req.body;
+
+    if (!_id) {
+      return res.status(400).json({
+        message: "Provide item _id",
+        error: true
+      });
     }
-}
+
+    //  Build dynamic update object — only include provided fields
+    const updateFields = {};
+    if (quantity !== undefined) updateFields.quantity = quantity;
+    if (subTotal !== undefined) updateFields.subTotal = subTotal;
+    if (size !== undefined) updateFields.size = size;
+    if (weight !== undefined) updateFields.weight = weight;
+    if (ram !== undefined) updateFields.ram = ram;
+
+    //  Perform update
+    const updatedCartItem = await cartProductModel.findOneAndUpdate(
+      { _id: _id, userId: userId },
+      { $set: updateFields },
+      { new: true }
+    );
+
+    if (!updatedCartItem) {
+      return res.status(404).json({
+        message: "Cart item not found",
+        error: true
+      });
+    }
+
+    return res.status(200).json({
+      message: "Cart item updated successfully",
+      error: false,
+      update: updatedCartItem
+    });
+
+  } catch (error) {
+    console.error('updateCartItemQtyController error:', error);
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during updateCartItemQtyController.',
+      error: true,
+      success: false,
+    });
+  }
+};
+
 export const deleteCartItemQtyController = async (req,res) => {
 try {
   const userId = req.userId ;
@@ -154,3 +219,27 @@ success: false,
 });   
 }
 }
+
+export const emptyCartController = async (req,res) => {
+try {
+  const userId = req.params.id ;
+await cartProductModel.deleteMany({userId})
+
+ 
+ 
+ return res.status(200).json({
+        message:"item delete Successfully  ",
+        error:false,
+        success:true
+    })
+
+} catch (error) {
+   console.error('togetCart not find:', error);
+return res.status(500).json({
+message: error.message || 'An unexpected error occurred during gettoCartitemController   .',
+error: true,
+success: false,
+});   
+}
+}
+

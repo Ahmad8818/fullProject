@@ -7,13 +7,6 @@ import ProductListing from './Pages/ProductListing/ProductListing.jsx'
 import Footer from './Components/Footer/Footer.jsx'
 import ProductDetail from './Pages/ProductDetail/ProductDetail.jsx'
 import { createContext } from 'react'
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import Slide from '@mui/material/Slide';
-import ProductZoom from './Components/ProductZoom/index.jsx'
-import { IoClose } from "react-icons/io5";
-import ProductContent from './Pages/ProductDetail/ProductContent.jsx'
 import Login from './Pages/Login/Login.jsx'
 import Register from './Pages/Register/Register.jsx'
 import Verify from './Pages/Verify/index.jsx'
@@ -24,12 +17,11 @@ import Profile from './Pages/MyProfile/Profile.jsx'
 import { getData, postData } from './utils/api.js'
 import Address from './Pages/MyProfile/Address.jsx'
 import ViewCart from './Components/CaartPannel/ViewCart.jsx'
+import MyList from './Pages/MyProfile/MyList.jsx'
 
 const myContext = createContext();
 
-const Transition = forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+
  function App() {
   
 const [isLogin, setIsLogin] =useState(false);
@@ -38,14 +30,10 @@ const [openProductDetailModal, setOpenProductDetailModal] = useState({
   open:false,
   item:{}
 });
-const [fullWidth, setFullWidth] = React.useState(true);
-const [maxWidth, setMaxWidth] = React.useState('lg');
 const [userData , setUserData] = useState(null)
-const [cartData , setCartData] = useState({})
-  // const handleClickOpen = () => {
-  //   setOpenProductDetailModal(true);
-  // };
+const [cartData , setCartData] = useState({}) 
 const [catData , setCatData] = useState([])
+const [myList , setMyList] = useState([])
 const [openCartPannel, setOpenCartPannel] = useState(false);
 const navigate = useNavigate()
 
@@ -80,6 +68,7 @@ const navigate = useNavigate()
       }
     })
       getCartItems();
+      getMyList();
 
    }else{
     setIsLogin(false)
@@ -163,6 +152,15 @@ const res =  await  getData("/api/cart/get").then((res)=>{
         }
        })
  } 
+ // In your myContext provider file
+const updateCartItem = (productId, updates) => {
+  setCartData(prevCart =>
+    prevCart.map(item =>
+      item.productId === productId ? { ...item, ...updates } : item
+    )
+  );
+};
+
 const addToCart = async (product, userId, quantity, setIsAdded)=>{
   if(userId === undefined){
 
@@ -178,9 +176,16 @@ return false
     price:product?.price,
     quantity:quantity ,
     subTotal:parseInt(product?.price * quantity),
-    productId:product?._id,
+    productId:product?.productId,
     countInStock:product?.countInStock,
     userId:userId,
+    brand:product?.brand,
+    oldPrice:product?.oldPrice,
+    size:product?.size,
+    weight:product?.weight,
+    ram:product?.ram,
+    discount:product?.discount,
+    
   }
  await postData(`/api/cart/add`,data).then((res)=>{
     if(res?.error === false){
@@ -195,8 +200,19 @@ return false
   })
 }
 
+const getMyList = async ()=>{
+  getData('/api/myList/get').then((res)=>{
+    setMyList(res?.data)
+  })
+}
+
+
+console.log("listData",myList)
+// In your myContext provider file
   const values ={
+  openProductDetailModal,
   setOpenProductDetailModal,
+  handleClose,
   setOpenCartPannel,
   toggleCartPannel,
   openCartPannel,
@@ -212,6 +228,12 @@ return false
   addToCart,
   cartData,
   getCartItems,
+  setCartData,
+  updateCartItem,
+  getMyList,
+  myList,
+  setMyList,
+
   }
 
   return (
@@ -229,9 +251,11 @@ return false
       <Route path='/verify' exact={false} element={<Verify/>} ></Route>
       <Route path='/forgotPass' exact={false} element={<ForgotPass/>} ></Route>
       <Route path='/checkOut' exact={false} element={<CheckOut/>} ></Route>
-      <Route path='/cart' exact={false} element={<ViewCart/>} ></Route>
+      <Route path='/cart' exact={false} element={<ViewCart item={cartData}/>} ></Route>
       <Route path='/profile' exact={false} element={<Profile/>} ></Route>
       <Route path='/address' exact={false} element={<Address/>} ></Route>
+      <Route path='/myList' exact={false} element={<MyList/>} ></Route>
+
 
 
     </Routes>
@@ -241,8 +265,8 @@ return false
     {/* </BrowserRouter> */}
 
    <Toaster />
-
-    <Dialog
+{/* // ye dialog by footer ky inder ha  */}
+    {/* <Dialog
         open={openProductDetailModal.open}
         fullWidth={fullWidth}
         maxWidth={maxWidth}
@@ -278,7 +302,7 @@ return false
          </div>
         </DialogContent>
         
-      </Dialog>
+      </Dialog> */}
 
 
       {/* cart pannel drawer footer ky inder ha  */}

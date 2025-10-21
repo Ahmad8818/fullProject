@@ -115,11 +115,11 @@ const productSchema = new  mongoose.Schema({
      type:String,
      
     }],
-    bannerTitle:{
+    bannerTitle:[{
      type:String,
      default:null,
     
-    },
+    }],
     isFeaturedBanner:{
         type: Boolean,
         default: false

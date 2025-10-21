@@ -81,7 +81,7 @@ const [changePassword, setChangePassword] = useState({
     setIsLoding(false);
     return false;
   }
-            if( formData.name.length < 3 ){
+            if( formData?.name?.length < 3 ){
                 context.alertBox("error","please enter fullName")
                 setIsLoding(false)
                  return flase

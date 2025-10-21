@@ -55,6 +55,8 @@ const logout = ()=>{
     localStorage.removeItem("accessToken")
     localStorage.removeItem("refreshToken")
     context.setUserData([])
+    context.setCartData([])
+    context?.setMyList([])
     navigate("/")
   })
 }
@@ -169,6 +171,11 @@ return (
           <FaRegUser /> My Account
         </MenuItem>
         </Link>
+        <Link to="/myList">   
+        <MenuItem onClick={handleClose} className='flex gap-2'>
+          <FaRegUser /> My List
+        </MenuItem>
+        </Link>
          {/* <Link to="/address"> 
         <MenuItem onClick={handleClose}  className='flex gap-2'>
           <CiLocationOn /> Address
@@ -229,8 +236,8 @@ return (
                   },
                 }}>
                   <IconButton aria-label="cart">
-                    <StyledBadge badgeContent={4} color="secondary" className='carticon'>
-                      <  FaRegHeart />
+                    <StyledBadge badgeContent={context?.myList?.length} color="secondary" className='carticon'>
+                      <  FaRegHeart onClick={()=>navigate('/myList')} />
                     </StyledBadge>
                   </IconButton>
                 </Tooltip>

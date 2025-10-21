@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react'
 import './PopularProduct.css'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Rating from '@mui/material/Rating';
 import { FaRegHeart } from "react-icons/fa";
 import { IoGitCompareOutline } from "react-icons/io5";
@@ -10,27 +10,79 @@ import { FaPlus } from "react-icons/fa6";
 import Button from '@mui/material/Button';
 import { myContext } from '../../App';
 import { FaMinus } from "react-icons/fa";
-import { deleteData, editData } from '../../utils/api';
+import { deleteData, editData, postData } from '../../utils/api';
+import CircularProgress from '@mui/material/CircularProgress';
+import { IoIosCloseCircleOutline } from "react-icons/io";
+import { IoIosHeart } from "react-icons/io";
 const ProductItems = (props) => {
+  const navigate = useNavigate()
   const context = useContext(myContext)
   const [quantity, setQuantity] = useState(1)
   const [isAdded, setIsAdded] = useState(false)
   const [cartItem, setCartItem] = useState([])
+  const [productActionInd, setProductActionInd] = useState(null)
+  const [isLoading, setIsLoding] = useState(false);
+  const[isShowTab, setIsShowTab] = useState(false)
+  const[selectedTab, setSelectedTab] = useState(null)
+   const [ IsAddedMyList,setIsAddedMyList] = useState(false)
+ const addToCart= (product, userId, quantity, setIsAdded)=>{
+     const productItem = {
+    name:product?.name,
+    images:product?.images[0],
+    rating:product?.rating,
+    price:product?.price,
+    quantity:quantity ,
+    subTotal:parseInt(product?.price * quantity),
+    productId:product?._id,
+    countInStock:product?.countInStock,
+    userId:userId,
+    brand:product?.brand,
+    oldPrice:product?.oldPrice,
+    size:props?.item?.size?.length !== 0 ? selectedTab : '',
+    weight:props?.item?.productWeight?.length !== 0 ? selectedTab : '',
+    ram:props?.item?.proCatRam?.length !== 0 ? selectedTab : '',
+    discount:product?.discount,
+     }
+    if(userId === undefined){
+context?.alertBox("error","you are not login Please login first ")
+setIsAdded(false)
+setIsShowTab(false)
+  }
+  setIsLoding(true)
 
-  const addToCart= (product, userId, quantity, setIsAdded)=>{
-    context?.addToCart(product, userId, quantity, setIsAdded )
+    if(props?.item?.size?.length !==0 || props?.item?.proCatRam?.length !==0  || props?.item?.productWeight?.length !==0 ){
+      setIsShowTab(true)
+    }else{ 
+      context?.addToCart(productItem,  userId, quantity, setIsAdded  )
+    setIsShowTab(false)
+    setIsAdded(true)
+    setTimeout(()=>{
+    setIsLoding(false)
+
+    },500)
+    }
+      
+      if(productActionInd !== null){
+context?.addToCart(productItem,  userId, quantity, setIsAdded  )
+    setIsShowTab(false)
     setIsAdded(true)
 
   }
+    
+    
+
+  }
+
 useEffect(() => {
 
-  // ✅ Always treat cartData as an array
+  //  Always treat cartData as an array
   const cartItems = Array.isArray(context?.cartData) ? context.cartData : [];
 
-  // ✅ Use strict equality (not includes)
+  //  Use strict equality (not includes)
   const item = cartItems.find(
     (cartItem) => cartItem?.productId === props?.item?._id
   );
+  
   if (item) {
     setQuantity(item?.quantity)
     
@@ -42,11 +94,20 @@ useEffect(() => {
     setQuantity(1)
 
   }
+  
+  const myList = context?.myList.find(
+    (list) => list?.productId === props?.item?._id
+  );
+  if (myList) {
+    
+    setIsAddedMyList(true);
+  } else {
+    setIsAddedMyList(false);
+
+  }
 }, [context?.cartData, props?.item?._id]);
 
-
-
-  // useEffect(()=>{
+ // useEffect(()=>{
   //   const item = context?.cartData.filter((cartItem)=>
   //     cartItem.productId?.includes(props?.item?._id)
   //   )
@@ -67,6 +128,8 @@ useEffect(() => {
     if(quantity === 1){
       deleteData(`/api/cart/delete/${ cartItem[0]?._id}`).then((res)=>{
        setIsAdded(false)
+       setIsShowTab(false)
+       setProductActionInd(null)
        
         context?.alertBox("success",  "item delete Successfully")
          context?.getCartItems();
@@ -102,7 +165,44 @@ useEffect(() => {
 
             
   }
+const handleClickActiveTab=(ind ,name)=>{
+  setProductActionInd(ind)
+  setSelectedTab(name)
+}
+// const handleAddToList = (item)=>{
+//   console.log('addToList', item)
+//    context?.handleAddToList(item);
+// }
 
+const handleAddToList = (item)=>{
+  if( context?.userData?._id === undefined || null){
+alertBox('error',"you are not Login Please Login first")
+return false
+  }else{
+const obj = {
+  productId:item?._id,
+  userId:context?.userData?._id,
+  productTitle:item?.name,
+  images:item?.images[0],
+  rating:item?.rating,
+  price:item?.price,
+  oldPrice:item?.oldPrice,
+  brand:item?.brand,
+  discount:item?.discount,
+}
+console.log("listObj", obj)
+postData(`/api/myList/addList`,obj).then((res)=>{
+  if(res?.success === true){
+    context?.alertBox("success", 'item Successfully Add in MyList')
+    setIsAddedMyList(true);
+    context?.getMyList();
+  }else{
+    context?.alertBox("error",res?.message || 'item AlReady Add in MyList')
+  }
+})
+  }
+
+}
 
 
 
@@ -121,6 +221,69 @@ useEffect(() => {
 
         </div>
        </Link>
+       
+
+      
+        {
+          isShowTab === true && 
+             <>  
+         
+          <div className="flex items-center justify-center absolute top-0 left-0 w-full h-full bg-[rgba(0,0,0,0.7)] z-[60] !p-3 gap-2">
+            <Button
+            onClick={()=>{setIsShowTab(false)}}
+            className='!absolute !top-[5px] !right-[5px] !z-90 !min-w-[50px] !min-h-[50px] !w-[50px] !rounded-full '>
+            <IoIosCloseCircleOutline className=' text-white  text-[35px]  ' />
+            </Button>
+            
+           {
+          props?.item?.size?.length !== 0 && props?.item?.size?.map((item, ind)=>{
+            return(
+               <span
+                key={ind}
+                onClick={()=> handleClickActiveTab(ind, item)}
+                className= {`flex items-center justify-center
+           p-1 bg-[rgba(255,555,255,0.8)] w-[25px] h-[25px] rounded-sm
+           cursor-pointer min-w-[35px] hover:bg-white
+            ${productActionInd === ind ? '!bg-[#ff5252] !text-white   ': '' }` }>{item}</span>
+
+            )
+          })
+         }
+         {
+          props?.item?.proCatRam?.length !== 0 && props?.item?.proCatRam?.map((item, ind)=>{
+            return(
+               <span
+                key={ind}
+                onClick={()=> handleClickActiveTab(ind, item)}
+                className= {`flex items-center justify-center
+           p-1 bg-[rgba(255,555,255,0.8)] w-[25px] h-[25px] rounded-sm
+           cursor-pointer min-w-[45px] hover:bg-white
+            ${productActionInd === ind ? '!bg-[#ff5252] !text-white   ': '' }` }>{item}</span>
+
+            )
+          })
+         }
+         {
+          props?.item?.productWeight?.length !== 0 && props?.item?.productWeight?.map((item, ind)=>{
+            return(
+               <span
+                key={ind}
+                onClick={()=> handleClickActiveTab(ind, item)}
+                className= {`flex items-center justify-center
+           p-1 bg-[rgba(255,555,255,0.8)] w-[25px] h-[25px] rounded-sm
+           cursor-pointer min-w-[45px] hover:bg-white
+            ${productActionInd === ind ? '!bg-[#ff5252] !text-white   ': '' }` }>{item}</span>
+
+            )
+          })
+         }
+         </div>
+          </>
+           }
+
+
+           
+        
         <span className='flex items-center absolute top-[10px] left-[10px] z-50 bg-[#ff5252] text-white rounded-lg !p-1 !text-[12px] '>{props?.item.discount}</span>
      
       <div className="actions !py-4 !absolute top-[-200px] right-[5px] !z-50 flex flex-col items-center 
@@ -129,8 +292,19 @@ useEffect(() => {
            <Button className=' group !w-[35px] !h-[35px] !min-w-[35px] !bg-white text-black hover:!bg-[#ff5252] hover:text-white !rounded-full'>
               <MdZoomOutMap onClick={()=>context. handleOpenProDetail(true , props?.item)} className='text-[18px] !text-black hover:!text-white group-hover:text-white ' />
             </Button>
-           <Button className='  !w-[35px] !h-[35px] !min-w-[35px] !bg-white text-black hover:!bg-[#ff5252] hover:text-white !rounded-full  group '>
+            
+           <Button
+           onClick={()=>{handleAddToList(props?.item)}}
+           className={ `!w-[35px] !h-[35px] !min-w-[35px] !bg-white text-black hover:!bg-[#ff5252] hover:text-white !rounded-full  group  `} >
+             {
+              IsAddedMyList === true ?
+              <IoIosHeart className=' text-[18px] !text-[#ff5252] hover:!text-white  group-hover:text-white ' />
+              :
               <FaRegHeart className=' text-[18px] !text-black hover:!text-white  group-hover:text-white' />
+
+
+
+             }
             </Button>
             <Button  className=' group !w-[35px] !h-[35px] !min-w-[35px] !bg-white text-black hover:!bg-[#ff5252] hover:text-white !rounded-full'>
               <IoGitCompareOutline className='text-[18px] !text-black hover:!text-white group-hover:text-white ' />
@@ -148,12 +322,16 @@ useEffect(() => {
 
          
         </div>
+
+        
         <div className="btn !mt-1 !mb-2 flex items-center justify-center w-full bg-none">
           {
           isAdded === false ?
-          <Link to={`productDetail/${props?.item?._id}`}>
-            <Button onClick={()=>addToCart(props?.item, context?.userData?._id, quantity )} className='btn-org2 flex gap-2'> <IoCartOutline className='text-[24px]  ' />Add to Cart</Button>
-          </Link>
+          // <Link to={`productDetail/${props?.item?._id}`}>
+            <Button onClick={()=>addToCart(props?.item, context?.userData?._id, quantity )} className='btn-org2 flex gap-2'> <IoCartOutline className='text-[24px]  ' />
+            Add to Cart
+            </Button>
+          // </Link>
           :
           <div className=" !mt-2 !mb-2 flex items-center justify-between overflow-hidden rounded-full border w-full border-[rgba(0,0,0,0.1)] ">
           <Button className='!min-w-[35px] !w-[35px] !h-[30px] !bg-[#f1f1f1] !rounded-none  '

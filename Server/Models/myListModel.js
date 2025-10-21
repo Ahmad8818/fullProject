@@ -17,11 +17,11 @@ const myListSchema = new  mongoose.Schema({
      required:true
 
     },
-     image:{
+     images:[{
      type:String,
      required:true
 
-    },
+    }],
     rating:{
      type:Number,
      required:true
@@ -39,7 +39,6 @@ const myListSchema = new  mongoose.Schema({
     },
     brand:{
      type:String,
-     required:true
 
     },
     discount:{

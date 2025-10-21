@@ -1,4 +1,4 @@
-import React, {useContext} from 'react'
+import React, {forwardRef, useContext} from 'react'
 import { LiaShippingFastSolid } from "react-icons/lia";
 import { PiKeyReturn } from "react-icons/pi";
 import { CiGift } from "react-icons/ci";
@@ -15,14 +15,18 @@ import { RiYoutubeLine } from "react-icons/ri";
 import { FaInstagram  } from "react-icons/fa";
 import { FaLinkedinIn } from "react-icons/fa6";
 import cartblue from '../../assets/footerImg/cart-blue-1.png'
-
 import Drawer from '@mui/material/Drawer';
 import { IoClose } from "react-icons/io5";
 import { myContext } from '../../App';
 import CartPannel from '../CaartPannel/CartPannel';
+import { Dialog, DialogContent, Slide } from '@mui/material';
+import ProductZoom from '../ProductZoom';
+import ProductContent from '../../Pages/ProductDetail/ProductContent';
 
 const images = import.meta.glob('../../assets/footerImg/*.{png,jpg,jpeg,svg}', { eager: true });
-
+const Transition = forwardRef(function Transition(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
 const imageArray = Object.values(images);
 const Footer = () => {
    const context = useContext(myContext)
@@ -218,7 +222,19 @@ const Footer = () => {
                   context?.cartData?.length !== 0 ?
                 <CartPannel data={context?.cartData}/>
                 :
-                "cart Empty"
+                <>
+                <div className=' !pt-10 flex items-center justify-center flex-col'>
+                  <img src="/empty-cart.png" 
+                  alt=""
+                  className='w-[150px] '
+                  />
+                  <h3>Your Cart is Currently Empty</h3>
+                  <Link to='/'> 
+                  <Button
+                   onClick={context.toggleCartPannel(false)}
+                  className='btn-org btn-sm'>Continue Shopping</Button> </Link>
+                </div>
+                </>
 
 
                 }
@@ -229,7 +245,43 @@ const Footer = () => {
            
           </Drawer>
 
+ <Dialog
+        open={context?.openProductDetailModal.open}
+        fullWidth={context?.fullWidth}
+        maxWidth={context?.maxWidth}
+        slots={{
+          transition: Transition,
+        }}
+        keepMounted
+        onClose={context?.handleClose }
+        aria-describedby="alert-dialog-slide-description"
+        className='productModal !rounded-md'
+      >
+        
+        <DialogContent>
+         <div className="flex items-center w-full prodModalContainer relative  ">
+           <Button className=' !w-[45px] !h-[45px] !text-[35px] !min-w-[40px] !rounded-full !text-[black] !absolute  !-top-3
+          !-right-4 !bg-[#f1f1f1]  '
+           onClick={context?.handleClose}><IoClose/></Button>
 
+          {
+            context?.openProductDetailModal?.item?.length !== 0 &&
+            <>
+            <div className="col1 w-[40%] overflow-hidden ">
+            <ProductZoom images={context?.openProductDetailModal?.item?.images} />
+            
+          </div>
+          <div className="col2 w-[60%] !py-8 !px-8 productContent ">
+             <ProductContent item={context?.openProductDetailModal?.item}/>
+          </div>
+            </>
+          }
+          
+          
+         </div>
+        </DialogContent>
+        
+      </Dialog>
     </>
   )
 }

@@ -1,54 +1,551 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import AddAddress from './AddAddress';
 import { IoClose } from "react-icons/io5";
 import Drawer from '@mui/material/Drawer';
+import { PhoneInput } from 'react-international-phone';
+import 'react-international-phone/style.css';
+import { myContext } from '../../App';
+import { useNavigate } from 'react-router-dom';
+import CircularProgress from '@mui/material/CircularProgress';
+import { postData, getData, deleteData, editData, deleteAllData } from '../../utils/api';
+import { Button} from '@mui/material';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
+const VITE_APP_RAZORPAY_KEY_ID = import.meta.env.VITE_APP_RAZORPAY_KEY_ID;
+const VITE_APP_RAZORPAY_KEY_SECRET = import.meta.env.VITE_APP_RAZORPAY_KEY_SECRET;
 // Main App component
 const index = () => {
+    const context = useContext(myContext);
+    const navigate = useNavigate();
+    const [addresses, setAddresses] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [showAddForm, setShowAddForm] = useState(false);
+    const [editingAddressId, setEditingAddressId] = useState(null);
+    const [addressType, setAddressType] = useState("")
+    const [isChecked, setIsChecked ] = useState(0)
+    const [selectedAddress, setSelectedAddress] = useState("")
+    const [totalamount, setTotalAmount] = useState()
+    const [newAddress, setNewAddress] = useState({
+      address_line: '',
+      city: '',
+      state: '',
+      pincode: '',
+      country: '',
+      mobile: '',
+      userId: '',
+      addressType:'',
+      landMark:'',
+    });
    const [openAddressPannel, setOpenAddressPannel] = useState(false)
-  // State to manage if an address is added (for demonstration purposes)
-  const [hasAddress, setHasAddress] = useState(false);
 
-  // Function to simulate adding an address
-  const handleAddAddress = () => {
-    
-    setHasAddress(true); // In a real app, this would involve a form or navigation
-    // You could add a temporary message here to confirm the action
-  };
+  
   const toggleAddressPannel = (newOpen) => () => {
     setOpenAddressPannel(newOpen);
   };
+  //  Fetch addresses on load
+  useEffect(() => {
+    if (context?.userData?._id) {
+      getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
+         const addrList = res?.address || [];
+      setAddresses(addrList);
+        // setAddresses(res?.address || []);
+        if (addrList.length > 0) {
+        setSelectedAddress(addrList[0]._id);
+        setIsChecked(0); // first radio checked
+      }
+      });
+    }
+    
+    // setSelectedAddress(Array.isArray.context?.userData?.address_details[0]?._id)
+    getData(`/api/order/orderList`).then((res)=>{
+      console.log(res)
+    })
+  }, [context?.userData?._id]);
+// useEffect(()=>{
+//   setTotalAmount(
+//     context?.cartData?.length !==0 ?
+//     context?.cartData.map((item)=> parseInt(item?.price) * item?.quantity)
+//     .reduce((total, value)=> total + value, 0) : 0
+//   )?.toLocaleString('en-US',{style: 'currency', currency: 'PKR'});
+//   localStorage.setItem('totalAmount', context?.cartData?.length !==0 ?
+//     context?.cartData.map((item)=> parseInt(item?.price)* item?.quantity)
+//     .reduce((total, value) => total + value, 0) : 0
+//   )?.toLocaleString('en-US',{style: 'currency', currency: 'PKR'});
+// },[context?.cartData])
 
+useEffect(() => {
+   if (!Array.isArray(context?.cartData)) return;
+
+  const total = context.cartData.length !== 0
+    ? context?.cartData
+        .map(item => parseInt(item?.price) * item?.quantity)
+        .reduce((total, value) => total + value, 0)
+    : 0;
+
+  const formattedTotal = total.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'PKR',
+  });
+
+  setTotalAmount(formattedTotal);
+  // localStorage.setItem('totalAmount', formattedTotal);
+}, [context?.cartData]);
+
+  //  Input Handler
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setNewAddress((prev) => ({ ...prev, [name]: value }));
+  };
+console.log("deliveryAddress : ",selectedAddress)
+  //  Add Address
+  const handleAddAddress = () => {
+    if (
+      newAddress.address_line &&
+      newAddress.city &&
+      newAddress.state &&
+      newAddress.pincode &&
+      newAddress.country &&
+      newAddress.landMark &&
+      newAddress.addressType &&
+      newAddress.mobile
+    ) {
+      setIsLoading(true);
+      postData('/api/address/addAddress', { ...newAddress, userId: context?.userData?._id })
+        .then((res) => {
+          if (res?.error !== true) {
+            context.alertBox('success', res?.message);
+            return getData(`/api/address/get?userId=${context?.userData?._id}`);
+          } else {
+            context.alertBox('error', res?.message || 'Failed to save address');
+          }
+        })
+        .then((res) => {
+          if (res?.address) {
+            setAddresses(res.address);
+          }
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setShowAddForm(false);
+          setNewAddress({
+            address_line: '',
+            city: '',
+            state: '',
+            pincode: '',
+            country: '',
+            mobile: '',
+            landMark:'',
+            addressType:'',
+            userId: context?.userData?._id,
+          });
+        });
+    } else {
+      context.alertBox('error', 'Please fill in all address fields.');
+    }
+  };
+
+  //  Edit Address
+  const handleEditClick = (address) => {
+    setEditingAddressId(address._id);
+    setNewAddress(address);
+    setShowAddForm(false);
+  };
+
+  //  Update Address (Backend Call)
+  const handleUpdateAddress = () => {
+    if (
+      newAddress.address_line &&
+      newAddress.city &&
+      newAddress.state &&
+      newAddress.pincode &&
+      newAddress.landMark &&
+      newAddress.addressType &&
+      newAddress.mobile &&
+      newAddress.country
+    ) {
+      setIsLoading(true);
+      editData(`/api/address/update/${editingAddressId}`, newAddress, { withCredentials: true })
+        .then((res) => {
+          if (res?.error !== true) {
+            context.alertBox('success', res?.message);
+            return getData(`/api/address/get?userId=${context?.userData?._id}`);
+          } else {
+            context.alertBox('error', res?.message || 'Failed to update address');
+          }
+        })
+        .then((res) => {
+          if (res?.address) setAddresses(res.address);
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setEditingAddressId(null);
+          setNewAddress({
+            address_line: '',
+            city: '',
+            state: '',
+            pincode: '',
+            country: '',
+            mobile: '',            
+            landMark:'',
+            addressType:'',
+            userId: context?.userData?._id,
+          });
+        });
+    } else {
+      context.alertBox('error', 'Please fill in all address fields.');
+    }
+  };
+
+  //  Cancel Edit
+  const handleCancelEdit = () => {
+    setEditingAddressId(null);
+    setNewAddress({
+      address_line: '',
+      city: '',
+      state: '',
+      pincode: '',
+      country: '',
+      mobile: '',
+      status: true,
+      userId: context?.userData?._id,
+    });
+  };
+
+  //  Delete Address
+  const handleDeleteAddress = (id) => {
+    deleteData(`/api/address/deleteAddress/${id}`).then(() => {
+      getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
+        setAddresses(res.address);
+      });
+    });
+
+  };
+const handleChangeAddressType = (e)=>{
+setAddressType(e.target.value)
+setNewAddress(()=>({
+  ...newAddress,
+  addressType: e.target.value
+}))
+}
+
+
+
+const checkout = (e)=>{
+e.preventDefault();
+if (typeof window.Razorpay !== "function") {
+      alert("Razorpay SDK not loaded. Please check your internet or script tag.");
+      return;
+    }
+var option = {
+Key:VITE_APP_RAZORPAY_KEY_ID,
+Key_secret:VITE_APP_RAZORPAY_KEY_SECRET,
+amount:parseInt(totalamount *100),
+currency:'PKR',
+order_receipt: 'order _receipt_' + context?.userData?.name,
+name:" send the payment owner name",
+description: 'for testing purpose',
+handler: function(res){
+  const paymentId = res.razorpay_payment_id;
+  const user = context?.userData;
+  const payload ={
+    userId:user?._id,
+    products: context?.cartData,
+    paymentId:paymentId,
+    payment_status:"COM[LETED",
+    delivery_address: selectedAddress,
+    totalAmt: totalamount,
+    date: new Date().toLocaleString("en-US",{
+      month: "short",
+      day:"2-digit",
+      year:"numeric"
+    })
+
+  };
+  // postData(`/api/order/create`, payload).then((res)=>{
+  //   context?.alertBox("success",res?.message);
+  //   if(res?.error === false){
+  //     deleteData(`/api/cart/emptyCart/${user?._id}`).then((res)=>{
+  //       context?.getCartItems();
+  //     })
+  //     navigate("/");
+  //   }else{
+  //     context?.alertBox("error",res?.message)
+  //   }
+  // })
+},
+theme:{color:"#ff5252"},
+}
+var pay = new window.Razorpay(option);
+pay.open();
+}
+
+
+
+const handleChange = (e, ind)=>{
+if(e.target.checked){
+  setIsChecked(ind)
+  setSelectedAddress(e.target.value)
+}
+}
+const cashOnDelivery = async (e)=>{
+  const numericTotal = Number(totalamount.replace(/[^\d.-]/g, ""));
+const user = context?.userData;
+ const payload ={
+    userId:user?._id,
+    products: context?.cartData,
+    paymentId:'',
+    payment_status:"Cash On Delivery",
+    delivery_address: selectedAddress,
+    totalAmt: numericTotal,
+    date: new Date().toLocaleString("en-US",{
+      month: "short",
+      day:"2-digit",
+      year:"numeric"
+    })
+
+  };
+ await postData(`/api/order/create`, payload).then((res)=>{
+    context?.alertBox("success",res?.message);
+    if(res?.error === false){
+      deleteAllData(`/api/cart/emptyCart/${user?._id}`).then((res)=>{
+        context?.getCartItems();
+      })
+      navigate("/");
+    }
+    
+    else{
+      context?.alertBox("error",res?.message)
+    }
+  })
+}
   return (
     <>
-<div className=" min-h-screen bg-gray-100  flex  items-center justify-center !p-4 font-sans"> 
+<div  className=" min-h-screen bg-gray-100  flex  items-center justify-center !p-4 font-sans"> 
+ 
+ <form onSubmit={checkout}>   
   <div className=" shadow-lg rounded-xl flex   flex-col lg:flex-row w-full  overflow-hidden">
    {/* Left Section: Select Delivery Address */}
-   <div className="flex-1 bg-white !p-8 lg:!p-12 border-b lg:border-b-0 lg:border-r border-gray-200"> 
-     <h2 className="text-2xl font-semibold text-gray-800 !mb-8">Select Delivery Address</h2> 
+   
+   <div className="flex-1 bg-white !p-4 lg:!p-6 border-b lg:border-b-0 lg:border-r border-gray-200"> 
+      
+      
+      <div className="flex w-full item-end justify-end !mb-4 ">
+     
 
-      {!openAddressPannel ? (
-        <div className="flex flex-col items-center justify-center h-full text-center !py-10">
-          {/* Address Icon (using inline SVG for simplicity) */}
-          <div className="relative w-32 h-32 !mb-4"> 
-             <img src="https://ecommerce-frontend-view.netlify.app/map.png" alt="" />
-          </div>
-        <p className="text-xl text-gray-700 font-medium !mb-2">No Addresses found in your account!</p> 
-        <p className="text-gray-500 !mb-6">Add a delivery address.</p> 
-          <button
-            onClick={()=>{setOpenAddressPannel(true)}}
-            className="bg-red-500 hover:bg-red-600 text-white font-bold !py-3 !px-8 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:scale-105"
-             >
-             ADD ADDRESS
-           </button>
-       </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full text-center py-10">
-                <p className="text-xl text-green-600 font-medium !mb-4">Address added successfully!</p> 
-                <p className="text-gray-600">You can now proceed with your order.</p>
-                {/* In a real app, you'd show the actual address here */}
+   <Button
+    onClick={() => {
+            setShowAddForm((prev) => !prev);
+            setEditingAddressId(null);
+          }}
+    className='btn-org2 '>
+    {showAddForm ? 'Cancel  Address' : 'Add New Address'}
+    </Button>
+     
+   </div> 
+<>
+  {/*  CASE 1 — No addresses  show Add form by default */}
+    {(addresses?.length === 0 || showAddForm) && !editingAddressId ? (
+    <div className="!mb-6 !p-4 border border-gray-200 rounded-lg bg-gray-50">
+      <h4 className="text-lg font-semibold text-gray-800 !mb-3">Add New Address</h4>
+
+      {/*  Reuse your Add Address inputs */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" name="address_line" placeholder="Address Title (Home, Work, etc.)"
+          className="!p-2 border border-gray-300 rounded-lg"
+          value={newAddress.address_line} onChange={handleInputChange} />
+
+        <input type="text" name="city" placeholder="City"
+          className="!p-2 border border-gray-300 rounded-lg"
+          value={newAddress.city} onChange={handleInputChange} />
+
+        <input type="text" name="state" placeholder="State"
+          className="!p-2 border border-gray-300 rounded-lg"
+          value={newAddress.state} onChange={handleInputChange} />
+
+        <input type="text" name="pincode" placeholder="Postal Code"
+          className="!p-2 border border-gray-300 rounded-lg"
+          value={newAddress.pincode} onChange={handleInputChange} />
+
+        <input type="text" name="country" placeholder="Country"
+          className="!p-2 border border-gray-300 rounded-lg"
+          value={newAddress.country} onChange={handleInputChange} />
+
+        <input type="text" name="landMark" placeholder="Landmark"
+          className="!p-2 border border-gray-300 rounded-lg"
+          value={newAddress.landMark} onChange={handleInputChange} />
+
+        <PhoneInput
+          defaultCountry="pk"
+          value={newAddress?.mobile?.toString() || ""}
+          onChange={(phone) => setNewAddress({ ...newAddress, mobile: phone })}
+          inputClassName="!w-full !border !rounded-md !p-2 !text-sm"
+        />
+      </div>
+
+      <FormControl className="!mt-5">
+        <FormLabel id="address-type-label">Address Type</FormLabel>
+        <RadioGroup
+          row
+          aria-labelledby="address-type-label"
+          name="address-type"
+          value={newAddress?.addressType}
+          onChange={handleChangeAddressType}
+        >
+          <FormControlLabel value="home" control={<Radio />} label="Home" />
+          {/* <FormControlLabel value="work" control={<Radio />} label="Work" /> */}
+          <FormControlLabel value="office" control={<Radio />} label="Office" />
+        </RadioGroup>
+      </FormControl>
+
+      <div className="flex !space-x-2 !mt-4">
+        <Button
+          onClick={handleAddAddress}
+          disabled={isLoading}
+          className="!px-4 !py-2 !bg-green-600 !text-white rounded-lg shadow-md hover:!bg-green-700 transition-colors duration-200"
+        >
+          {isLoading ? <CircularProgress size={20} color="inherit" /> : 'Save Address'}
+        </Button>
+      </div>
+    </div>
+  ) : (
+    <>
+      {/*  CASE 2 — There are addresses  show list */}
+      <div className="grid grid-cols-0 md:grid-cols-0 gap-4 overflow-y-scroll h-[76vh] ">
+        {addresses.map((address, ind) => (
+          <div key={ind} 
+          className={ `bg-gray-50 !p-4 rounded-lg border border-gray-200 shadow-sm cursor-pointer ${isChecked === ind && '!bg-[#fff2f2]'}` }>
+            <Radio size='small'
+             onChange={(e)=>{handleChange(e, ind)}} 
+             checked={isChecked === ind  }
+             value={address?._id}
+             />
+            <span className="text-white font-medium bg-[#a0a0a0d8] rounded-sm !p-1">{address.addressType}</span>
+            <div className="flex justify-between items-start !mb-2 !mt-2">
+              <h4 className="text-lg font-semibold text-gray-800 !me-2">{address.address_line}</h4>
+              <div className="!flex !space-x-2">
+                <button
+                  onClick={() => handleEditClick(address)}
+                  className="!text-blue-500 hover:!text-blue-700 transition-colors duration-200"
+                  title="Edit Address"
+                >
+                  
+                  ✏️
+                </button>
+                <button
+                  onClick={() => handleDeleteAddress(address._id)}
+                  className="!text-red-500 hover:!text-red-700 transition-colors duration-200"
+                  title="Delete Address"
+                >
+                  🗑️
+                </button>
               </div>
+            </div>
+            <p className="text-gray-600">{address.landMark}</p>
+            <p className="text-gray-600">{address.mobile}</p>
+            <p className="text-gray-600">
+              {address.city}, {address.state} {address.pincode}
+            </p>
+            <p className="text-gray-600">{address.country}</p>
+          </div>
+        ))}
+      </div>
+
+      {/*  CASE 3 — Show Edit form when editing */}
+      {editingAddressId && (
+       <div className="!mb-6 !p-4 border border-gray-200 rounded-lg bg-gray-50">
+          <h4 className="text-lg font-semibold text-gray-800 !mb-3">
+            {editingAddressId ? 'Edit Address' : 'Add New Address'}
+          </h4>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" name="address_line" placeholder="Address Title (Home, Work, etc.)" className="!p-2 border border-gray-300 rounded-lg"
+              value={newAddress.address_line} onChange={handleInputChange} />
+
+            <input type="text" name="city" placeholder="City" className="!p-2 border border-gray-300 rounded-lg"
+              value={newAddress.city} onChange={handleInputChange} />
+
+            <input type="text" name="state" placeholder="State" className="!p-2 border border-gray-300 rounded-lg"
+              value={newAddress.state} onChange={handleInputChange} />
+
+            <input type="text" name="pincode" placeholder="Postal Code" className="!p-2 border border-gray-300 rounded-lg"
+              value={newAddress.pincode} onChange={handleInputChange} />
+
+            <input type="text" name="country" placeholder="Country" className="!p-2 border border-gray-300 rounded-lg"
+              value={newAddress.country} onChange={handleInputChange} />
+             
+            <input type="text" name="landMark" placeholder="landMark" className="!p-2 border border-gray-300 rounded-lg"
+              value={newAddress.landMark} onChange={handleInputChange} />
+            <PhoneInput
+           defaultCountry="pk"
+            value={newAddress?.mobile?.toString() || ""}
+           onChange={(phone) => setNewAddress({ ...newAddress, mobile: phone })}
+           inputClassName="!w-full !border !rounded-md !p-2 !text-sm"
+             />
+
+              
+
+          </div>
+       <FormControl className='!mt-5'>
+      <FormLabel id="demo-row-radio-buttons-group-label">Address Type</FormLabel>
+      <RadioGroup
+        row
+        aria-labelledby="demo-row-radio-buttons-group-label"
+        name="row-radio-buttons-group"
+        value={newAddress?.addressType}
+        onChange={handleChangeAddressType}
+      >
+        <FormControlLabel  value="home" control={<Radio />} label="Home" />
+        <FormControlLabel value="work" control={<Radio />} label="Work" />
+        <FormControlLabel value="office" control={<Radio />} label="Office" />
+         
+      </RadioGroup>
+     </FormControl>
+          <div className="flex !space-x-2 !mt-4">
+            {editingAddressId ? (
+              <>
+                <Button
+                  onClick={handleUpdateAddress}
+                  disabled={isLoading}
+                  className="!px-4 !py-2 !bg-green-600 !text-white rounded-lg shadow-md hover:!bg-green-700 transition-colors duration-200"
+                >
+                  {isLoading ? <CircularProgress size={20} color="inherit" /> : 'Save Changes'}
+                </Button>
+                <Button
+                  onClick={handleCancelEdit}
+                  className="!px-4 !py-2 !bg-gray-300 !text-gray-800 rounded-lg shadow-md hover:!bg-gray-400 transition-colors duration-200"
+                >
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <Button
+                onClick={handleAddAddress}
+                disabled={isLoading}
+                className="!px-4 !py-2 !bg-green-600 !text-white rounded-lg shadow-md hover:!bg-green-700 transition-colors duration-200"
+              >
+                {isLoading ? <CircularProgress size={20} color="inherit" /> : 'Save Address'}
+              </Button>
             )}
           </div>
+        </div>
+      )}
+    </>
+  )}
+</>
+
+
+
+
+
+
+
+
+          </div>
+
+
 
           {/* Right Section: Your Order */}
           <div className="flex-1  !p-6 lg:!p-10 bg-gray-50"> 
@@ -56,114 +553,61 @@ const index = () => {
 
             {/* Product Details */}
             <div className="flex flex-col gap-5 h-[250px]  overflow-y-scroll  justify-between border-b border-gray-200 !pb-4 !mb-4 !pe-10 "> 
-              <div className="flex items-center justify-between ">
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462729828_zoom_0-1673275594.webp" // Placeholder image URL
-                  alt="Product"
-                  className="w-20 h-20 rounded-lg !mr-4 " 
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "https://placehold.co/80x80/E0F2F7/2C5282?text=Image+Error";
-                  }}
-                />
-                <div>
-                  <p className="font-medium text-gray-800">Men Pure Cotton Stri...</p>
-                  <p className="text-sm text-gray-500">Qty: 1</p>
-                </div>
-                <p className="font-medium text-gray-800">$17000</p>
-                
-              </div>
-               <div className="flex items-center justify-between ">
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462729828_zoom_0-1673275594.webp" // Placeholder image URL
-                  alt="Product"
-                  className="w-20 h-20 rounded-lg !mr-4 " 
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "https://placehold.co/80x80/E0F2F7/2C5282?text=Image+Error";
-                  }}
-                />
-                <div>
-                  <p className="font-medium text-gray-800">Men Pure Cotton Stri...</p>
-                  <p className="text-sm text-gray-500">Qty: 1</p>
-                </div>
-                <p className="font-medium text-gray-800">$17000</p>
-                
-              </div>
-               <div className="flex items-center justify-between ">
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462729828_zoom_0-1673275594.webp" // Placeholder image URL
-                  alt="Product"
-                  className="w-20 h-20 rounded-lg !mr-4 " 
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "https://placehold.co/80x80/E0F2F7/2C5282?text=Image+Error";
-                  }}
-                />
-                <div>
-                  <p className="font-medium text-gray-800">Men Pure Cotton Stri...</p>
-                  <p className="text-sm text-gray-500">Qty: 1</p>
-                </div>
-                <p className="font-medium text-gray-800">$17000</p>
-                
-              </div>
-               <div className="flex items-center justify-between ">
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462729828_zoom_0-1673275594.webp" // Placeholder image URL
-                  alt="Product"
-                  className="w-20 h-20 rounded-lg !mr-4 " 
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "https://placehold.co/80x80/E0F2F7/2C5282?text=Image+Error";
-                  }}
-                />
-                <div>
-                  <p className="font-medium text-gray-800">Men Pure Cotton Stri...</p>
-                  <p className="text-sm text-gray-500">Qty: 1</p>
-                </div>
-                <p className="font-medium text-gray-800">$17000</p>
-                
-              </div>
-               <div className="flex items-center justify-between ">
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462729828_zoom_0-1673275594.webp" // Placeholder image URL
-                  alt="Product"
-                  className="w-20 h-20 rounded-lg !mr-4 " 
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "https://placehold.co/80x80/E0F2F7/2C5282?text=Image+Error";
-                  }}
-                />
-                <div>
-                  <p className="font-medium text-gray-800">Men Pure Cotton Stri...</p>
-                  <p className="text-sm text-gray-500">Qty: 1</p>
-                </div>
-                <p className="font-medium text-gray-800">$17000</p>
-                
-              </div>
+             {Array.isArray(context?.cartData) && context.cartData.length > 0 ? (
+  context.cartData.map((item, ind) => (
+    <div key={ind} className="flex items-center justify-between">
+      <img
+        src={item.images}
+        alt={item?.name}
+        className="w-20 h-20 rounded-lg !mr-4"
+        onError={(e) => {
+          e.target.onerror = null;
+          e.target.src = "https://placehold.co/80x80/E0F2F7/2C5282?text=Image+Error";
+        }}
+      />
+      <div>
+        <p className="font-medium text-gray-800 ">{item?.productTitle.substr(0,40)+"..."}</p>
+        
+        <p className="text-sm text-gray-500">Qty: {item?.quantity}</p>
+      </div>
+      <p className="font-medium text-gray-800">
+        {item?.price?.toLocaleString('en-US', { style: 'currency', currency: 'PKR' })}
+      </p>
+    </div>
+  ))
+) : (
+  <p className="text-gray-500 text-center">Your cart is empty.</p>
+)}
+
+             
+              
+              
              
             </div>
               <div className="totalPayment flex items-end justify-end ">
-              <span className="font-semibold text-gray-800 text-[20px]  "> Total : <span>$1,999.00</span> </span>
+              <span className="font-semibold text-gray-800 text-[20px]  "> Total : <span>
+                 {(
+                    Array.isArray(context?.cartData) && context.cartData.length
+                      ? context?.cartData.map((item) => parseInt(item.price) * item.quantity).reduce((a, b) => a + b, 0)
+                      : 0
+                  ).toLocaleString('en-US', { style: 'currency', currency: 'PKR' })}
+                </span> </span>
 
               </div>
             {/* Payment Buttons */}
             <div className="!space-y-4 !mt-8"> 
-              <button className="w-full bg-red-500 hover:bg-red-600 text-white font-bold !py-3 !px-4 rounded-lg shadow-md transition duration-300 ease-in-out flex items-center justify-center transform hover:scale-105">
-                {/* <svg
-                  className="w-5 h-5 !mr-2" 
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg> */}
+              <button 
+              type='submit'
+              className="w-full bg-red-500 hover:bg-red-600 text-white font-bold !py-3 !px-4 rounded-lg shadow-md transition duration-300 ease-in-out flex items-center justify-center transform hover:scale-105">
+
                 CHECKOUT
+              </button>
+              <button 
+              onClick={cashOnDelivery}
+              type='button'
+              className="w-full bg-red-500 hover:bg-red-600 text-white font-bold !py-3 !px-4 rounded-lg shadow-md transition duration-300 ease-in-out flex items-center justify-center transform hover:scale-105">
+
+                Cash On Delivery
               </button>
 
               <button className="w-full bg-yellow-400 hover:bg-yellow-500 text-blue-900 font-bold !py-3 !px-4 rounded-lg
@@ -182,7 +626,11 @@ const index = () => {
             </div>
           </div>
         </div>
+  </form>
       </div>
+
+
+
 
 <Drawer
             open={openAddressPannel} 
@@ -215,3 +663,11 @@ const index = () => {
  
 
 export default index;
+
+
+
+
+
+
+
+

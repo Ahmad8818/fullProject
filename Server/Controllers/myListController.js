@@ -3,7 +3,7 @@ import myListModel from "../Models/myListModel.js";
 export const addToMyList = async (req,res) => {
    try {
     const userId = req.userId;
-    const {productId, productTitle, image, rating, price, oldPrice, brand, discount } = req.body
+    const {productId, productTitle, images, rating, price, oldPrice, brand, discount } = req.body
 const item = await myListModel.findOne({
     userId:userId,
     productId:productId
@@ -17,7 +17,7 @@ if(item){
 const myList = new myListModel({
    productId :productId,
    productTitle :productTitle,
-   image:image,
+   images:images,
    rating:rating,
    price:price,
    oldPrice:oldPrice,
@@ -28,7 +28,10 @@ const myList = new myListModel({
 const save = await myList.save()
 return res.status(200).json({
         message:"the product save in my list",
-        error:false
+        error:false,
+        success:true,
+        myList:myList,
+
     })
 
    } catch (error) {

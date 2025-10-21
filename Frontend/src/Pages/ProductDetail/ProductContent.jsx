@@ -6,29 +6,34 @@ import { IoCartOutline } from "react-icons/io5";
 import { FaRegHeart } from "react-icons/fa";
 import { IoIosGitCompare } from "react-icons/io";
 import { myContext } from '../../App';
-import { deleteData, editData } from '../../utils/api';
+import { deleteData, editData, postData } from '../../utils/api';
 import { FaAngleUp } from "react-icons/fa";
 import { FaAngleDown } from "react-icons/fa";
+import CircularProgress from '@mui/material/CircularProgress';
 
 const ProductContent = (props) => {
 const context = useContext(myContext)
-const [productActionInd, setProductActionInd] = useState(null)
+  const [productActionInd, setProductActionInd] = useState(null)
+const [isLoading, setIsLoding] = useState(false);
 const [productActionInd1, setProductActionInd1] = useState(null)
 const [productActionInd2, setProductActionInd2] = useState(null)
 const [quantity, setQuantity] = useState(1)
 const [isAdded, setIsAdded] = useState(false)
 const [cartItem, setCartItem] = useState([])
-const addToCart= (product, userId, quantity, setIsAdded)=>{
-    context?.addToCart(product, userId, quantity, setIsAdded )
-    setIsAdded(true)
+const[selectedTab, setSelectedTab] = useState(null)
+const [tabError, setTabError] = useState(false)
 
-  }
+// const addToCart= (product, userId, quantity, setIsAdded)=>{
+//     context?.addToCart(product, userId, quantity, setIsAdded )
+//     setIsAdded(true)
+
+//   }
 useEffect(() => {
 
-  // ✅ Always treat cartData as an array
+  //  Always treat cartData as an array
   const cartItems = Array.isArray(context?.cartData) ? context.cartData : [];
 
-  // ✅ Use strict equality (not includes)
+  //  Use strict equality (not includes)
   const item = cartItems.find(
     (cartItem) => cartItem?.productId === props?._id
   );
@@ -45,6 +50,73 @@ useEffect(() => {
   }
 }, [context?.cartData, props?._id]);
 
+  const addToCart = async (product, userId, quantity, setIsAdded)=>{
+      if(userId === undefined){
+context?.alertBox("error","you are not login Please login first ")
+setIsAdded(false)
+// setIsShowTab(false)
+ 
+  }
+     const productItem = {
+    // name:product?.name,
+    productTitle:product?.name,
+
+    images:product?.images[0],
+    rating:product?.rating,
+    price:product?.price,
+    quantity:quantity ,
+    subTotal:parseInt(product?.price * quantity),
+    productId:product?._id,
+    countInStock:product?.countInStock,
+    userId:userId,
+    brand:product?.brand,
+    oldPrice:product?.oldPrice,
+    size:props?.item?.size?.length !== 0 ? selectedTab : '',
+    weight:props?.item?.productWeight?.length !== 0 ? selectedTab : '',
+    ram:props?.item?.proCatRam?.length !== 0 ? selectedTab : '',
+    discount:product?.discount,
+     }
+
+
+  
+  
+  // context?.addToCart(productItem,  userId, quantity, setIsAdded  )
+  console.log(productItem)
+    if(props?.item?.size?.length !==0 || props?.item?.proCatRam?.length !==0  || props?.item?.productWeight?.length !==0 ){
+    }else{ 
+      context?.addToCart(productItem,  userId, quantity, setIsAdded  )
+    setIsAdded(true)
+    }
+
+
+    
+      
+      if(productActionInd !== null){
+        setIsLoding(true)
+await postData(`/api/cart/add`,productItem).then((res)=>{
+     setIsLoding(false)
+
+    if(res?.error === false){
+       context?.alertBox("success",res.message)
+
+      context?.getCartItems();
+    }else
+      context?.(alertBox("error",res.message))  
+  })
+
+
+// context?.addToCart(productItem,  userId, quantity, setIsAdded  )
+    setIsAdded(true)
+
+
+  }else{
+    setTabError(true)
+    context?.alertBox("error","please Add size ram weight first")
+  }
+    
+    
+
+  }
 const removeQty = ()=>{
  if(quantity !== 1 && quantity > 1){
     setQuantity(quantity - 1)
@@ -90,6 +162,11 @@ const removeQty = ()=>{
 
             
   }
+  const handleClickActiveTab=(ind ,name)=>{
+  setProductActionInd(ind)
+  setSelectedTab(name)
+
+}
   return (
     <>
     
@@ -112,6 +189,7 @@ const removeQty = ()=>{
          {props.item.description?.substr(0,100)}
           
         </p>
+        {/* ram */}
         {
           props?.item?.proCatRam?.length !== 0 &&
          <div className="flex items-center gap-3 !mb-4">
@@ -123,8 +201,13 @@ const removeQty = ()=>{
               return(
                 <>
                 <Button
-             className={`${productActionInd1 === ind ? '!bg-[#ff5252] !text-white   ': '' }  `}
-             onClick={()=>setProductActionInd1(ind)} >
+             className={`${productActionInd1 === ind ? '!bg-[#ff5252] !text-white   ': '' }
+             
+             `}
+            //  onClick={()=>setProductActionInd1(ind)}
+                onClick={()=> handleClickActiveTab(ind, item)}
+             
+             >
                 {item}
             </Button>
                 </>
@@ -137,6 +220,7 @@ const removeQty = ()=>{
 
         </div>
         }
+        {/* size */}
         {
           props?.item?.size?.length !==0 &&
          <div className="flex items-center gap-3 !mb-4">
@@ -147,7 +231,11 @@ const removeQty = ()=>{
               return(
                  <Button
              className={`${productActionInd === ind ? '!bg-[#ff5252] !text-white   ': '' }  `}
-             onClick={()=>setProductActionInd(ind)} >
+            //  onClick={()=>setProductActionInd(ind)}
+                onClick={()=> handleClickActiveTab(ind, item)}
+
+              >
+
                 {item}
             </Button>
               )
@@ -158,6 +246,7 @@ const removeQty = ()=>{
 
         </div>
         }
+        {/* weight */}
         {
           props?.item?.productWeight?.length !== 0 &&
          <div className="flex items-center gap-3 !mb-4">
@@ -168,7 +257,11 @@ const removeQty = ()=>{
               return(
                  <Button
              className={`${productActionInd2 === ind ? '!bg-[#ff5252] !text-white   ': '' }  `}
-             onClick={()=>setProductActionInd2(ind)} >
+            //  onClick={()=>setProductActionInd2(ind)} 
+                onClick={()=> handleClickActiveTab(ind, item)}
+
+             
+             >
                 {item}
             </Button>
               )
@@ -202,7 +295,14 @@ const removeQty = ()=>{
           </div>
             <Button onClick={()=>addToCart(props?.item, context?.userData?._id, quantity )} className='btn-org flex gap-2 !text-[12px] !font-bold' >
                <IoCartOutline className='!text-[25px]  ' />
-               Add to Cart
+                {
+                 isLoading === true ?
+                   <CircularProgress color="inherit" />
+                   :
+                   'Add to Cart'
+                                      
+                 }
+               
             </Button>
                
         </div>

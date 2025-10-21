@@ -29,9 +29,20 @@ const addressSchema = new  mongoose.Schema({
          default:false
 
     },
+    addressType:{
+     type:String,
+     enum:['home','office','work'],
+    },
   userId:{
      type: String,
     default:""
+    },
+    selected:{
+     type:Boolean,
+     default:true,
+    },
+    landMark:{
+     type:String
     },
   
 

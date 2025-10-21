@@ -90,10 +90,11 @@ const passwordInputRef = useRef(null);
              return flase
         }
         postData("/api/user/login", formData, { withCredentials: true}).then((res) => {
+            console.log("loginData", res?.message)
 
              if(res?.error !== true){
             setIsLoding(false)
-            context.alertBox("success", res?.message);
+            context.alertBox("success", res?.message );
             
             setFormData({
                 email:"",
@@ -105,9 +106,13 @@ const passwordInputRef = useRef(null);
             navigate("/")
             }else{
                 context.alertBox("error", res?.message);
+                //  localStorage.setItem("userEmail1", formData?.email)
+                // localStorage.setItem("action", "verifyEmail")
+                // navigate("/verify")
                 setIsLoding(false)
             }
             
+           
         })
 
         console.log('Login form submitted:', formData);
@@ -178,7 +183,7 @@ const passwordInputRef = useRef(null);
 
      const forgotPassword = ()=>
         {
-           if(formData.email === ""){
+           if(formData.email === ""  ){
                 context.alertBox("error", "Please enter email id first");
             return false
             }else{

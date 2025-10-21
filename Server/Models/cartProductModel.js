@@ -20,6 +20,22 @@ const cartProductSchema = new  mongoose.Schema({
      type:Number,
      required:true,
     },
+    oldPrice:{
+     type:Number,
+     required:true,
+    },
+    discount:{
+     type:Number,
+    },
+    size:{
+        type:String,
+    },
+    weight:{
+        type:String,
+    },
+    ram:{
+        type:String,
+    },
     quantity:{
      type:Number,
      required:true,
@@ -32,9 +48,17 @@ const cartProductSchema = new  mongoose.Schema({
         type:String,
         required:true
     },
-    userId:{
+    // userId:{
+    //     type:String,
+    //     required:true
+    // },
+    userId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User",
+  required: true,
+},
+    brand:{
         type:String,
-        required:true
     },
     countInStock:{
      type:Number,
