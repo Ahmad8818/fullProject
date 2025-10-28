@@ -1,17 +1,21 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { Button } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add';
+import { myContext } from '../App';
+import { useNavigate } from 'react-router-dom';
 
 const Welcome = ({ onAddProductClick }) => {
+  const context = useContext(myContext);
+  const navigate = useNavigate();
   return (
      <section className="bg-white shadow-md !p-6 rounded-lg !mb-8 flex flex-col md:flex-row items-center justify-between">
      <div>
-        <h3 className="text-3xl font-bold text-gray-800 !mb-2">Welcome, <span className="text-blue-600">m</span></h3>
+        <h3 className="text-3xl font-bold text-gray-800 !mb-2">Welcome, <span className="text-blue-600 font-serif">{context?.userData?.name}</span></h3>
         <p className="text-gray-600 !mb-4">Here's What happening on your store today. See the statistics at once.</p>
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          onClick={onAddProductClick}
+          onClick={()=> navigate('/products/add')}
           sx={{
             bgcolor: '#2563EB', // blue-600
             '&:hover': {

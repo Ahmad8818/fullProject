@@ -4,30 +4,63 @@ import CategoryIcon from "@mui/icons-material/Category";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp"; // replaces raw SVG
+import { useContext } from "react";
+import { myContext } from "../App";
+import { useState } from "react";
+import { getData } from "../utils/api";
+import { useEffect } from "react";
 
 const StatisticsCards = ({ stats }) => {
+  const context = useContext(myContext)
+  const [allUser, setAllUser] = useState("")
+  const [allOrder, setAllOrder] = useState("")
+  const [allPro, setAllPro] = useState("")
+
+
+  const getAlluser = async ()=>{
+   await getData('/api/user/getAllUser').then((res)=>{
+      setAllUser(res?.user)
+    })
+  }
+  const getAllOrder = async ()=>{
+   await getData('/api/order/orderList').then((res)=>{
+      setAllOrder(res?.data)
+    })
+  }
+  const getAllProduct = async ()=>{
+   await getData('/api/product/getAllProduct').then((res)=>{
+      setAllPro(res?.products)
+    })
+  }
+
+
+  useEffect(()=>{
+    getAlluser();
+    getAllOrder();
+    getAllProduct();
+  },[])
   const defaultStats = [
     {
       title: "Total Users",
-      value: 2415,
+      value: allUser?.length,
       color: "bg-green-500",
       icon: <PeopleIcon sx={{ fontSize: 40, opacity: 0.7 }} />,
     },
     {
       title: "Total Orders",
-      value: 604,
+      value: allOrder?.length,
       color: "bg-blue-500",
       icon: <LocalShippingIcon sx={{ fontSize: 40, opacity: 0.7 }} />,
     },
     {
       title: "Total Products",
-      value: 50,
+      value: allPro?.length,
       color: "bg-indigo-500",
       icon: <ShoppingCartIcon sx={{ fontSize: 40, opacity: 0.7 }} />,
     },
     {
       title: "Total Category",
-      value: 8,
+      value: context?.catData?.length,
       color: "bg-red-500",
       icon: <CategoryIcon sx={{ fontSize: 40, opacity: 0.7 }} />,
     },

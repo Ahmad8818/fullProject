@@ -33,7 +33,6 @@ useEffect(() => {
   //  Always treat cartData as an array
   const cartItems = Array.isArray(context?.cartData) ? context.cartData : [];
 
-  //  Use strict equality (not includes)
   const item = cartItems.find(
     (cartItem) => cartItem?.productId === props?._id
   );
@@ -81,7 +80,6 @@ setIsAdded(false)
   
   
   // context?.addToCart(productItem,  userId, quantity, setIsAdded  )
-  console.log(productItem)
     if(props?.item?.size?.length !==0 || props?.item?.proCatRam?.length !==0  || props?.item?.productWeight?.length !==0 ){
     }else{ 
       context?.addToCart(productItem,  userId, quantity, setIsAdded  )
@@ -101,7 +99,7 @@ await postData(`/api/cart/add`,productItem).then((res)=>{
 
       context?.getCartItems();
     }else
-      context?.(alertBox("error",res.message))  
+      context?.(alertBox("error",res.message || 'product already in the cart'))  
   })
 
 
@@ -295,14 +293,14 @@ const removeQty = ()=>{
           </div>
             <Button onClick={()=>addToCart(props?.item, context?.userData?._id, quantity )} className='btn-org flex gap-2 !text-[12px] !font-bold' >
                <IoCartOutline className='!text-[25px]  ' />
-                {
+                {/* {
                  isLoading === true ?
                    <CircularProgress color="inherit" />
                    :
                    'Add to Cart'
                                       
-                 }
-               
+                 } */}
+               Add to Cart
             </Button>
                
         </div>

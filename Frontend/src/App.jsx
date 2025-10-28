@@ -18,6 +18,7 @@ import { getData, postData } from './utils/api.js'
 import Address from './Pages/MyProfile/Address.jsx'
 import ViewCart from './Components/CaartPannel/ViewCart.jsx'
 import MyList from './Pages/MyProfile/MyList.jsx'
+import SearchPage from './Pages/Search/SearchPage.jsx'
 
 const myContext = createContext();
 
@@ -35,12 +36,13 @@ const [cartData , setCartData] = useState({})
 const [catData , setCatData] = useState([])
 const [myList , setMyList] = useState([])
 const [openCartPannel, setOpenCartPannel] = useState(false);
+const [searchData , setSearchData] = useState([])
 const navigate = useNavigate()
 
  const getCategory =  async () => {
     const res = await getData(`/api/category/`).then((res)=>{
       setCatData(res?.data)
-      console.log( "app.js",res?.data)
+      // console.log( "app.js",res?.data)
     })
   }
   
@@ -207,7 +209,7 @@ const getMyList = async ()=>{
 }
 
 
-console.log("listData",myList)
+
 // In your myContext provider file
   const values ={
   openProductDetailModal,
@@ -233,6 +235,8 @@ console.log("listData",myList)
   getMyList,
   myList,
   setMyList,
+  searchData,
+  setSearchData,
 
   }
 
@@ -242,6 +246,7 @@ console.log("listData",myList)
     {/* <BrowserRouter> */}
     <myContext.Provider value={values}>
     <Header/>
+    
     <Routes>
       <Route path='/' element={<Home/>} ></Route>
       <Route path='/productListing' exact={false} element={<ProductListing/>} ></Route>
@@ -255,6 +260,8 @@ console.log("listData",myList)
       <Route path='/profile' exact={false} element={<Profile/>} ></Route>
       <Route path='/address' exact={false} element={<Address/>} ></Route>
       <Route path='/myList' exact={false} element={<MyList/>} ></Route>
+      <Route path='/searchPage' exact={false} element={<SearchPage/>} ></Route>
+
 
 
 
@@ -266,43 +273,7 @@ console.log("listData",myList)
 
    <Toaster />
 {/* // ye dialog by footer ky inder ha  */}
-    {/* <Dialog
-        open={openProductDetailModal.open}
-        fullWidth={fullWidth}
-        maxWidth={maxWidth}
-        slots={{
-          transition: Transition,
-        }}
-        keepMounted
-        onClose={  handleClose }
-        aria-describedby="alert-dialog-slide-description"
-        className='productModal !rounded-md'
-      >
-        
-        <DialogContent>
-         <div className="flex items-center w-full prodModalContainer relative  ">
-           <Button className=' !w-[45px] !h-[45px] !text-[35px] !min-w-[40px] !rounded-full !text-[black] !absolute  !-top-3
-          !-right-4 !bg-[#f1f1f1]  '
-           onClick={  handleClose}><IoClose/></Button>
-
-          {
-            openProductDetailModal?.item?.length !== 0 &&
-            <>
-            <div className="col1 w-[40%] overflow-hidden ">
-            <ProductZoom images={openProductDetailModal?.item?.images} />
-            
-          </div>
-          <div className="col2 w-[60%] !py-8 !px-8 productContent ">
-             <ProductContent item={openProductDetailModal?.item}/>
-          </div>
-            </>
-          }
-          
-          
-         </div>
-        </DialogContent>
-        
-      </Dialog> */}
+   
 
 
       {/* cart pannel drawer footer ky inder ha  */}

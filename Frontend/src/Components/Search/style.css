@@ -6,3 +6,4 @@
 .searchBox input::-webkit-input-placeholder{
     color: grey;
 }
+.searchBox .MuiCircularProgress-root{width: 20px !important; height: 20px !important;}

@@ -108,7 +108,7 @@ useEffect(()=>{
 <section className='py-5 pt-0 !pb-8 bg-white blogSection '>
 <div className="container">
   <BlogItem/>
-  <ProductGridLoading/>
+  {/* <ProductGridLoading/> */}
 </div>
 </section>
 </>

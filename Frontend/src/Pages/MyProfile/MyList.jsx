@@ -167,11 +167,12 @@ const MyList = () => {
   // }
 
    return (
-    <div className="flex justify-center !p-8 min-h-screen bg-gray-50">
-      <div className="flex w-full max-w-6xl">
+    <>  
+     <div className="flex justify-center  min-h-screen">
+      <div className="flex w-[60vw] max-w-6xl">
 
         
-
+ 
         {/* 2. Main Content Area (My List) */}
         <div className="flex-1 min-w-0 bg-white shadow-xl rounded-r-lg border-t border-r border-b border-gray-200 !p-6 sm:!p-8 ">
           
@@ -254,6 +255,7 @@ const MyList = () => {
 
       </div>
     </div>
+     </>
   );
 }
 

@@ -20,9 +20,9 @@ const orderSchema = new  mongoose.Schema({
             price:{
                 type:Number,
             },
-            image:{
+            images:[{
                 type:String,
-            },
+            }],
             subTotal:{
                 type:Number
             },

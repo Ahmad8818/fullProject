@@ -745,8 +745,119 @@ export const userDetails = async (req,res) => {
   }
 }
 
+export const getAllUser = async (req,res) => {
+  try {
+    const user = await userModel.find();
+    if(!user){
+       return res.status(400).json({
+            // message: '  Review added successfully',
+            error: true,
+            success: false
+        });
+    }
+     return res.status(200).json({
+            // message: '  Review get successfully',
+            error: false,
+            success: true,
+            user:user
+        });
 
+    
+    
+  } catch (error) {
+     console.error('Error in get All user details:', error);
+        return res.status(500).json({
+            message: 'An internal server error occurred while user Details.',
+            error: error.message,
+            success: false
+        });
+  }
+}
+// export const deleteUser = async (req,res) => {
+//   try {
+// const user = await userModel.findById(req.params.id)
 
+// if (!user ){
+//   return res.status(400).json({
+//     message:"user not found to delete ",
+//     success:false,
+//   })
+// }
+
+// const deleteUser = await userModel.findByIdAndDelete(req.params.id);
+// if(!deleteUser){
+//   return res.status(404).json({
+//     message:"user not deleted",
+//     error:true,
+
+//   })
+// }
+// return res.status(200).json({
+//     message:"user  deleted",
+//     error:false,
+//     success:true
+
+//   })
+// } catch (error) {
+//      console.error("Error get in delete user:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while delete user.",
+//       error: error.message,
+//     });
+//   }
+// }
+export const deleteUser = async (req, res) => {
+  try {
+    const deletedUser = await userModel.findByIdAndDelete(req.params.id);
+
+    if (!deletedUser) {
+      return res.status(404).json({
+        message: "User not found or already deleted",
+        success: false,
+      });
+    }
+
+    return res.status(200).json({
+      message: "User deleted successfully",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while deleting user.",
+      error: error.message,
+    });
+  }
+};
+
+export const deleteAllUser = async (req,res) => {
+ 
+const {ids} = req.body
+if(!ids || !Array.isArray(ids)){
+  return res.status(400).json({
+    error:true,
+    success:false,
+    message:"delete All user ids not found"
+  })
+  
+}
+
+ try {
+await userModel.deleteMany({ _id: {$in : ids}})
+return res.status(200).json({
+  message :"All user Delete Successfully",
+  error:false,
+  success:true
+})
+
+} catch (error) {
+     console.error("Error get in delete user", error);
+    res.status(500).json({
+      message: "An internal server error occurred while delete All user.",
+      error: error.message,
+    });
+  }
+}
 // Review Controller
 export const addReview = async (req,res) => {
   try {
@@ -797,6 +908,34 @@ export const getReview = async (req,res) => {
     
   } catch (error) {
      console.error('Error in user details:', error);
+        return res.status(500).json({
+            message: 'An internal server error occurred while user Details.',
+            error: error.message,
+            success: false
+        });
+  }
+}
+export const getAllReview = async (req,res) => {
+  try {
+    const review = await reviewModel.find();
+    if(!review){
+       return res.status(400).json({
+            // message: '  Review added successfully',
+            error: true,
+            success: false
+        });
+    }
+     return res.status(200).json({
+            // message: '  Review get successfully',
+            error: false,
+            success: true,
+            review:review
+        });
+
+    
+    
+  } catch (error) {
+     console.error('Error in get All review:', error);
         return res.status(500).json({
             message: 'An internal server error occurred while user Details.',
             error: error.message,

@@ -1,3 +1,5 @@
+import "./App.css";
+import "./responsive.css";
 import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import Layout from "./Components/Layout";
@@ -128,6 +130,7 @@ const handleEditCategory = (categoryId) => {
     setCatData,
     alertBox,
     getCat,
+    userData,
   }
   return (
     <>

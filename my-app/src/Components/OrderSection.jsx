@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FormControl,
   Select,
@@ -7,65 +7,183 @@ import {
   InputAdornment,
   Button,
 } from "@mui/material";
+import Pagination from '@mui/material/Pagination';
 import SearchIcon from "@mui/icons-material/Search";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import DeleteIcon from "@mui/icons-material/Delete";
+import { editData, getData } from "../../../Frontend/src/utils/api";
+import { useContext } from "react";
+import { myContext } from "../App";
+import { useNavigate } from "react-router-dom";
+import { useRef } from "react";
 
 const OrdersSection = () => {
+  const context = useContext(myContext)
+  const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState("");
   const [openOrder, setOpenOrder] = useState(null);
+const [loading, setLoading] = useState(false);
+  const [orders, setOrders] = useState([]); // Use mockOrders for testing, or an empty array
+  const [pageOrder, setPageOrder] = useState(1)
+  const [orderStatus, setOrderStatus] = useState(''); // Use mockOrders for testing, or an empty array
+const [totalOrdersData, setTotalOrdersData] = useState([])
+const [orderData, setOrderData] = useState([])
+
+
+  const searchInp = useRef();
+  useEffect(() => {
+    setLoading(true);
+    // Use the actual getData function from props/context if available, otherwise the mock
+    getData(`/api/order/orderList?page=${pageOrder}&limit=5`).then((res) => {
+      setOrders(res?.data || []);
+      setOrderData(res?.data)
+
+      setLoading(false);
+    })
+    getData(`/api/order/orderList`).then((res)=>{
+      if(res?.error === false){
+        setTotalOrdersData(res.data)
+      }
+    })
+    .catch(() => setLoading(false));
+  }, [orderStatus,pageOrder]);
+
+
+// useEffect(()=>{
+//   if(searchQuery !== "" ){
+//     const filterOrders = totalOrdersData?.data?.filter((orders)=>
+//     orders?._id?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+//     orders?.userId?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+//     orders?.userId?.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+//     orders?.createdAt.includes(searchQuery) 
+    
+//     );
+//     setOrders(filterOrders)
+//   }else{
+//     getData(`/api/order/orderList?page=${pageOrder}&limit=5`).then((res)=>{
+//       if(res?.error === false){
+//         setOrders(res)
+//         setOrderData(res?.data)
+//       }
+//     })
+//   }
+// },[])
+  
+  // useEffect(() => {
+  //   setLoading(true);
+  //   // Use the actual getData function from props/context if available, otherwise the mock
+  //   getData('/api/order/orderList').then((res) => {
+  //     setOrders(res?.data || []);
+  //     setLoading(false);
+  //   }).catch(() => setLoading(false));
+  // }, [orderStatus]);
+
 
   // Sample orders (same as yours)
-  const orders = [
-    {
-      id: "6887b583228bdb479bba3d66a",
-      paymentId: "CASH ON DELIVERY",
-      name: "Ayush Kumar Mishra",
-      phone: "919827886636",
-      address:
-        "Home\nAPJ Abdul Kalam Hall Of Residence\nBhubaneswar, Odisha - 751029 India\n919827886636",
-      pincode: "751029",
-      totalAmount: 2049,
-      email: "amish***",
-      userId: "68851af0228db479bb9ee08a",
-      orderStatus: "Pending",
-      date: "2025-07-28",
-      products: [
-        {
-          productId: "68862fe9228bdb479bba7374",
-          title: "Polo Collar Pure Cotton T-shirt",
-          image:
-            "https://placehold.co/40x40/E0F2F7/000000?text=T1",
-          quantity: 1,
-          price: "₹599.00",
-        },
-        {
-          productId: "6887654228bdb479bba1f67a",
-          title: "Men Opaque Casual Shirt",
-          image:
-            "https://placehold.co/40x40/E0F2F7/000000?text=S1",
-          quantity: 1,
-          price: "₹1,450.00",
-        },
-      ],
-    },
-    // ... your other orders
-  ];
+  // const orders = [
+  //   {
+  //     id: "6887b583228bdb479bba3d66a",
+  //     paymentId: "CASH ON DELIVERY",
+  //     name: "Ayush Kumar Mishra",
+  //     phone: "919827886636",
+  //     address:
+  //       "Home\nAPJ Abdul Kalam Hall Of Residence\nBhubaneswar, Odisha - 751029 India\n919827886636",
+  //     pincode: "751029",
+  //     totalAmount: 2049,
+  //     email: "amish***",
+  //     userId: "68851af0228db479bb9ee08a",
+  //     orderStatus: "Pending",
+  //     date: "2025-07-28",
+  //     products: [
+  //       {
+  //         productId: "68862fe9228bdb479bba7374",
+  //         title: "Polo Collar Pure Cotton T-shirt",
+  //         image:
+  //           "https://placehold.co/40x40/E0F2F7/000000?text=T1",
+  //         quantity: 1,
+  //         price: "₹599.00",
+  //       },
+  //       {
+  //         productId: "6887654228bdb479bba1f67a",
+  //         title: "Men Opaque Casual Shirt",
+  //         image:
+  //           "https://placehold.co/40x40/E0F2F7/000000?text=S1",
+  //         quantity: 1,
+  //         price: "₹1,450.00",
+  //       },
+  //     ],
+  //   },
+  //   // ... your other orders
+  // ];
+useEffect(() => {
+  if (searchQuery.trim() !== "") {
+    // check structure of totalOrdersData
+    const source = totalOrdersData?.data || totalOrdersData;
+
+    const filtered = source?.filter((order) =>
+      order?._id?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order?.userId?.name?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
+      order?.userId?.email?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
+      order?.createdAt?.includes(searchQuery)
+    );
+
+    setOrderData(filtered || []);
+  } else {
+    // reload default paginated data
+    getData(`/api/order/orderList?page=${pageOrder}&limit=5`)
+      .then((res) => {
+        if (res?.error === false) {
+          setOrderData(res?.data || []);
+        }
+      });
+  }
+}, [searchQuery, totalOrdersData, pageOrder]);
 
   const handleToggleOrder = (orderId) => {
     setOpenOrder(openOrder === orderId ? null : orderId);
   };
 
+  
+  const handleChange = (e ) => {
+    setOrderStatus(e.target.value)
+
+  }; 
+
   const handleStatusChange = (orderId, newStatus) => {
-    console.log(`Order ${orderId} status changed to: ${newStatus}`);
-  };
+  // Update UI instantly
+  setOrders((prevOrders) =>
+    prevOrders.map((order) =>
+      order._id === orderId
+        ? { ...order, order_status: newStatus }
+        : order
+    )
+  );
+const obj ={
+  id:orderId,
+  order_status: newStatus
+}
+  editData(`/api/order/updateOrderStatus/${orderId}`,obj).then((res)=>{
+    // setOrderStatus(res?.data)
+    if(res.data.error === false){
+      context?.alertBox("success",res?.message || "status Update")
+    }else{
+      context?.alertBox("error",res?.message)
 
-  const handleDelete = (orderId) => {
-    console.log(`Delete order ${orderId}`);
-    // TODO: trigger API call or confirm dialog
-  };
-
+    }
+  })
+  }
+  // const handleDelete = (orderId) => {
+  //   console.log(`Delete order ${orderId}`);
+  //   // TODO: trigger API call or confirm dialog
+  // };
+const onChangeInput = (e)=>{
+  setSearchQuery(e.target.value);
+  if(searchInp.current.value === ''){
+    console.log('a')
+    setPageOrder(1)
+  }
+}
   return (
     <section className="bg-white shadow-md !p-6 !mt-8 rounded-lg">
       <div className="flex justify-between items-center !mb-6">
@@ -76,8 +194,9 @@ const OrdersSection = () => {
           variant="outlined"
           size="small"
           placeholder="Search here..."
+          ref={searchInp}
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={onChangeInput}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -111,32 +230,48 @@ const OrdersSection = () => {
           </thead>
 
           <tbody>
-            {orders.map((order) => (
-              <React.Fragment key={order.id}>
+            {orderData.map((order, ind) => (
+              <React.Fragment key={order?._id}>
                 <tr className="border-b">
                   <td className="!px-4 !py-2">
                     <Button
-                      onClick={() => handleToggleOrder(order.id)}
+                      onClick={() => handleToggleOrder(order?._id)}
                       className="!rounded-full"
                     >
-                      {openOrder === order.id ? (
+                      {openOrder === order?._id ? (
                         <KeyboardArrowUpIcon />
                       ) : (
                         <KeyboardArrowDownIcon />
                       )}
                     </Button>
                   </td>
-                  <td className="!px-4 !py-3">{order.id}</td>
-                  <td className="!px-4 !py-3">{order.paymentId}</td>
-                  <td className="!px-4 !py-3">{order.name}</td>
-                  <td className="!px-4 !py-3">{order.phone}</td>
+                  <td className="!px-4 !py-3">{order?._id || "Cash On Delivery"}</td>
+                  <td className="!px-4 !py-3">{order.paymentId || "Cash On Delivery" }</td>
+                  <td className="!px-4 !py-3">{order?.userId?.name || 'N/A'}</td>
+                  <td className="!px-4 !py-3">{order.userId?.mobile || 'N/A'}</td>
                   <td className="!px-4 !py-3 whitespace-pre-wrap">
-                    {order.address}
+                     {/* {order.delivery_address?.address_line || 'N/A'} */}
+                     <span className="bg-gray-200 text-xs !px-2 !py-0.5 rounded-sm self-start !mb-1">
+            {order.delivery_address?.addressType || 'N/A'}
+          </span>
+          <br />
+          <span className="text-gray-600 text-xs truncate">
+            {order.delivery_address?.address_line || 'N/A'}
+          </span>
+          <br />
+          <span className="text-gray-600 text-xs truncate">
+            {order.delivery_address?.landMark || 'N/A'}
+          </span>
+          <br />
+          <span className="text-gray-600 text-xs truncate">
+            {order.delivery_address?.city || 'N/A'},
+            {order.delivery_address?.country || 'N/A'}
+          </span>
                   </td>
-                  <td className="!px-4 !py-3">{order.pincode}</td>
-                  <td className="!px-4 !py-3">{order.totalAmount}</td>
-                  <td className="!px-4 !py-3">{order.email}</td>
-                  <td className="!px-4 !py-3">{order.userId}</td>
+                  <td className="!px-4 !py-3">{order.delivery_address?.pincode || 'N/A'}</td>
+                  <td className="!px-4 !py-3">{order?.totalAmt}</td>
+                  <td className="!px-4 !py-3">{order?.userId?.email}</td>
+                  <td className="!px-4 !py-3">{order.userId?._id || 'N/A'}</td>
                   <td className="!px-4 !py-3">
                     <FormControl
                       variant="outlined"
@@ -144,30 +279,31 @@ const OrdersSection = () => {
                       sx={{ minWidth: 120 }}
                     >
                       <Select
-                        value={order.orderStatus}
+                        value={order?.order_status || 'Pending' }
+                        label='Status'
                         onChange={(e) =>
-                          handleStatusChange(order.id, e.target.value)
+                          handleStatusChange(order?._id, e.target.value)
                         }
                       >
-                        <MenuItem value="Pending">Pending</MenuItem>
-                        <MenuItem value="Confirm">Confirm</MenuItem>
-                        <MenuItem value="Shipped">Shipped</MenuItem>
-                        <MenuItem value="Delivered">Delivered</MenuItem>
-                        <MenuItem value="Cancelled">Cancelled</MenuItem>
+                        <MenuItem value="pending">Pending</MenuItem>
+                        <MenuItem value="confirm">Confirm</MenuItem>
+                        <MenuItem value="shipped">Shipped</MenuItem>
+                        <MenuItem value="delivered">Delivered</MenuItem>
+                        <MenuItem value="cancelled">Cancelled</MenuItem>
                       </Select>
                     </FormControl>
                   </td>
-                  <td className="!px-4 !py-3">{order.date}</td>
-                  <td className="!px-4 !py-3">
+                  <td className="!px-4 !py-3">{new Date(order.createdAt).toLocaleDateString() || 'N/A'}</td>
+                  {/* <td className="!px-4 !py-3">
                     <DeleteIcon
                       className="text-red-500 cursor-pointer"
-                      onClick={() => handleDelete(order.id)}
+                      onClick={() => handleDelete(order?._id)}
                     />
-                  </td>
+                  </td> */}
                 </tr>
 
                 {/* Expandable Products */}
-                {openOrder === order.id && (
+                {openOrder === order?._id && (
                   <tr className="border-b bg-gray-50">
                     <td className="!px-4 !py-2" colSpan={13}>
                       <div className="max-h-64 overflow-y-auto border border-gray-200 rounded">
@@ -179,6 +315,8 @@ const OrdersSection = () => {
                               <th className="!px-3 !py-2">IMAGE</th>
                               <th className="!px-3 !py-2">QTY</th>
                               <th className="!px-3 !py-2">PRICE</th>
+                              <th className="!px-3 !py-2"> Total PRICE</th>
+
                             </tr>
                           </thead>
                           <tbody>
@@ -188,15 +326,15 @@ const OrdersSection = () => {
                                 className="border-t"
                               >
                                 <td className="!px-3 !py-2">
-                                  {product.productId}
+                                  {product.productId || 'N/A'}
                                 </td>
                                 <td className="!px-3 !py-2">
-                                  {product.title}
+                                  {product.productTitle?.substr(0,60)}
                                 </td>
                                 <td className="!px-3 !py-2">
                                   <img
-                                    src={product.image}
-                                    alt={product.title}
+                                    src={product.images}
+                                    alt={product.productTitle}
                                     className="w-10 h-10 rounded-full"
                                   />
                                 </td>
@@ -205,6 +343,9 @@ const OrdersSection = () => {
                                 </td>
                                 <td className="!px-3 !py-2">
                                   {product.price}
+                                </td>
+                                 <td className="!px-3 !py-2">
+                                  {product.subTotal || product.price}
                                 </td>
                               </tr>
                             ))}
@@ -218,6 +359,18 @@ const OrdersSection = () => {
             ))}
           </tbody>
         </table>
+        {
+          // orderData?.totalPages > 1 && 
+          <div className="flex items-center justify-center !mt-10 !pb-5">
+            <Pagination
+            color="primary"
+            showFirstButton showLastButton
+            count={orderData?.totalPages}
+            page={pageOrder}
+            onChange={(e, value)=> setPageOrder(value)}
+            />
+          </div>
+        }
       </div>
     </section>
   );

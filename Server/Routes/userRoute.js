@@ -2,7 +2,11 @@ import { Router} from "express";
 import {
   addReview,
   authWithGoogleController,
+  deleteAllUser,
+  deleteUser,
   fotgotPassword,
+    getAllReview,
+    getAllUser,
     getReview,
     loginUserController, 
     logoutController, 
@@ -36,6 +40,12 @@ userRouter.post('/refreshToken',refreshToken);
 userRouter.get('/userDetails', auth,userDetails);
 userRouter.post('/addReview', auth, addReview)
 userRouter.get('/getReview',  getReview)
+userRouter.get('/getAllReview',  getAllReview)
+userRouter.get('/getAllUser',  getAllUser)
+userRouter.delete('/deleteAllUsers', deleteAllUser);
+userRouter.delete('/:id', deleteUser);
+
+
 
 
 

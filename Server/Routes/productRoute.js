@@ -105,6 +105,7 @@ import {
   getProductsCount,
   getProductWeight,
   getSingleProduct,
+  proSearchController,
   removeImageFromCloudnairy,
   sortBy,
   updateProduct,
@@ -135,7 +136,7 @@ productRouter.get('/getAllProByprice', getAllProductByPrice);
 productRouter.get('/getAllProByRating', getAllProductByRating);
 productRouter.get('/getProCount', getProductsCount);
 productRouter.get('/getAllfeaturedPro', getAllFeaturedProduct);
-
+productRouter.post('/search', proSearchController)
 // ✅ Filters / Sorting
 productRouter.post('/filter', filterProduct);
 productRouter.post('/sortBy', sortBy);

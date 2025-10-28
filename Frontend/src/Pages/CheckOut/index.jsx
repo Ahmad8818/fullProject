@@ -117,6 +117,7 @@ console.log("deliveryAddress : ",selectedAddress)
         .then((res) => {
           if (res?.error !== true) {
             context.alertBox('success', res?.message);
+            // setAddresses((prev) => [...prev, newAddress]);
             return getData(`/api/address/get?userId=${context?.userData?._id}`);
           } else {
             context.alertBox('error', res?.message || 'Failed to save address');
@@ -146,6 +147,8 @@ console.log("deliveryAddress : ",selectedAddress)
       context.alertBox('error', 'Please fill in all address fields.');
     }
   };
+
+  
 
   //  Edit Address
   const handleEditClick = (address) => {
@@ -235,10 +238,10 @@ setNewAddress(()=>({
 
 const checkout = (e)=>{
 e.preventDefault();
-if (typeof window.Razorpay !== "function") {
-      alert("Razorpay SDK not loaded. Please check your internet or script tag.");
-      return;
-    }
+// if (typeof window.Razorpay !== "function") {
+//       alert("Razorpay SDK not loaded. Please check your internet or script tag.");
+//       return;
+//     }
 var option = {
 Key:VITE_APP_RAZORPAY_KEY_ID,
 Key_secret:VITE_APP_RAZORPAY_KEY_SECRET,
@@ -276,10 +279,10 @@ handler: function(res){
   //   }
   // })
 },
-theme:{color:"#ff5252"},
+// theme:{color:"#ff5252"},
 }
-var pay = new window.Razorpay(option);
-pay.open();
+// var pay = new window.Razorpay(option);
+// pay.open();
 }
 
 
@@ -291,8 +294,11 @@ if(e.target.checked){
 }
 }
 const cashOnDelivery = async (e)=>{
-  const numericTotal = Number(totalamount.replace(/[^\d.-]/g, ""));
 const user = context?.userData;
+
+  if(context?.userData?.address_details?.length !==0 )
+    {
+  const numericTotal = Number(totalamount.replace(/[^\d.-]/g, ""));
  const payload ={
     userId:user?._id,
     products: context?.cartData,
@@ -308,8 +314,8 @@ const user = context?.userData;
 
   };
  await postData(`/api/order/create`, payload).then((res)=>{
-    context?.alertBox("success",res?.message);
     if(res?.error === false){
+    context?.alertBox("success",res?.message);
       deleteAllData(`/api/cart/emptyCart/${user?._id}`).then((res)=>{
         context?.getCartItems();
       })
@@ -317,9 +323,13 @@ const user = context?.userData;
     }
     
     else{
-      context?.alertBox("error",res?.message)
+      context?.alertBox("error",'please add address First')
     }
   })
+  }else{
+    context?.alertBox("error","please Add address")
+  }
+
 }
   return (
     <>

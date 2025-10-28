@@ -1,49 +1,169 @@
-import React, { useState } from 'react'
-import {Paper,Table, Avatar, Checkbox, InputAdornment, TableCell, TableContainer, TableHead, TableRow, TextField, TableBody, Button, TablePagination } from '@mui/material';
 
+import React, { useEffect, useState } from 'react';
+import {
+  Paper, Table, Avatar, Checkbox, InputAdornment, TableCell, TableContainer,
+  TableHead, TableRow, TextField, TableBody, Button, TablePagination
+} from '@mui/material';
 import PhoneIcon from '@mui/icons-material/Phone';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import { SearchIcon, } from 'lucide-react';
+import { SearchIcon } from 'lucide-react';
+import { deleteAllData, deleteData, getData } from '../utils/api';
+import CircularProgress from '@mui/material/CircularProgress';
+
 const UsersPage = () => {
-     const [page, setPage] = useState(0);
+  const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [allUser, setAllUser] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);  
+const [loading, setLoading] = useState(false);
 
-  const users = [
-    { id: 1, name: 'Andar ki Awaaz', phone: '9198*******', created: '2025-08-03' },
-    { id: 2, name: 'Danjat Ajat', phone: '9198*******', created: '2025-08-03' },
-    { id: 3, name: 'Minh Vô', phone: '9198*******', created: '2025-08-03' },
-    { id: 4, name: 'testing', phone: '9198*******', created: '2025-08-02' },
-    { id: 5, name: 'Trigo', phone: '9198*******', created: '2025-08-02' },
-    { id: 6, name: 'Mr Khan', phone: '9198*******', created: '2025-08-02' },
-    { id: 7, name: 'Vansh Jaiswal', phone: '9198*******', created: '2025-08-02' },
-    { id: 8, name: 'User1', phone: '9198*******', created: '2025-08-01' },
-    { id: 9, name: 'User2', phone: '9198*******', created: '2025-08-01' },
-    { id: 10, name: 'User3', phone: '9198*******', created: '2025-08-01' },
-  ];
+// debounce the search
+useEffect(() => {
+  const handler = setTimeout(() => {
+    setDebouncedSearch(searchQuery);
+  }, 400); // delay: 400ms 
 
-  const handlePageChange = (event, newPage) => {
-    setPage(newPage);
+  return () => {
+    clearTimeout(handler); // cleanup on every new keystroke
   };
+}, [searchQuery]);
 
-  const handleRowsPerPageChange = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
+  //  Fetch all users
+  // const getAlluser = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const res = await getData('/api/user/getAllUser');
+  //     setAllUser(res?.user || []);
+  //   } catch (error) {
+  //     console.error('Error fetching users:', error);
+  //   }
+  // };
+const getAlluser = async () => {
+  try {
+    setLoading(true);
+    const res = await getData('/api/user/getAllUser');
+    setAllUser(res?.user || []);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
-  const handleDeleteUser = (userId) => {
-    console.log(`Deleting user with ID: ${userId}`);
-    // Implement delete logic here
-  };
+  useEffect(() => {
+    getAlluser();
+  }, []);
 
-  const filteredUsers = users.filter(user =>
-    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.phone.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  //  Search filter
+  const filteredUsers = allUser.filter((user) => {
+  const name = user?.name?.toLowerCase() || '';
+  const mobile = String(user?.mobile || '').toLowerCase();
+
   return (
-     <section className="bg-white shadow-md !p-6 rounded-lg">
-      <div className="flex justify-between items-center !mb-6">
-        <h3 className="text-2xl font-semibold text-gray-800">Users List</h3>
+    name.includes(debouncedSearch.toLowerCase()) ||
+    mobile.includes(debouncedSearch.toLowerCase())
+  );
+});
+
+
+
+  //  Single delete
+  // const deleteSingleUser = async (id) => {
+  //   if (!window.confirm("Are you sure you want to delete this user?")) return;
+  //   await deleteData(`/api/user/${id}`);
+  //   getAlluser();
+  // };
+  const deleteSingleUser = async (id) => {
+  if (!window.confirm("Are you sure you want to delete this user?")) return;
+  setLoading(true);
+  try {
+    await deleteData(`/api/user/${id}`);
+    await getAlluser();
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+  //  all delete
+  // const handleDeleteAll = async () => {
+  //   if (selectedIds.length === 0) {
+  //     alert("No users selected");
+  //     return;
+  //   }
+
+  //   if (!window.confirm(`Delete ${selectedIds.length} user(s)?`)) return;
+
+  //   try {
+  //     await deleteAllData(`/api/user/deleteAllUsers`, { ids: selectedIds });
+  //     getAlluser();
+  //     setSelectedIds([]);
+  //   } catch (err) {
+  //     console.error(err);
+  //   }
+  // };
+const handleDeleteAll = async () => {
+  if (selectedIds.length === 0) {
+    alert("No users selected");
+    return;
+  }
+
+  if (!window.confirm(`Delete ${selectedIds.length} user(s)?`)) return;
+
+  setLoading(true);
+  try {
+    await deleteAllData(`/api/user/deleteAllUsers`, { ids: selectedIds });
+    await getAlluser();
+    setSelectedIds([]);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+  //   Handle single checkbox toggle
+  const handleCheckboxChange = (userId) => {
+    setSelectedIds((prevSelected) =>
+      prevSelected.includes(userId)
+        ? prevSelected.filter((id) => id !== userId)
+        : [...prevSelected, userId]
+    );
+  };
+
+  //   Handle "Select All" checkbox
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      const ids = filteredUsers.map((u) => u._id);
+      setSelectedIds(ids);
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  return (
+    <section className="bg-white shadow-md p-6 rounded-lg">
+      {/*   Header with conditional Delete button */}
+      <div className="flex justify-between items-center mb-6">
+        <div className="flex items-center gap-3">
+          <h3 className="text-2xl font-semibold text-gray-800">Users List</h3>
+          {selectedIds.length > 0 && (
+            <Button
+              variant="contained"
+              color="error"
+              size="small"
+              onClick={handleDeleteAll}
+              sx={{ borderRadius: '8px', textTransform: 'none' }}
+            >
+              Delete Selected ({selectedIds.length})
+            </Button>
+          )}
+        </div>
+
         <TextField
           variant="outlined"
           size="small"
@@ -61,75 +181,115 @@ const UsersPage = () => {
         />
       </div>
 
-      <TableContainer component={Paper} sx={{ borderRadius: '8px', boxShadow: 3 }}>
-        <Table sx={{ minWidth: 650 }} aria-label="user table">
+      {/*  Table */}
+      {loading ? (
+  <div className="flex justify-center items-center py-10">
+    <CircularProgress color='inherit' />
+  </div> 
+) : (
+  <>
+    <TableContainer component={Paper} sx={{ borderRadius: '8px', boxShadow: 3 }}>
+        <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: 'bold', bgcolor: 'rgb(243 244 246)', color: 'rgb(75 85 99)' }}>
-                <Checkbox size="small" />
+              <TableCell>
+                <Checkbox
+                  size="small"
+                  checked={
+                    filteredUsers.length > 0 &&
+                    selectedIds.length === filteredUsers.length
+                  }
+                  indeterminate={
+                    selectedIds.length > 0 &&
+                    selectedIds.length < filteredUsers.length
+                  }
+                  onChange={handleSelectAll}
+                />
               </TableCell>
-              <TableCell sx={{ fontWeight: 'bold', bgcolor: 'rgb(243 244 246)', color: 'rgb(75 85 99)' }}>USER</TableCell>
-              <TableCell sx={{ fontWeight: 'bold', bgcolor: 'rgb(243 244 246)', color: 'rgb(75 85 99)' }}>USER PHONE NO</TableCell>
-              <TableCell sx={{ fontWeight: 'bold', bgcolor: 'rgb(243 244 246)', color: 'rgb(75 85 99)' }}>CREATED</TableCell>
-              <TableCell sx={{ fontWeight: 'bold', bgcolor: 'rgb(243 244 246)', color: 'rgb(75 85 99)' }}>ACTION</TableCell>
+              <TableCell><b>USER</b></TableCell>
+              <TableCell><b>USER PHONE NO</b></TableCell>
+              <TableCell><b>CREATED</b></TableCell>
+              <TableCell><b>ACTION</b></TableCell>
             </TableRow>
           </TableHead>
+
           <TableBody>
-            {filteredUsers.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((user) => (
-              <TableRow key={user.id}>
-                <TableCell>
-                  <Checkbox size="small" />
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center">
-                    <Avatar sx={{ bgcolor: 'rgb(59 130 246)', width: 40, height: 40, mr: 2 }}>
-                      {user.name[0]}
-                    </Avatar>
-                    <div>
-                      <p className="font-semibold text-gray-900">{user.name}</p>
-                      <p className="text-sm text-gray-500">*******</p>
+            {filteredUsers
+              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+              .map((user) => (
+                <TableRow key={user._id}>
+                  <TableCell>
+                    <Checkbox
+                      size="small"
+                      checked={selectedIds.includes(user._id)}
+                      onChange={() => handleCheckboxChange(user._id)}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div cla className="flex items-center">
+                      {
+                        user?.avatar !== "" ?
+                      <img className='!mr-2 rounded-full h-11  ' src={user?.avatar} alt="userImages" />
+                      :
+                       <Avatar sx={{ bgcolor: 'rgb(59 130 246)', mr: 2 }}>
+                        {user.name?.[0]?.toUpperCase()}
+
+                      </Avatar> 
+                      }
+
+                      
+                      <div>
+                        <p className="font-semibold text-gray-900">{user.name}</p>
+                      </div>
                     </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center">
-                    <PhoneIcon fontSize="small" sx={{ mr: 1 }} />
-                    <span className="text-gray-900">{user.phone}</span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center">
-                    <CalendarTodayIcon fontSize="small" sx={{ mr: 1 }} />
-                    <span className="text-gray-900">{user.created}</span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Button
-                    variant="contained"
-                    color="error"
-                    size="small"
-                    sx={{ textTransform: 'none', borderRadius: '8px' }}
-                    onClick={() => handleDeleteUser(user.id)}
-                  >
-                    DELETE
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center">
+                      <PhoneIcon fontSize="small" sx={{ mr: 1 }} />
+                      
+                      <span>{user.mobile}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center">
+                      <CalendarTodayIcon fontSize="small" sx={{ mr: 1 }} />
+                      <span>{new Date(user.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="contained"
+                      color="error"
+                      size="small"
+                      sx={{ borderRadius: '8px' }}
+                      onClick={() => deleteSingleUser(user._id)}
+                    >
+                      DELETE
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </TableContainer>
+  </>
+)}
+
+     
+
+      {/*   Pagination */}
       <TablePagination
         rowsPerPageOptions={[5, 10, 25]}
         component="div"
         count={filteredUsers.length}
         rowsPerPage={rowsPerPage}
         page={page}
-        onPageChange={handlePageChange}
-        onRowsPerPageChange={handleRowsPerPageChange}
+        onPageChange={(e, newPage) => setPage(newPage)}
+        onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
       />
     </section>
-  )
-}
+  );
+};
 
-export default UsersPage
+export default UsersPage;
+

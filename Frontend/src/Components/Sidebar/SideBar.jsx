@@ -34,6 +34,9 @@ const SideBar = (props) => {
 
   })
 const handleCheckBoxChange = (field, value)=>{
+
+   context?.setSearchData([]);
+
   const currentValues = filters[field] || []
   const updatedValues =  currentValues.includes(value) 
   ?
@@ -66,6 +69,8 @@ if(url.includes("catId")){
   filters.subCatId = [];
   filters.thirdSubCatId = [];
   filters.rating = [];
+   context?.setSearchData([]);
+
 
 
 }
@@ -77,6 +82,8 @@ if(url.includes("subCatId")){
   filters.catId = []
   filters.thirdSubCatId = []
   filters.rating = [];
+   context?.setSearchData([]);
+
 
 
 }
@@ -88,6 +95,8 @@ if(url.includes("thirdSubCatId")){
   filters.catId = []
   filters.subCatId = []
   filters.rating = [];
+   context?.setSearchData([]);
+
 
 
 }
@@ -97,16 +106,26 @@ filters.page = 1;
 setTimeout(()=>{
   filtersData();
 },200)
+
+
 },[location])
 const filtersData =()=>{
   props?.setIsLoading(true)
-  postData(`/api/product/filter`, filters).then((res)=>{
+  if(context?.searchData?.product?.length > 0){
+    props?.setProductData(context?.searchData);
+     props?.setIsLoading(false)
+    props.setTotalPages(context?.searchData?.totalPages)
+    window.scrollTo(0,0)
+  }else{
+postData(`/api/product/filter`, filters).then((res)=>{
     props.setProductData(res)
     props?.setIsLoading(false)
     props.setTotalPages(res?.totalPages)
     window.scrollTo(0,0)
 
   })
+  }
+  
 }
 useEffect(()=>{
   filters.page = props.page;

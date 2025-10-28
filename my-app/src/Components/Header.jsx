@@ -48,10 +48,19 @@ const userImg = userData?.avatar
         {/* User Avatar */}
         <div className="relative" onClick={handleClick}>
           <div className="img w-10 h-10 rounded-full overflow-hidden cursor-pointer">
-            <img
+            {
+              userImg !== "" ?
+              <img
               src={userImg}
               alt="userimage"
             />
+            :
+            <img
+              src='userAvatar.jpg'
+              alt="userimage"
+            />
+            }
+            
           </div>
         </div>
 

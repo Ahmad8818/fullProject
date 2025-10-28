@@ -907,6 +907,111 @@ export const sortBy = async (req,res) => {
     totalPages:0,
   })
 }
+//All Product Search Controller
+// export const proSearchController = async (req,res) => {
+//     try {
+//       const { query, page, limit} = req.body;
+//  if(!query){
+//   return res.status(400).json(
+//     {
+//       message:"Query is required",
+//       error:true,
+//       success:false
+//     })
+//  }
+// const items = await productModel.find({
+//   $or:[
+//     {name:{$regex: query, $options: "i"}},
+//     {brand:{$regex: query, $options: "i"}},
+//     {catName:{$regex: query, $options: "i"}},
+//     {subCat:{$regex: query, $options: "i"}},
+//     {thirdSubCat:{$regex: query, $options: "i"}},
+
+//   ]
+// })
+// .populate("category").skip((page - 1)* limit).limit(parseInt(limit))
+// const total = await items?.length
+//       res.status(200).json({
+//         message:"product Ram Successfully created",
+//         error:false,
+//         success:true,
+//         product:items,
+//         total:total,
+//         page:parseInt(page),
+//         totalPages: Math.ceil(total / limit)
+//     })
+
+//     } catch (error) {
+//         console.error("Error cteate Product Ram:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while create the Product.",
+//       error: error.message,
+//     });
+//     }
+// }
+export const proSearchController = async (req, res) => {
+  try {
+    const { query, page = 1, limit = 10, id } = req.body;
+
+    let items = [];
+
+    // ✅ If searching by product ID (from dropdown click)
+    if (id) {
+      const product = await productModel
+        .findById(id)
+        .populate("category");
+      if (!product) {
+        return res.status(404).json({
+          message: "Product not found",
+          error: true,
+          success: false,
+        });
+      }
+      items = [product]; // return as array for consistent frontend
+    } 
+    // ✅ If searching by text query
+    else if (query) {
+      items = await productModel
+        .find({
+          $or: [
+            { name: { $regex: query, $options: "i" } },
+            { brand: { $regex: query, $options: "i" } },
+            { catName: { $regex: query, $options: "i" } },
+            { subCat: { $regex: query, $options: "i" } },
+            { thirdSubCat: { $regex: query, $options: "i" } },
+          ],
+        })
+        .populate("category")
+        .skip((page - 1) * limit)
+        .limit(parseInt(limit));
+    } 
+    else {
+      return res.status(400).json({
+        message: "Either 'query' or 'id' is required.",
+        error: true,
+        success: false,
+      });
+    }
+
+    const total = items.length;
+
+    return res.status(200).json({
+      message: "Products fetched successfully",
+      error: false,
+      success: true,
+      product: items,
+      total,
+      page: parseInt(page),
+      totalPages: Math.ceil(total / limit),
+    });
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
 
 
 

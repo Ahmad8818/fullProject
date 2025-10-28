@@ -39,7 +39,7 @@ const getCategory =  async () => {
 
 {catData?.map((cat, idx) => (
             <SwiperSlide key={idx} className='!overflow-visible'>
-              <Link to="/">
+              <Link to={`/productListing?catId=${cat?._id}`} >
                 <div className="relative bg-white shadow-md rounded-2xl pt-16 pb-6 px-4 flex flex-col 
                 !flex-wrap items-center transition hover:shadow-gray-400 w-[150px] h-[180px] mx-auto">
                   {/* Overlapping Image */}

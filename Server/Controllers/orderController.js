@@ -1,5 +1,6 @@
 import orderModel from "../Models/orderModel.js";
 import productModel from "../Models/productModel.js"
+import userModel from "../Models/userModel.js";
 
 
 
@@ -72,4 +73,356 @@ error: true,
 success: false,
 });  
     }
+}
+export const updateOrderDetail = async (req,res) => {
+    try {
+      const {order_status, id} = req.body  ;
+      const orderUpdate = await orderModel.updateOne(
+        {
+          _id:id,
+      },{
+              order_status:order_status
+      },{
+        new:true,
+      }
+    )
+
+        return res.status(200).json({
+        message:"order update  ",
+        error:false,
+        success:true,
+        data:orderUpdate
+    }) 
+    } catch (error) {
+       console.error('togetCart not find:', error);
+return res.status(500).json({
+message: error.message || 'An unexpected error occurred during gettoOrderUpdated   .',
+error: true,
+success: false,
+});  
+    }
+}
+export const totalSaleController = async (req,res) => {
+    try {
+      const currentYear = new Date().getFullYear();
+      const orderList = await orderModel.find();
+      let totalSale = 0;
+      let monthlySale = [
+        {
+         name:'JAN',
+         totalSale: 0
+        },
+        {
+         name:'FEB',
+         totalSale: 0
+        },
+        {
+         name:'MAR',
+         totalSale: 0
+        },
+        {
+         name:'APR',
+         totalSale: 0
+        },
+        {
+         name:'MAY',
+         totalSale: 0
+        },
+        {
+         name:'JUN',
+         totalSale: 0
+        },
+        {
+         name:'JUL',
+         totalSale: 0
+        },
+        {
+         name:'AUG',
+         totalSale: 0
+        },
+        {
+         name:'SEP',
+         totalSale: 0
+        },
+        {
+         name:'OCT',
+         totalSale: 0
+        },
+        {
+         name:'NOV',
+         totalSale: 0
+        },
+        {
+         name:'DEC',
+         totalSale: 0
+        },
+      ]
+
+      for(let i = 0 ; i < orderList.length; i++){
+        totalSale = totalSale + parseInt(orderList[i].totalAmt);
+        const str = JSON.stringify(orderList[i]?.createdAt);
+        const year  = str.substr(1, 4);
+        const monthStr  = str.substr(6, 8);
+        const month = parseInt(monthStr.substr(0,2));
+
+        if(currentYear == year){
+         if(month === 1){
+          monthlySale[0] = {
+            name:'JAN',
+            totalSale:monthlySale[0].totalSale = parseInt(monthlySale[0].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 2){
+          monthlySale[0] = {
+            name:'FEB',
+            totalSale:monthlySale[1].totalSale = parseInt(monthlySale[1].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 2){
+          monthlySale[0] = {
+            name:'MAR',
+            totalSale:monthlySale[2].totalSale = parseInt(monthlySale[2].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 4){
+          monthlySale[0] = {
+            name:'APR',
+            totalSale:monthlySale[3].totalSale = parseInt(monthlySale[3].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 5){
+          monthlySale[0] = {
+            name:'MAY',
+            totalSale:monthlySale[4].totalSale = parseInt(monthlySale[4].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 6){
+          monthlySale[0] = {
+            name:'JUN',
+            totalSale:monthlySale[5].totalSale = parseInt(monthlySale[5].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 7){
+          monthlySale[0] = {
+            name:'JUL',
+            totalSale:monthlySale[6].totalSale = parseInt(monthlySale[6].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 8){
+          monthlySale[0] = {
+            name:'AUG',
+            totalSale:monthlySale[7].totalSale = parseInt(monthlySale[7].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 9){
+          monthlySale[0] = {
+            name:'SEP',
+            totalSale:monthlySale[8].totalSale = parseInt(monthlySale[8].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 10){
+          monthlySale[0] = {
+            name:'OCT',
+            totalSale:monthlySale[9].totalSale = parseInt(monthlySale[9].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 11){
+          monthlySale[0] = {
+            name:'NOV',
+            totalSale:monthlySale[10].totalSale = parseInt(monthlySale[10].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+          if(month === 12){
+          monthlySale[0] = {
+            name:'DEC',
+            totalSale:monthlySale[11].totalSale = parseInt(monthlySale[11].totalSale)
+             + parseInt(orderList[i].totalAmt)
+          }
+         } 
+        }
+      }
+
+        return res.status(200).json({
+        totalSale:totalSale,
+        monthlySale:monthlySale,
+        error:false,
+        success:true,
+    }) 
+    } catch (error) {
+       console.error('totalSaleController not find:', error);
+return res.status(500).json({
+message: error.message || 'An unexpected error occurred during totalSaleController   .',
+error: true,
+success: false,
+});  
+    }
+}
+export const totalUserController = async (req, res)=>{
+  try {
+    const user = await userModel.aggregate([
+      {
+        $group:{
+          _id:{year:{$year:'$createdAt'}, month:{$month: '$createdAt'}},
+          count:{$sum:1},
+        },
+      },
+      {
+        $sort:{'_id.year': 1, '_id.month':1}
+      }
+    ]);
+
+     let monthlyUser = [
+        {
+         name:'JAN',
+         totalUser: 0
+        },
+        {
+         name:'FEB',
+        totalUser: 0
+
+        },
+        {
+         name:'MAR',
+        totalUser: 0
+        },
+        {
+         name:'APR',
+         totalUser: 0
+        },
+        {
+         name:'MAY',
+         totalUser: 0
+        },
+        {
+         name:'JUN',
+         totalUser: 0
+        },
+        {
+         name:'JUL',
+         totalUser: 0
+        },
+        {
+         name:'AUG',
+         totalUser: 0
+        },
+        {
+         name:'SEP',
+         totalUser: 0
+        },
+        {
+         name:'OCT',
+         totalUser: 0
+        },
+        {
+         name:'NOV',
+         totalUser: 0
+        },
+        {
+         name:'DEC',
+         totalUser: 0
+        },
+      ]
+
+      for(let i = 0 ; i < user.length; i++){
+          if(user[i]?._id?.month === 1){
+            monthlyUser[0] = {
+              name:'JAN',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 2){
+            monthlyUser[1] = {
+              name:'FEB',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 3){
+            monthlyUser[2] = {
+              name:'MAR',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 4){
+            monthlyUser[3] = {
+              name:'APR',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 5){
+            monthlyUser[4] = {
+              name:'MAY',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 6){
+            monthlyUser[5] = {
+              name:'JUN',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 7){
+            monthlyUser[6] = {
+              name:'JUL',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 8){
+            monthlyUser[7] = {
+              name:'AUG',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 9){
+            monthlyUser[8] = {
+              name:'SEP',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 10){
+            monthlyUser[9] = {
+              name:'OCT',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 11){
+            monthlyUser[10] = {
+              name:'NOV',
+              totalUser:user[i].count
+            }
+          }
+          if(user[i]?._id?.month === 12){
+            monthlyUser[11] = {
+              name:'DEC',
+              totalUser:user[i].count
+            }
+          }
+
+        
+
+        
+      }
+         return res.status(200).json({
+        totalUser:monthlyUser,
+        error:false,
+        success:true,
+    }) 
+  } catch (error) {
+         console.error('totalUserController not find:', error);
+return res.status(500).json({
+message: error.message || 'An unexpected error occurred during totalUserController   .',
+error: true,
+success: false,
+});  
+  }
 }

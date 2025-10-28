@@ -209,7 +209,7 @@ postData(`/api/myList/addList`,obj).then((res)=>{
   return (
     <div className='productItems w-[210px] relative rounded-md shadow-lg hover:shadow-gray-300 overflow-hidden !m-4   border-1 border-[rgba(0,0,0,0.1)] '>
       <div className="imgWrapper group w-[100%]  relative  ">
-        <Link to={`productDetail/${props?.item?._id}`}>
+        <Link to={`/productDetail/${props?.item?._id}`}>
         <div className="img !h-[220px] !overflow-hidden ">
         <img className='!rounded-md w-full  ' 
         src={props?.item?.images[0]} 
@@ -314,7 +314,7 @@ postData(`/api/myList/addList`,obj).then((res)=>{
       </div>
       <div className="info !p-3 !py-4 bg-[rgba(247,247,247)] ">
         <h6 className='!capitalize text-[13px] text-gray-500 font-[600] '><Link  to={`productDetail/${props?.item?._id}`} className='link transition-all' >{props?.item.brand}</Link></h6>
-        <h3 className=' title  !mt-1 text-[15px] font-[600] !mb-1 text-[rgba(0,0,0,0.73)] ' ><Link  to={`productDetail/${props?.item?._id}`} className='link transition-all' >{props?.item.name?.substr(0,20) +'...'} </Link></h3>
+        <h3 className=' title  !mt-1 text-[15px] font-[600] !mb-1 text-[rgba(0,0,0,0.73)] ' ><Link  to={`productDetail/${props?.item?._id}`} className='link transition-all' >{props?.item.name?.substr(0,18) +'...'} </Link></h3>
         <Rating name="size-small" readOnly defaultValue={props?.item.rating} size="medium" />
         <div className="flex items-center gap-4 ">
           <span className="oldPrice line-through text-gray-500 font-[500] text-[15px] ">{props?.item.oldPrice}</span>

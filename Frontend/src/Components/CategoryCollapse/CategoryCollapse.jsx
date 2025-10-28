@@ -6,10 +6,14 @@ import { FaRegSquarePlus } from "react-icons/fa6";
 import { getData } from '../../utils/api';
 import { myContext } from '../../App';
 
-const CategoryCollapse = () => {
-  const [catData , setCatData] = useState([])
+const CategoryCollapse = (props) => {
+const [catData , setCatData] = useState([])
+const [openCategory, setOpenCategory] = useState(null);
+const catData1 = Array.isArray(catData) ? catData : [];
+const [openSubCategory, setOpenSubCategory] = useState(null); 
 const context = useContext(myContext)
 const navigate  = useNavigate();
+
   const getCategory =  async () => {
     const res = await getData(`/api/category/`).then((res)=>{
       setCatData(res?.data)
@@ -19,10 +23,7 @@ const navigate  = useNavigate();
   useEffect(()=>{
     getCategory();
   },[])
-  const [openCategory, setOpenCategory] = useState(null);
-  const catData1 = Array.isArray(catData) ? catData : [];
-  const [openSubCategory, setOpenSubCategory] = useState(null); // NEW state for 2nd level collapse
-
+  
 
      const toggleDrawer = (newOpen) => () => {
     setOpen(newOpen);
@@ -47,7 +48,15 @@ const navigate  = useNavigate();
               return(
           <li key={catInd} className='list-none flex items-center relative top-[10px] flex-col '>
             {/* first level */}
-            <Link to='/' className='w-full' onClick={() => { toggleCategory(catInd) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>{cat?.name ?? "Unnamed Category"}</Button></Link>
+            <Link  
+            to={`/productListing?catId=${cat?._id}`} 
+            className='w-full' onClick={() => { toggleCategory(catInd) }} > 
+              <Button 
+              onClick={props?.toggleDrawer(false)}
+               className='w-full !text-left !text-[black] !justify-start !px-3 '>
+              {cat?.name ?? "Unnamed Category"}
+              </Button>
+            </Link>
             
             {
              openCategory === catInd ?
@@ -73,7 +82,14 @@ const navigate  = useNavigate();
               <ul  className='submenue w-full !pl-2 '>
 
                 <li key={`${catInd}-${subInd}`} className='list-none relative mb-1 '>
-                  <Link to='/' className='w-full' onClick={() => { toggleSubCategory( subInd) }} > <Button className='w-full !text-left !text-[black] !justify-start !px-3 '>{subCat?.name}</Button></Link>
+                  <Link
+                   to={`/productListing?subCatId=${subCat?._id}`} 
+                  className='w-full' onClick={() => { toggleSubCategory( subInd) }} >
+                     <Button
+                       onClick={props?.toggleDrawer(false)}
+                       className='w-full !text-left !text-[black] !justify-start !px-3 '>
+                        {subCat?.name}</Button>
+                     </Link>
                   {
                     toggleSubCategory ===  subInd?
                       <FiMinusSquare 
@@ -100,7 +116,16 @@ const navigate  = useNavigate();
                     <li   
                     key={`${catInd}-${subInd}-${thirdInd}`}
                     className='list-none relative !mb-1 '>
-                      <Link to='/' className='link w-full !text-left  !justify-start !px-3 transition text-[14px] '>{thirdCat?.name}</Link>
+                      <Link 
+                       to={`/productListing?thirdSubCatId=${thirdCat?._id}`} 
+                        className='link w-full !text-left  !justify-start !px-3 transition text-[14px] '>
+                          <Button
+                           onClick={props?.toggleDrawer(false)}
+                          className='w-full !text-left !text-[black] !justify-start !px-3 '
+                          >
+                        {thirdCat?.name}
+                          </Button>
+                      </Link>
                     </li>
                     
                    </ul>
