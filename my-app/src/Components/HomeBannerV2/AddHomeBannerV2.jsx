@@ -174,229 +174,449 @@ const handleSubmit = (e) => {
     };
   const align = ["left" , "right"];
 
-  return (
-    <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">
-      <div className="flex justify-between items-center !mb-6">
-        <h3 className="text-2xl font-semibold text-gray-800">Add New Banner</h3>
-        <Button
-          variant="outlined"
-          onClick={() => navigate("/bannersV2")}  
-          sx={{
-            py: 1,
-            px: 2,
-            borderRadius: "8px",
-            textTransform: "none",
-          }}
-        >
-          Back to List
-        </Button>
-      </div>
+//   return (
+//     <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">
+//       <div className="flex justify-between items-center !mb-6">
+//         <h3 className="text-2xl font-semibold text-gray-800">Add New Banner</h3>
+//         <Button
+//           variant="outlined"
+//           onClick={() => navigate("/bannersV2")}  
+//           sx={{
+//             py: 1,
+//             px: 2,
+//             borderRadius: "8px",
+//             textTransform: "none",
+//           }}
+//         >
+//           Back to List
+//         </Button>
+//       </div>
 
-      <form onSubmit={handleSubmit} className="w-full">
-        {/* Toggle */}
-        <div className="flex justify-between items-center mb-4">
-          <Typography variant="body1">Banner Images</Typography>
-          <Switch
-            checked={showBannerImagesToggle}
-            onChange={(e) => setShowBannerImagesToggle(e.target.checked)}
-          />
-        </div>
+//       <form onSubmit={handleSubmit} className="w-full">
+//         {/* Toggle */}
+//         <div className="flex justify-between items-center mb-4">
+//           <Typography variant="body1">Banner Images</Typography>
+//           <Switch
+//             checked={showBannerImagesToggle}
+//             onChange={(e) => setShowBannerImagesToggle(e.target.checked)}
+//           />
+//         </div>
 
-         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 !mb-10">
-          <TextField
-                    fullWidth
-                    label="Banner Title"
-                    variant="outlined"
-                    margin="normal"
-                    name='bannerTitle'
-                    value={formData.bannerTitle}
-                    onChange={onChangeInput}
-                    required
-                    sx={{ borderRadius: '8px' }}
-                  />
+//          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 !mb-10">
+//           <TextField
+//                     fullWidth
+//                     label="Banner Title"
+//                     variant="outlined"
+//                     margin="normal"
+//                     name='bannerTitle'
+//                     value={formData.bannerTitle}
+//                     onChange={onChangeInput}
+//                     required
+//                     sx={{ borderRadius: '8px' }}
+//                   />
                   
-          {/* ProCategory */}
-          <FormControl fullWidth variant="outlined" margin="normal" required>
-            <InputLabel>Product Category</InputLabel>
-            {
-              context?.catData?.length !== 0 && 
-              <Select
-              value={productCategory}
-              label="Product Category"
-              onChange={handleChangeProCat}
-              sx={{ borderRadius: '8px' }}
-            >
-              {context?.catData?.map((cat , index) => (
-                <MenuItem
-                //  onClick={()=>selectCatByName(cat?.name)}
-                  key={index} value={cat?._id}>{cat?.name}</MenuItem>
-              ))}
-            </Select>
-            }
+//           {/* ProCategory */}
+//           <FormControl fullWidth variant="outlined" margin="normal" required>
+//             <InputLabel>Product Category</InputLabel>
+//             {
+//               context?.catData?.length !== 0 && 
+//               <Select
+//               value={productCategory}
+//               label="Product Category"
+//               onChange={handleChangeProCat}
+//               sx={{ borderRadius: '8px' }}
+//             >
+//               {context?.catData?.map((cat , index) => (
+//                 <MenuItem
+//                 //  onClick={()=>selectCatByName(cat?.name)}
+//                   key={index} value={cat?._id}>{cat?.name}</MenuItem>
+//               ))}
+//             </Select>
+//             }
             
-          </FormControl>
-          {/* proSubCategory */}
-          <FormControl fullWidth variant="outlined" margin="normal" >
-            <InputLabel>Product Sub Category</InputLabel>
-            { 
-            context?.catData?.children !== 0 && 
-            <Select
-              value={productSubCategory}
-              label="Product Sub Category"
-              onChange={handleChangeProSubCat}
-              sx={{ borderRadius: '8px' }}
-              // disabled={!productCategory}
-            >
-              {context?.catData?.map((cat, subIndex) => {                
-                 return(
-                  cat?.children?.map((subCat , index)=>(
-                <MenuItem 
-                // onClick={()=>selectSubCatByName(subCat.name)}
-                key={subIndex}
-                value={subCat._id}
-                       >
-                    {subCat.name}
-                  </MenuItem>
+//           </FormControl>
+//           {/* proSubCategory */}
+//           <FormControl fullWidth variant="outlined" margin="normal" >
+//             <InputLabel>Product Sub Category</InputLabel>
+//             { 
+//             context?.catData?.children !== 0 && 
+//             <Select
+//               value={productSubCategory}
+//               label="Product Sub Category"
+//               onChange={handleChangeProSubCat}
+//               sx={{ borderRadius: '8px' }}
+//               // disabled={!productCategory}
+//             >
+//               {context?.catData?.map((cat, subIndex) => {                
+//                  return(
+//                   cat?.children?.map((subCat , index)=>(
+//                 <MenuItem 
+//                 // onClick={()=>selectSubCatByName(subCat.name)}
+//                 key={subIndex}
+//                 value={subCat._id}
+//                        >
+//                     {subCat.name}
+//                   </MenuItem>
 
-                  ))
-                )
-               })}
-            </Select>
-            }
+//                   ))
+//                 )
+//                })}
+//             </Select>
+//             }
             
-          </FormControl>
-          {/* proThirdCategory */}
-          <FormControl fullWidth variant="outlined" margin="normal">
-            <InputLabel>Product Third Level Category</InputLabel>
-            { 
-            context?.catData?.children !== 0 && 
-            <Select
-              value={productThirdLevelCategory}
-              label="Product ThirdSub Category"
-              onChange={handleChangeProThirdCat}
-              sx={{ borderRadius: '8px' }}
-              // disabled={!productCategory}
-            >
-              {context?.catData?.map((cat, index) => {                
-                return(
-                  cat?.children?.map((subCat , subIndex)=>{ 
-                    return(
-                       subCat?.children?.length !==0 && subCat?.children?.map((thirdCat , thirdIndex)=>(
-                        <MenuItem 
-                        // onClick={()=>selectThirdCatByName(thirdCat.name)}
-                         key={thirdIndex} value={thirdCat._id}>{thirdCat.name}</MenuItem>
+//           </FormControl>
+//           {/* proThirdCategory */}
+//           <FormControl fullWidth variant="outlined" margin="normal">
+//             <InputLabel>Product Third Level Category</InputLabel>
+//             { 
+//             context?.catData?.children !== 0 && 
+//             <Select
+//               value={productThirdLevelCategory}
+//               label="Product ThirdSub Category"
+//               onChange={handleChangeProThirdCat}
+//               sx={{ borderRadius: '8px' }}
+//               // disabled={!productCategory}
+//             >
+//               {context?.catData?.map((cat, index) => {                
+//                 return(
+//                   cat?.children?.map((subCat , subIndex)=>{ 
+//                     return(
+//                        subCat?.children?.length !==0 && subCat?.children?.map((thirdCat , thirdIndex)=>(
+//                         <MenuItem 
+//                         // onClick={()=>selectThirdCatByName(thirdCat.name)}
+//                          key={thirdIndex} value={thirdCat._id}>{thirdCat.name}</MenuItem>
 
-                       ))
-                    )
+//                        ))
+//                     )
 
-              })
-                )
-               })}
-            </Select>
-            }
+//               })
+//                 )
+//                })}
+//             </Select>
+//             }
             
-          </FormControl>
-          <TextField
-            label="Product Price"
-            variant="outlined"
-            type="number"
-            name='price'
-          value={formData.price}
-          onChange={onChangeInput}
-            margin="normal"
-            required
-            sx={{ borderRadius: '8px' }}
-          />
-         <FormControl fullWidth variant="outlined" margin="normal">
-                     <InputLabel>Align Info</InputLabel>
+//           </FormControl>
+//           <TextField
+//             label="Product Price"
+//             variant="outlined"
+//             type="number"
+//             name='price'
+//           value={formData.price}
+//           onChange={onChangeInput}
+//             margin="normal"
+//             required
+//             sx={{ borderRadius: '8px' }}
+//           />
+//          <FormControl fullWidth variant="outlined" margin="normal">
+//                      <InputLabel>Align Info</InputLabel>
                      
-                     <Select
-                       value={alignInfo}
-                       label="Product RAMS"
-                       onChange={handleChangeAlignInfo}
-                       sx={{ borderRadius: '8px' }}
-                     >
+//                      <Select
+//                        value={alignInfo}
+//                        label="Product RAMS"
+//                        onChange={handleChangeAlignInfo}
+//                        sx={{ borderRadius: '8px' }}
+//                      >
          
-                       {align.map((align , ind) => (
-                         <MenuItem key={ind} value={align}>{align}</MenuItem>
-                       ))}
-                     </Select>
-                   </FormControl>
-        </div>
+//                        {align.map((align , ind) => (
+//                          <MenuItem key={ind} value={align}>{align}</MenuItem>
+//                        ))}
+//                      </Select>
+//                    </FormControl>
+//         </div>
 
-        {/* Image Upload */}
-        <div className="flex items-center justify-center w-48 h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 mb-6">
-          <label
-            htmlFor="banner-image-upload"
-            className="flex flex-col items-center justify-center w-full h-full"
-          >
-            <CloudUploadIcon sx={{ fontSize: 40, color: "text.secondary" }} />
-            <p className="mt-2 text-sm text-gray-500">Image Upload</p>
-          </label>
-          <input
-            id="banner-image-upload"
-            type="file"
-            className="hidden"
-            onChange={(e)=>{
-              onChangeFile(e, "/api/bannerV1/uploadBannerImagesV1")
-            }}
-            multiple
-            name="images"
-            setPreview={setPreview}
-          />
-        </div>
+//         {/* Image Upload */}
+//         <div className="flex items-center justify-center w-48 h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 mb-6">
+//           <label
+//             htmlFor="banner-image-upload"
+//             className="flex flex-col items-center justify-center w-full h-full"
+//           >
+//             <CloudUploadIcon sx={{ fontSize: 40, color: "text.secondary" }} />
+//             <p className="mt-2 text-sm text-gray-500">Image Upload</p>
+//           </label>
+//           <input
+//             id="banner-image-upload"
+//             type="file"
+//             className="hidden"
+//             onChange={(e)=>{
+//               onChangeFile(e, "/api/bannerV1/uploadBannerImagesV1")
+//             }}
+//             multiple
+//             name="images"
+//             setPreview={setPreview}
+//           />
+//         </div>
 
 
- <div className="mt-4 p-4 border border-gray-200 rounded-lg">
-                  {
-                       preview?.length > 0 && preview?.map((image, index)=>{
-                           return(
+//  <div className="mt-4 p-4 border border-gray-200 rounded-lg">
+//                   {
+//                        preview?.length > 0 && preview?.map((image, index)=>{
+//                            return(
        
                              
-                                <span className="relative flex gap-1" key={index}>
-                                 <CiCircleRemove className=' bg-[red] rounded-full text-white text-[18px] absolute  bottom-21 left-41' 
-                                onClick={()=>{removeImage(image , index)}}
-                                />
-                                <img
-                                 src={image}
-                                alt="Category Preview"
-                                className="w-44 h-24 object-cover rounded-md"
-                              />
-                                </span>
+//                                 <span className="relative flex gap-1" key={index}>
+//                                  <CiCircleRemove className=' bg-[red] rounded-full text-white text-[18px] absolute  bottom-21 left-41' 
+//                                 onClick={()=>{removeImage(image , index)}}
+//                                 />
+//                                 <img
+//                                  src={image}
+//                                 alt="Category Preview"
+//                                 className="w-44 h-24 object-cover rounded-md"
+//                               />
+//                                 </span>
                   
-                            )
-                          })
-                         }
-                 </div>
+//                             )
+//                           })
+//                          }
+//                  </div>
        
 
         
 
-        {/* Submit */}
-        <Button
-          type="submit"
-          variant="contained"
-          startIcon={<AddIcon />}
-          sx={{
-            bgcolor: "#2563EB",
-            "&:hover": {
-              bgcolor: "#1D4ED8",
-            },
-            py: 1.5,
-            px: 3,
-            fontWeight: "bold",
-            borderRadius: "8px",
-            boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-            textTransform: "none",
-            mt: 4,
-          }}
-        >
-          {loading === true ? <CircularProgress/> : "ADD NEW BANNER "}
+//         {/* Submit */}
+//         <Button
+//           type="submit"
+//           variant="contained"
+//           startIcon={<AddIcon />}
+//           sx={{
+//             bgcolor: "#2563EB",
+//             "&:hover": {
+//               bgcolor: "#1D4ED8",
+//             },
+//             py: 1.5,
+//             px: 3,
+//             fontWeight: "bold",
+//             borderRadius: "8px",
+//             boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+//             textTransform: "none",
+//             mt: 4,
+//           }}
+//         >
+//           {loading === true ? <CircularProgress/> : "ADD NEW BANNER "}
           
-        </Button>
-      </form>
-    </section>
-  );
+//         </Button>
+//       </form>
+//     </section>
+//   );
+return (
+  <section className="bg-white shadow-md p-4 sm:p-6 rounded-lg w-full mx-auto">
+    {/* Header */}
+    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6">
+      <h3 className="text-xl sm:text-2xl font-semibold text-gray-800 text-center sm:text-left">
+        Add New Banner
+      </h3>
+      <Button
+        variant="outlined"
+        onClick={() => navigate("/bannersV2")}
+        sx={{
+          py: 1,
+          px: 2,
+          borderRadius: "8px",
+          textTransform: "none",
+          width: { xs: "100%", sm: "auto" },
+        }}
+      >
+        Back to List
+      </Button>
+    </div>
+
+    <form onSubmit={handleSubmit} className="w-full">
+      {/* Toggle */}
+      <div className="flex justify-between items-center mb-4">
+        <Typography variant="body1">Banner Images</Typography>
+        <Switch
+          checked={showBannerImagesToggle}
+          onChange={(e) => setShowBannerImagesToggle(e.target.checked)}
+        />
+      </div>
+
+      {/* Grid Fields */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 mb-10">
+        <TextField
+          fullWidth
+          label="Banner Title"
+          variant="outlined"
+          margin="normal"
+          name="bannerTitle"
+          value={formData.bannerTitle}
+          onChange={onChangeInput}
+          required
+          sx={{ borderRadius: "8px" }}
+        />
+
+        {/* Product Category */}
+        <FormControl fullWidth variant="outlined" margin="normal" required>
+          <InputLabel>Product Category</InputLabel>
+          {context?.catData?.length !== 0 && (
+            <Select
+              value={productCategory}
+              label="Product Category"
+              onChange={handleChangeProCat}
+              sx={{ borderRadius: "8px" }}
+            >
+              {context?.catData?.map((cat, index) => (
+                <MenuItem key={index} value={cat?._id}>
+                  {cat?.name}
+                </MenuItem>
+              ))}
+            </Select>
+          )}
+        </FormControl>
+
+        {/* Sub Category */}
+        <FormControl fullWidth variant="outlined" margin="normal">
+          <InputLabel>Product Sub Category</InputLabel>
+          {context?.catData?.children !== 0 && (
+            <Select
+              value={productSubCategory}
+              label="Product Sub Category"
+              onChange={handleChangeProSubCat}
+              sx={{ borderRadius: "8px" }}
+            >
+              {context?.catData?.map((cat, subIndex) =>
+                cat?.children?.map((subCat, index) => (
+                  <MenuItem key={subIndex} value={subCat._id}>
+                    {subCat.name}
+                  </MenuItem>
+                ))
+              )}
+            </Select>
+          )}
+        </FormControl>
+
+        {/* Third Category */}
+        <FormControl fullWidth variant="outlined" margin="normal">
+          <InputLabel>Product Third Level Category</InputLabel>
+          {context?.catData?.children !== 0 && (
+            <Select
+              value={productThirdLevelCategory}
+              label="Product Third Level Category"
+              onChange={handleChangeProThirdCat}
+              sx={{ borderRadius: "8px" }}
+            >
+              {context?.catData?.map((cat) =>
+                cat?.children?.map((subCat) =>
+                  subCat?.children?.length !== 0
+                    ? subCat.children.map((thirdCat, thirdIndex) => (
+                        <MenuItem key={thirdIndex} value={thirdCat._id}>
+                          {thirdCat.name}
+                        </MenuItem>
+                      ))
+                    : null
+                )
+              )}
+            </Select>
+          )}
+        </FormControl>
+
+        {/* Product Price */}
+        <TextField
+          label="Product Price"
+          variant="outlined"
+          type="number"
+          name="price"
+          value={formData.price}
+          onChange={onChangeInput}
+          margin="normal"
+          required
+          sx={{ borderRadius: "8px" }}
+        />
+
+        {/* Align Info */}
+        <FormControl fullWidth variant="outlined" margin="normal">
+          <InputLabel>Align Info</InputLabel>
+          <Select
+            value={alignInfo}
+            label="Align Info"
+            onChange={handleChangeAlignInfo}
+            sx={{ borderRadius: "8px" }}
+          >
+            {align.map((a, ind) => (
+              <MenuItem key={ind} value={a}>
+                {a}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </div>
+
+      {/* Image Upload */}
+      <div className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-48 h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 mb-6 mx-auto">
+        <label
+          htmlFor="banner-image-upload"
+          className="flex flex-col items-center justify-center w-full h-full text-center"
+        >
+          <CloudUploadIcon sx={{ fontSize: 40, color: "text.secondary" }} />
+          <p className="mt-2 text-sm text-gray-500">Image Upload</p>
+        </label>
+        <input
+          id="banner-image-upload"
+          type="file"
+          className="hidden"
+          onChange={(e) => {
+            onChangeFile(e, "/api/bannerV1/uploadBannerImagesV1");
+          }}
+          multiple
+          name="images"
+          setPreview={setPreview}
+        />
+      </div>
+
+      {/* Preview Images */}
+      <div className="mt-4 p-4 border border-gray-200 rounded-lg">
+        {preview?.length > 0 ? (
+          <div className="flex flex-wrap gap-4 justify-center sm:justify-start">
+            {preview.map((image, index) => (
+              <div
+                key={index}
+                className="relative w-36 sm:w-44 h-24 rounded-md overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => removeImage(image, index)}
+                  className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                >
+                  <CiCircleRemove className="text-[18px]" />
+                </button>
+                <img
+                  src={image}
+                  alt="Preview"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-gray-500 text-center">No images selected yet</p>
+        )}
+      </div>
+
+      {/* Submit Button */}
+      <Button
+        type="submit"
+        variant="contained"
+        startIcon={<AddIcon />}
+        sx={{
+          bgcolor: "#2563EB",
+          "&:hover": {
+            bgcolor: "#1D4ED8",
+          },
+          py: 1.5,
+          px: 3,
+          fontWeight: "bold",
+          borderRadius: "8px",
+          boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+          textTransform: "none",
+          mt: 4,
+          width: { xs: "100%", sm: "auto" },
+        }}
+      >
+        {loading === true ? <CircularProgress size={24} /> : "ADD NEW BANNER"}
+      </Button>
+    </form>
+  </section>
+);
+
+
 };
  
 export default AddHomeBannerV2;

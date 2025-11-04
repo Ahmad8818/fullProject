@@ -595,7 +595,7 @@ const user = context?.userData;
              
             </div>
               <div className="totalPayment flex items-end justify-end ">
-              <span className="font-semibold text-gray-800 text-[20px]  "> Total : <span>
+              <span className="font-semibold text-gray-800 text-[20px]  "> Total : <span className='text-[#ff5252]'>
                  {(
                     Array.isArray(context?.cartData) && context.cartData.length
                       ? context?.cartData.map((item) => parseInt(item.price) * item.quantity).reduce((a, b) => a + b, 0)

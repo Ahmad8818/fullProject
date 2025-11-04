@@ -211,6 +211,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { myContext } from "../../App.jsx";
 import { postData } from "../../utils/api.js";
 import { useNavigate } from "react-router-dom";
+import { FaBullseye } from "react-icons/fa";
 
 const Search = () => {
   const context = useContext(myContext);
@@ -275,6 +276,7 @@ const Search = () => {
       context?.setSearchData(res);
       setTimeout(() => {
         setIsLoading(false);
+        context?.setOpenSearchPannel(FaBullseye)
         navigate("/searchPage");
       }, 800);
     });

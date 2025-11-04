@@ -170,14 +170,19 @@ const ProductHeader = (props) => {
 
     return (
         <>
-            <div className="container  ">
-                <div className="flex items-center justify-between">
-                    <div className="leftSec  text-[#000000b4]">
-                        <h2 className='text-[22px] font-[600] ' >Popular Product</h2>
-                        <p className='text-[16px] font-[400] '>Do not miss the current offers until the end of {currentMonthName}.</p>
+            <div className="container ">
+                <div className="flex items-center justify-between flex-col lg:flex-row">
+                    <div className="leftSec w-full lg:w-[40%] text-[#000000b4] ">
+                        <h2 className='sm:text-[16px] md:text-[18px] lg:text-[22px] font-[600] ' >Popular Product</h2>
+                        <p className='text-[14px]  lg:text-[16px] font-[400] '>Do not miss the current offers until the end of {currentMonthName}.</p>
                     </div>
-                    <div className="rightSec">
-                        <Box sx={{ maxWidth: { xs: 320, sm: 800 }, bgcolor: 'background.paper' }}>
+                    <div className="rightSec w-full lg:w-[60%]">
+                        <Box
+                         sx={{ 
+                            // maxWidth: { xs: 320, sm: 800 },
+                          bgcolor: 'background.paper' }}
+                          className='!w-full'
+                          >
                             <Tabs
                                 value={value}
                                 onChange={handleChange}

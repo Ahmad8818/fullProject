@@ -14,12 +14,25 @@ const AdsBannerSlider = (props) => {
 
 
 
-  return (
-<>  
-    <AddBannerSlider items={4} />
+//   return (
+// <>  
+//     <AddBannerSlider items={4} />
     
-    </>
-  )
+//     </>
+//   )
+return (
+    <section
+      className="
+        w-full
+        max-w-[1400px] mx-auto
+        px-2 sm:px-4 md:px-6 lg:px-10
+        mt-2 sm:mt-4 md:mt-6
+      "
+    >
+      {/* Responsive Banner Slider */}
+      <AddBannerSlider items={4} />
+    </section>
+  );
 }
 
 export default AdsBannerSlider

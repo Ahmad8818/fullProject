@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import SideBar from '../../Components/Sidebar/SideBar'
 import Typography from '@mui/material/Typography';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
@@ -15,10 +15,12 @@ import ProductGridLoading from '../../Components/ProductLoading/productGridLoadi
 import ProductLoading from '../../Components/ProductLoading';
 import { getData, postData } from '../../utils/api';
 import { useParams } from 'react-router-dom';
+import { myContext } from '../../App';
 
  
 const productListing = () => {
   const { id } = useParams();
+const context = useContext(myContext)
 const [productData, setProductData]=useState([])
 const [isLoading, setIsLoading]= useState(false)
 const [page, setPage]=useState(1)
@@ -29,6 +31,8 @@ const [selectSortVal, setSeletSortVal] = useState("Name A to Z")
 const [itemView, setItemView] = useState('grid')
 const [anchorEl, setAnchorEl] = React.useState(null);
 const open = Boolean(anchorEl);
+
+
 const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
   };
@@ -56,7 +60,13 @@ const handleClose = () => {
     
     <div className="bg-white !p-2" >
      <div className="container flex gap-3 ">
-      <div className="sideBarWrapper !w-[16%]  bg-white  ">
+      
+       <div
+  className={`sideBarWrapper fixed left-0 top-0 h-[70vh] w-full bg-white z-[102] 
+              lg:static lg:h-full lg:w-[16%] lg:z-[100] !p-3 lg:!p-0  
+              transition-all duration-300 ease-in-out
+              ${context?.openFilter ? 'opacity-100 visible translate-x-0' : 'opacity-0 invisible -translate-x-full'}`}
+>
         <SideBar
         productData={productData}
         setProductData={setProductData}
@@ -66,8 +76,26 @@ const handleClose = () => {
         setTotalPages={setTotalPages}
           />
       </div>
+     {
+  context?.windowWidth < 992 &&
+  <div
+    className={`overlay fixed top-0 left-0 w-full h-full bg-[rgba(0,0,0,0.5)]
+                z-[50] ${context?.openFilter ? 'block' : 'hidden'}`}
+    onClick={()=>context?.setOpenFilter(false)}
+  ></div>
+}
+     
+     
+     
+      {/* {
+        context?.windowWidth < 992 &&
+<div className={`overlay w-full h-full !bg-[rgba(0,0,0,0.5)] fixed top-0 left-0 z-101 
+                 ${context?.openFilter === true ? '!block' : 'hidden'}`}></div>
+
+      } */}
+
       {/* rightBar */}
-       <div className="rightContent !w-[84%] !py-3  ">
+       <div className="rightContent w-full  lg:!w-[84%] !py-3  ">
         <div className="w-full !ms-4  !p-2 !mb-1 !rounded-md flex items-center justify-between bg-[#f1f1f1]">
             <div className="col1 flex items-center   gap-0 itemViewAction ">
               <Button className={` !w-[40px] !h-[40px] !min-w[40px]  !rounded-full !text-[#000]
@@ -80,7 +108,7 @@ const handleClose = () => {
                 onClick={()=>setItemView('grid')} >
                 <IoGridSharp className='text-[rgba(0,0,0,0.7) ] '/>
               </Button>
-                <span className='text-[#000000ce] text-[14px] font-[500]'>
+                <span className='text-[#000000ce] hidden sm:block md:block lg:block text-[14px] font-[500]'>
               There are {productData?.product?.length || 0} Products
                    </span>
             </div>
@@ -131,9 +159,9 @@ const handleClose = () => {
         </div>
 
         <div className={`grid ${itemView === 'grid' ? 
-        ' grid-cols-5 md:grid-cols-5  ' 
+        ' grid-cols-2 sm:grid-cols-3  md:grid-cols-3 lg:grid-cols-4  ' 
         :
-         'grid grid-cols-1 md:grid-cols-1 '} gap-5`}>
+         'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-1 '} gap-5`}>
           {
             itemView === 'grid' ?
             <>

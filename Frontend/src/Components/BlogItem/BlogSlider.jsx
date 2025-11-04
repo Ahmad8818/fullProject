@@ -1,14 +1,16 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
-import { Navigation  } from 'swiper/modules';
+import { Navigation ,FreeMode } from 'swiper/modules';
 import BlogItem from './BlogItem';
 import './Blog.css'
 import { useEffect } from 'react';
 import { getData } from '../../utils/api';
 import { useState } from 'react';
+import { myContext } from '../../App';
 const BlogSlider = (props) => {
+    const context = useContext(myContext)
     const [getBlog, setBlog]= useState([])
 useEffect(()=>{
     getData(`/api/blog/`).then((res)=>{
@@ -24,9 +26,33 @@ setBlog(res?.data)
 <Swiper
             slidesPerView={props.items}
             spaceBetween={30}
-            
-            modules={[Navigation]}
-            navigation={true}
+             modules={[Navigation,FreeMode ]}
+        freeMode={true}
+        breakpoints={{
+          300:{
+            slidesPerView:1,
+            spaceBetween:10,
+          },
+          500:{
+            slidesPerView:1,
+            spaceBetween:10,
+          },
+          750:{
+            slidesPerView:2,
+            spaceBetween:10,
+          },
+          900:{
+            slidesPerView:3,
+            spaceBetween:10,
+          },
+          1100:{
+            slidesPerView:4,
+            spaceBetween:10,
+          },
+
+        }}
+
+        navigation={context?.windowWidth < 992 ? false : true}
             
           
             className="blogSlider !border-none"
@@ -48,6 +74,8 @@ getBlog !==0 && getBlog.map((item,ind)=>{
     
     </>
   )
+
+
 }
 
 export default BlogSlider

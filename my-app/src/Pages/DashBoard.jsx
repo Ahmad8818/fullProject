@@ -11,7 +11,7 @@ const DashBoard = ({ onAddProductClick }) => {
 
   
   return (
-    <div className="space-y-8"> {/* adds spacing between sections */}
+    <div className="space-y-8 !mb-23"> {/* adds spacing between sections */}
       {/* Welcome / Hero Section */}
       <WelcomeSection onAddProductClick={onAddProductClick} />
 

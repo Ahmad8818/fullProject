@@ -26,7 +26,6 @@ const navigate = useNavigate();
 const logout = ()=>{
   setAnchorEl(null);
   getData(`/api/user/logout?token=${localStorage.getItem('accessToken')}`,{withCredentials: true}).then((res)=>{
-    console.log(res);
     setIsAuthenticated(false);
     localStorage.removeItem("accessToken")
     localStorage.removeItem("refreshToken")
@@ -48,7 +47,7 @@ const logout = ()=>{
 
   return (
     <aside
-      className={`bg-white shadow-lg h-full !p-2 rounded-r-lg !transition-all !duration-200 overflow-y-scroll  ${
+      className={`bg-white shadow-lg h-full !p-2 rounded-r-lg !transition-all !duration-500 overflow-y-scroll  ${
         isSidebarOpen ? '!w-64' : '!w-0 overflow-hidden'
       } md:w-64`}
     >
@@ -67,7 +66,7 @@ const logout = ()=>{
       </div>
 
       {/* Sidebar Navigation */}
-      <nav className={isSidebarOpen ? '' : 'hidden'}>
+      <nav className={isSidebarOpen ? '' : 'hidden'   }>
         <ul className="!mt-4">
           {/* Dashboard */}
           <li>
@@ -87,7 +86,7 @@ const logout = ()=>{
               className={menuButtonClass('Home Slides')}
               onClick={() => {
                 isOpenSubmenu(1);
-                onMenuClick('Home Slides');
+                onMenuClick('Home Slides',null,true);
               }}
             >
               <span><SlideshowIcon className="text-[#ff5252]" /></span>
@@ -127,7 +126,7 @@ const logout = ()=>{
               className={menuButtonClass('Category')}
               onClick={() => {
                 isOpenSubmenu(2);
-                onMenuClick('Category');
+                onMenuClick('Category',null,true);
               }}
             >
               <span><CategoryIcon className="text-[#ff5252]" /></span>
@@ -185,7 +184,7 @@ const logout = ()=>{
               className={menuButtonClass('Products')}
               onClick={() => {
                 isOpenSubmenu(3);
-                onMenuClick('Products');
+                onMenuClick('Products',null,true);
               }}
             >
               <span><ShoppingCartIcon className="text-[#ff5252]" /></span>
@@ -265,7 +264,7 @@ const logout = ()=>{
               className={menuButtonClass('banners')}
               onClick={() => {
                 isOpenSubmenu(4);
-                onMenuClick('banners');
+                onMenuClick('banners',null,true);
               }}
             >
               <span><ImageIcon className="text-[#ff5252]" /></span>
@@ -321,7 +320,7 @@ const logout = ()=>{
               className={menuButtonClass('blogs')}
               onClick={() => {
                 isOpenSubmenu(5);
-                onMenuClick('blogs');
+                onMenuClick('blogs',null,true);
               }}
               
             >

@@ -1,16 +1,16 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
-import { Navigation ,Autoplay } from 'swiper/modules';
+import { Navigation ,Autoplay ,FreeMode} from 'swiper/modules';
 import BannerBox from './BannerBox';
 // import   '../../assets/banner/'
 import './Banner.css'
 import { getData } from '../../utils/api';
 import { useState } from 'react';
 import { useEffect } from 'react';
+import { myContext } from '../../App';
  const images = import.meta.glob('../../assets/banner/*.{png,jpg,jpeg,svg}', { eager: true });
-
 const imageArray = Object.values(images);
 const AddBannerSlider = (props) => {
 const [getBanners , setBanners] = useState([])
@@ -22,6 +22,7 @@ const getBanner = async () => {
 useEffect(()=>{
     getBanner()
 },[])
+const context = useContext(myContext)
 
   return (
     <div className=' !m-2 !pt-1 !pb-0 w-full   '>
@@ -29,9 +30,29 @@ useEffect(()=>{
             slidesPerView={props.items}
             spaceBetween={10}
             
-            modules={[Navigation]}
-            navigation={true}
-            
+             modules={[Navigation,FreeMode]}
+            navigation={context?.windowWidth < 992 ? false : true}
+              freeMode={true}
+        breakpoints={{
+          300:{
+            slidesPerView:1,
+            spaceBetween:10,
+          },
+          500:{
+            slidesPerView:2,
+            spaceBetween:10,
+          },
+          900:{
+            slidesPerView:3,
+            spaceBetween:10,
+          },
+          1100:{
+            slidesPerView:4,
+            spaceBetween:10,
+          },
+
+        }}
+
           
             className="addBannerSlider !overflow-visible !border-none"
           >
@@ -51,6 +72,8 @@ useEffect(()=>{
           </Swiper>
     </div>
   )
+
+
 }
 
 export default AddBannerSlider

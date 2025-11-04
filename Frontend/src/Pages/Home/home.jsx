@@ -17,7 +17,8 @@ import { getData } from '../../utils/api'
 import { myContext } from '../../App'
 import ProductLoading from '../../Components/ProductLoading'
 import ProductGridLoading from '../../Components/ProductLoading/productGridLoading'
-
+import HomeBannerLoading from '../../Components/BannerLoading/homeBannerLoading'
+import MobileSwiperCard from '../../Components/MobileSwiperCard/MobileSwiperCard'
 const home = () => {
   
  const context = useContext(myContext)
@@ -98,9 +99,18 @@ useEffect(()=>{
        bannerV2?.length !==0 && 
     ( <AddBannerSlider items={3} data={bannerV2} />)
    } */}
-    {Array.isArray(bannerV2) && bannerV2.length > 0 && (
+{
+  context?.windowWidth < 992 ?
+  
+  <MobileSwiperCard/>
+:<>  
+ {Array.isArray(bannerV2) && bannerV2.length > 0 && (
   <AddBannerSlider items={3} data={bannerV2} />
 )}
+</>
+}
+
+   
   </div>
 </section>
 
@@ -108,9 +118,11 @@ useEffect(()=>{
 <section className='py-5 pt-0 !pb-8 bg-white blogSection '>
 <div className="container">
   <BlogItem/>
-  {/* <ProductGridLoading/> */}
+  {/* <HomeBannerLoading/> */}
+
 </div>
 </section>
+
 </>
   )
 }

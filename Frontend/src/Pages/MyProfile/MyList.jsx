@@ -166,97 +166,194 @@ const MyList = () => {
   //   })
   // }
 
-   return (
-    <>  
-     <div className="flex justify-center  min-h-screen">
-      <div className="flex w-[60vw] max-w-6xl">
+  //  return (
+  //   <>  
+  //    <div className="flex justify-center  min-h-screen">
+  //     <div className="flex w-[60vw] max-w-6xl">
 
         
  
-        {/* 2. Main Content Area (My List) */}
-        <div className="flex-1 min-w-0 bg-white shadow-xl rounded-r-lg border-t border-r border-b border-gray-200 !p-6 sm:!p-8 ">
+  //       {/* 2. Main Content Area (My List) */}
+  //       <div className="flex-1 min-w-0 bg-white shadow-xl rounded-r-lg border-t border-r border-b border-gray-200   sm:!p-8 ">
+          
+  //         {/* Header */}
+  //         <h1 className="text-2xl font-semibold !mb-1 text-gray-800">My List</h1>
+  //         <p className="text-gray-600 border-b border-gray-200 !pb-4 !mb-4">
+  //           There are <b className="text-red-600">{context?.myList?.length}</b> products in your  List
+  //         </p>
+
+  //         {/* Product List */}
+  //         <div className="divide-y    divide-gray-100 overflow-y-scroll  h-85">
+
+  //           {
+  //             context?.myList?.length !==0 ?
+              
+  //       context?.myList?.length !== 0 &&  context?.myList?.map((product, ind)=>{
+  //         return(
+  //            <div key={ind} className="flex items-start border-b border-gray-100 !py-4 last:border-b-0">
+  //     {/* Product Image */}
+  //     <img
+  //       src={product.images}
+  //       alt={product.productTitle}
+  //       className="w-24 h-32 object-cover !mr-4 rounded-sm shadow-sm"
+  //     />
+
+  //     {/* Product Details */}
+  //     <div className="flex-1 min-w-0 ">
+  //       <p className="text-sm text-gray-500 font-medium uppercase">{product.brand}</p>
+  //       <p className="text-lg font-semibold text-gray-800 truncate">{product.productTitle}</p>
+  //       {/* <StarRating rating={product.rating} /> */}
+        
+  //       {/* Pricing */}
+  //       <div className="!mt-2 flex items-center !space-x-3">
+  //         <p className="text-xl font-bold text-gray-800">₹{product.price}</p>
+  //         <p className="text-sm text-gray-500 line-through">₹{product.oldPrice}</p>
+  //         <p className="text-sm font-semibold text-red-600">{product.discount}</p>
+  //       </div>
+  //       {/* <button
+  //       onClick={()=> addToCart(product?.productId)}
+  //       className="btn-org !ms-4 !p-1 !mb-4"
+  //       aria-label={`Remove ${product.productTitle}`}
+  //     >
+  //       Add To Cart
+  //     </button> */}
+  //     </div>
+
+  //     {/* Remove Button (X) */}
+  //     <button
+  //       onClick={()=> handleRemove(product?._id)}
+  //       className="p-1 text-gray-400 hover:text-red-600 transition-colors"
+  //       aria-label={`Remove ${product.productTitle}`}
+  //     >
+  //       <AiOutlineClose className="w-5 h-5" />
+  //     </button>
+  //   </div> 
+
+  //         )
+        
+  //           })
+          
+  //         :
+  //          <div className=' !pt-10 flex items-center justify-center flex-col'>
+  //                 <img src="/mylistempty.png" 
+  //                 alt=""
+  //                 className='w-[150px] '
+  //                 />
+  //                 <h3 className='font-600  font-sans !pt-2'>Your List is Currently Empty</h3>
+  //                 <Link to='/'> 
+  //                 <Button
+  //                  onClick={context.toggleCartPannel(false)}
+  //                 className='btn-org btn-sm'>Continue Shopping</Button> </Link>
+  //               </div>
+
+
+  //           }
+      
+            
+  //         </div>
+  //       </div>
+
+  //     </div>
+  //   </div>
+  //    </>
+  // );
+
+
+
+  return (
+  <>
+    <div className="flex justify-center min-h-screen bg-gray-50">
+      <div className="flex flex-col lg:flex-row w-full max-w-6xl !px-3 sm:!px-6 lg:!px-0">
+        
+        {/* Main Content Area (My List) */}
+        <div className="flex-1 bg-white shadow-xl rounded-lg border border-gray-200 !p-4 sm:!p-6 lg:!p-8">
           
           {/* Header */}
-          <h1 className="text-2xl font-semibold !mb-1 text-gray-800">My List</h1>
-          <p className="text-gray-600 border-b border-gray-200 !pb-4 !mb-4">
-            There are <b className="text-red-600">{context?.myList?.length}</b> products in your My List
+          <h1 className="text-xl sm:text-2xl font-semibold !mb-1 text-gray-800 text-center sm:text-left">
+            My List
+          </h1>
+          <p className="text-gray-600 border-b border-gray-200 !pb-3 !mb-4 text-center sm:text-left text-sm sm:text-base">
+            There are{" "}
+            <b className="text-red-600">{context?.myList?.length}</b> products in your List
           </p>
 
           {/* Product List */}
-          <div className="divide-y divide-gray-100 overflow-y-scroll h-85">
-
-            {
-              context?.myList?.length !==0 ?
-              
-        context?.myList?.length !== 0 &&  context?.myList?.map((product, ind)=>{
-          return(
-             <div key={ind} className="flex items-start border-b border-gray-100 !py-4 last:border-b-0">
-      {/* Product Image */}
-      <img
-        src={product.images}
-        alt={product.productTitle}
-        className="w-24 h-32 object-cover !mr-4 rounded-sm shadow-sm"
-      />
-
-      {/* Product Details */}
-      <div className="flex-1 min-w-0 ">
-        <p className="text-sm text-gray-500 font-medium uppercase">{product.brand}</p>
-        <p className="text-lg font-semibold text-gray-800 truncate">{product.productTitle}</p>
-        {/* <StarRating rating={product.rating} /> */}
-        
-        {/* Pricing */}
-        <div className="!mt-2 flex items-center !space-x-3">
-          <p className="text-xl font-bold text-gray-800">₹{product.price}</p>
-          <p className="text-sm text-gray-500 line-through">₹{product.oldPrice}</p>
-          <p className="text-sm font-semibold text-red-600">{product.discount}</p>
-        </div>
-        {/* <button
-        onClick={()=> addToCart(product?.productId)}
-        className="btn-org !ms-4 !p-1 !mb-4"
-        aria-label={`Remove ${product.productTitle}`}
-      >
-        Add To Cart
-      </button> */}
-      </div>
-
-      {/* Remove Button (X) */}
-      <button
-        onClick={()=> handleRemove(product?._id)}
-        className="p-1 text-gray-400 hover:text-red-600 transition-colors"
-        aria-label={`Remove ${product.productTitle}`}
-      >
-        <AiOutlineClose className="w-5 h-5" />
-      </button>
-    </div> 
-
-          )
-        
-            })
-          
-          :
-           <div className=' !pt-10 flex items-center justify-center flex-col'>
-                  <img src="/mylistempty.png" 
-                  alt=""
-                  className='w-[150px] '
+          <div className="divide-y divide-gray-100 overflow-y-auto h-[65vh] sm:h-[70vh] !px-1 sm:!px-0">
+            {context?.myList?.length !== 0 ? (
+              context?.myList?.map((product, ind) => (
+                <div
+                  key={ind}
+                  className="flex flex-col sm:flex-row sm:items-start gap-4 border-b border-gray-100 py-4 last:border-b-0"
+                >
+                  {/* Product Image */}
+                  <img
+                    src={product.images}
+                    alt={product.productTitle}
+                    className="w-full sm:w-24 sm:h-32 h-[220px] object-cover rounded-md shadow-sm"
                   />
-                  <h3 className='font-600  font-sans !pt-2'>Your List is Currently Empty</h3>
-                  <Link to='/'> 
-                  <Button
-                   onClick={context.toggleCartPannel(false)}
-                  className='btn-org btn-sm'>Continue Shopping</Button> </Link>
+
+                  {/* Product Details */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-gray-500 font-medium uppercase">
+                      {product.brand}
+                    </p>
+                    <p className="text-lg font-semibold text-gray-800 truncate">
+                      {product.productTitle}
+                    </p>
+
+                    {/* Pricing */}
+                    <div className="!mt-2 flex items-center flex-wrap gap-2 sm:gap-3">
+                      <p className="text-lg sm:text-xl font-bold text-gray-800">
+                        ₹{product.price}
+                      </p>
+                      <p className="text-sm text-gray-500 line-through">
+                        ₹{product.oldPrice}
+                      </p>
+                      <p className="text-sm font-semibold text-red-600">
+                        {product.discount}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Remove Button */}
+                  <div className="flex justify-end   sm:justify-start">
+                    <button
+                      onClick={() => handleRemove(product?._id)}
+                      className="!p-1 text-gray-400 hover:text-red-600 transition-colors"
+                      aria-label={`Remove ${product.productTitle}`}
+                    >
+                      <AiOutlineClose className="w-5 h-5" />
+                    </button>
+                  </div>
                 </div>
-
-
-            }
-      
-            
+              ))
+            ) : (
+              <div className="!pt-7 flex items-center justify-center flex-col">
+                <img
+                  src="/mylistempty.png"
+                  alt="Empty List"
+                  className="w-[120px] sm:w-[150px]"
+                />
+                <h3 className="font-semibold font-sans !pt-2 text-gray-700 text-center">
+                  Your List is Currently Empty
+                </h3>
+                <Link to="/" className="!mt-3">
+                  <Button
+                    onClick={() => context.toggleCartPannel(false)}
+                    className="btn-org btn-sm"
+                  >
+                    Continue Shopping
+                  </Button>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
-
       </div>
     </div>
-     </>
-  );
+  </>
+);
+
 }
 
 export default MyList ;

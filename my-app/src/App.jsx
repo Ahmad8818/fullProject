@@ -50,7 +50,7 @@ export default function App() {
   const navigate = useNavigate();
   const [userData , setUserData] = useState(null)
   const [catData,setCatData] = useState([])
-
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth)
  
    const handleSidebarToggle = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -115,6 +115,13 @@ useEffect(()=>{
     },[isAuthenticated, navigate])
  useEffect(()=>{
   getCat()
+  const handleResize = ()=>{
+  setWindowWidth(window.innerWidth)
+}
+  window.addEventListener("resize", handleResize);
+  return ()=>{
+    window.removeEventListener("resize", handleResize)
+  }
   },[])
   const getCat = ()=>{
     getData("/api/category/").then((res)=>{
@@ -131,6 +138,8 @@ const handleEditCategory = (categoryId) => {
     alertBox,
     getCat,
     userData,
+    windowWidth,
+    setWindowWidth,
   }
   return (
     <>
@@ -167,6 +176,8 @@ const handleEditCategory = (categoryId) => {
         handleUserProfile={handleUserProfile}
         userData={userData}
         setIsAuthenticated = {setIsAuthenticated}
+        windowWidth={windowWidth}
+        setWindowWidth={setWindowWidth}
         >
           <Routes>
             <Route path="/" element={<DashboardPage />} />

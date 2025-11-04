@@ -9,10 +9,11 @@ body{
     font-family: sans-serif;
     font-optical-sizing: auto;
 background-color: #F2EEED;
-overflow-x: hidden;
+overflow-x: hidden !important;
 
 }
-
+.sideBar::-webkit-scrollbar{display: none !important;}
+.sideBarWrapper.open{bottom: 0px !important;  opacity: 1 !important;}
 ::-webkit-scrollbar{ width: 10px; height: 8px;}
 ::-webkit-scrollbar-thumb{
   background: #ff5252;
@@ -113,7 +114,59 @@ color: black;
 
 
 /* homesliderV2 */
-.swiper-pagination-bullet-active{background: #ff5252 !important;}
+
+/* Pagination color */
+.swiper-pagination-bullet-active {
+  background: #ff5252 !important;
+}
+
+/* INITIAL STATE */
+.homeSliderV2 .info {
+  position: absolute;
+  top: 0;
+  right: -100%;
+  opacity: 0;
+  transition: all 1.8s ease-in-out;
+}
+
+.homeSliderV2 .info h4,
+.homeSliderV2 .info h2,
+.homeSliderV2 .info h3,
+.homeSliderV2 .info .btn_ {
+  position: relative;
+  right: -100%;
+  opacity: 0;
+  transition: all 1.6s ease-in-out;
+}
+
+/* ACTIVE SLIDE STATE */
+.homeSliderV2 .swiper-slide-active .info {
+  right: 0 !important;
+  opacity: 1 !important;
+}
+.homeSliderV2 .info h4{transition-duration: 1.7s;}
+.homeSliderV2 .info h3{transition-duration: 1.3s;}
+.homeSliderV2 .info h2{transition-duration: 1.6s;}
+.homeSliderV2 .info .btn_{transition-duration: 1.9s;}
+
+.homeSliderV2 .swiper-slide-active .info h4,
+.homeSliderV2 .swiper-slide-active .info h2,
+.homeSliderV2 .swiper-slide-active .info h3,
+.homeSliderV2 .swiper-slide-active .info .btn_ {
+  right: 0 !important;
+  opacity: 1 !important;
+}
+
+/* Optional: ensure it's visible over the image */
+.homeSliderV2 .info {
+  z-index: 10;
+  color: #000;
+}
+
+
+
+
+/* .swiper-pagination-bullet-active{background: #ff5252 !important;}
 .homeSliderV2 .swiper-slide-active .info { right: 0 !important; opacity: 1;}
 .homeSliderV2 .swiper-slide-active .info h4{ right: 0 !important; opacity: 1;}
  .homeSliderV2 .swiper-slide-active .info h3{ right: 0 !important; opacity: 1;}
@@ -123,7 +176,7 @@ color: black;
 .homeSliderV2 .info h4{transition-duration: 1.7s;}
 .homeSliderV2 .info h3{transition-duration: 1.3s;}
 .homeSliderV2 .info h2{transition-duration: 1.6s;}
-.homeSliderV2 .info .btn_{transition-duration: 1.9s;} 
+.homeSliderV2 .info .btn_{transition-duration: 1.9s;}  */
 /* Footer */
 .MuiCheckbox-root{padding: 6px !important; }
 /* SideBar.jsx */
@@ -181,3 +234,6 @@ color: black;
   /* productdetail/reviewScroll */
    .reviewScroll::-webkit-scrollbar{ width: 5px !important; }
   .reviewScroll::-webkit-scrollbar-thumb{background-color: #ccc !important;}
+
+
+  

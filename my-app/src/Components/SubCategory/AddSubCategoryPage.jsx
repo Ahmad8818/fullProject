@@ -318,6 +318,9 @@ const selectSubCatFun = (catName) => {
       </div>
     </section>
   );
+
+
+
 };
 
 export default AddSubCategoryPage;

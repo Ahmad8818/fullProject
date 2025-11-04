@@ -51,75 +51,180 @@ const handleEdit = (sliderId) => {
     navigate(`/editHomeBanner/${sliderId}`);
   };
 
-  return (
-    <section className="bg-white shadow-md !p-6 rounded-lg">
-      {/* Header */}
-      <div className="flex justify-between items-center !mb-6">
-        <h3 className="text-2xl font-semibold text-gray-800">Banners List</h3>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={()=> navigate("/home-banners/add")}
-          sx={{
-            bgcolor: '#2563EB',
-            '&:hover': {
-              bgcolor: '#1D4ED8',
-            },
-            py: 1,
-            px: 2,
-            fontWeight: 'bold',
-            borderRadius: '8px',
-            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-            textTransform: 'none',
-          }}
+  // return (
+  //   <section className="bg-white shadow-md !p-6 rounded-lg">
+  //     {/* Header */}
+  //     <div className="flex justify-between items-center !mb-6">
+  //       <h3 className="text-2xl font-semibold text-gray-800">Banners List</h3>
+  //       <Button
+  //         variant="contained"
+  //         startIcon={<AddIcon />}
+  //         onClick={()=> navigate("/home-banners/add")}
+  //         sx={{
+  //           bgcolor: '#2563EB',
+  //           '&:hover': {
+  //             bgcolor: '#1D4ED8',
+  //           },
+  //           py: 1,
+  //           px: 2,
+  //           fontWeight: 'bold',
+  //           borderRadius: '8px',
+  //           boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+  //           textTransform: 'none',
+  //         }}
         
-        >
-          Add Home Banner
-        </Button>
-      </div>
+  //       >
+  //         Add Home Banner
+  //       </Button>
+  //     </div>
 
-      {/* Table */}
+  //     {/* Table */}
+  //     <TableContainer component={Paper} className="shadow-md rounded-lg">
+  //       <Table>
+  //         <TableHead sx={{ backgroundColor: '#F9FAFB' }}>
+  //           <TableRow>
+  //             <TableCell><strong>Image</strong></TableCell>
+  //             <TableCell><strong>Action</strong></TableCell>
+  //           </TableRow>
+  //         </TableHead>
+  //         <TableBody>
+  //           {getBanner.map((slider , ind) => (
+  //             <TableRow key={ind} hover>
+  //               <TableCell>
+  //                 <img
+  //                   src={slider.images}
+  //                   alt={`Slider ${slider.id}`}
+  //                   className="w-48 h-20 object-cover rounded-md transition-transform duration-200 hover:scale-105"
+  //                 />
+  //               </TableCell>
+  //               <TableCell>
+  //                 <IconButton
+  //                   color="primary"
+  //                  onClick={() =>{ handleEdit(slider?._id)} }
+
+  //                 >
+  //                   <EditIcon />
+  //                 </IconButton>
+  //                 <IconButton
+  //                   color="error"
+  //                  onClick={() => handleDelete(slider._id)}
+
+  //                 >
+  //                   <DeleteIcon />
+  //                 </IconButton>
+  //               </TableCell>
+  //             </TableRow>
+  //           ))}
+  //         </TableBody>
+  //       </Table>
+  //     </TableContainer>
+  //   </section>
+  // );
+return (
+  <section className="bg-white shadow-md p-4 sm:p-6 rounded-lg w-full">
+    {/* Header */}
+    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6">
+      <h3 className="text-xl sm:text-2xl font-semibold text-gray-800 text-center sm:text-left">
+        Banners List
+      </h3>
+      <Button
+        variant="contained"
+        startIcon={<AddIcon />}
+        onClick={() => navigate("/home-banners/add")}
+        sx={{
+          bgcolor: "#2563EB",
+          "&:hover": { bgcolor: "#1D4ED8" },
+          py: 1,
+          px: 2,
+          fontWeight: "bold",
+          borderRadius: "8px",
+          boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+          textTransform: "none",
+          width: { xs: "100%", sm: "auto" },
+        }}
+      >
+        Add Home Banner
+      </Button>
+    </div>
+
+    {/* Table Container */}
+    <div className="overflow-x-auto">
       <TableContainer component={Paper} className="shadow-md rounded-lg">
         <Table>
-          <TableHead sx={{ backgroundColor: '#F9FAFB' }}>
+          <TableHead sx={{ backgroundColor: "#F9FAFB" }}>
             <TableRow>
-              <TableCell><strong>Image</strong></TableCell>
-              <TableCell><strong>Action</strong></TableCell>
+              <TableCell className="font-semibold text-gray-700 text-sm sm:text-base">
+                Image
+              </TableCell>
+              <TableCell className="font-semibold text-gray-700 text-sm sm:text-base">
+                Action
+              </TableCell>
             </TableRow>
           </TableHead>
-          <TableBody>
-            {getBanner.map((slider , ind) => (
-              <TableRow key={ind} hover>
-                <TableCell>
+          <TableBody >
+            {getBanner.map((slider, ind) => (
+              <TableRow
+                key={ind}
+                hover
+                sx={{
+                  display: { xs: "flex", sm: "table-row" },
+                  // flexDirection: "row",
+                  alignItems: "center",
+                  borderBottom: { xs: "1px solid #e5e7eb", sm: "none" },
+                  mb: { xs: 1, sm: 0 },
+                }}
+              >
+                <TableCell
+                  sx={{
+                    borderBottom: "none",
+                    textAlign: { xs: "center", sm: "left" },
+                    width:"60vw",
+                    object:'cover'
+                    
+                  }}
+                >
                   <img
                     src={slider.images}
                     alt={`Slider ${slider.id}`}
-                    className="w-48 h-20 object-cover rounded-md transition-transform duration-200 hover:scale-105"
+                    className="w-full sm:!w-48 h-28 sm:h-20 object-cover rounded-md transition-transform duration-200 hover:scale-105"
                   />
                 </TableCell>
-                <TableCell>
-                  <IconButton
-                    color="primary"
-                   onClick={() =>{ handleEdit(slider?._id)} }
 
-                  >
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton
-                    color="error"
-                   onClick={() => handleDelete(slider._id)}
+                <TableCell
+                  sx={{
+                    borderBottom: "none",
+                    textAlign: { xs: "center", sm: "end" },
+                    width:"20vw",
 
-                  >
-                    <DeleteIcon />
-                  </IconButton>
+                  }}
+                >
+                  <div className="flex flex-col justify-end sm:!justify-end gap-1 mt-2 sm:mt-0">
+                    <IconButton
+                      color="primary"
+                      onClick={() => handleEdit(slider?._id)}
+                      size="small"
+                    >
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton
+                      color="error"
+                      onClick={() => handleDelete(slider._id)}
+                      size="small"
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </TableContainer>
-    </section>
-  );
+    </div>
+  </section>
+);
+
+
 };
 
 export default BannerList;

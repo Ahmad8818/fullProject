@@ -11,6 +11,8 @@ const BannerBox = ({data}) => {
     </Link>
     </div>
   )
+ 
+
 }
 
 export default BannerBox

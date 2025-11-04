@@ -95,7 +95,7 @@ useEffect(() => {
 
   }
   
-  const myList = context?.myList.find(
+  const myList = context?.myList?.find(
     (list) => list?.productId === props?.item?._id
   );
   if (myList) {
@@ -206,155 +206,203 @@ postData(`/api/myList/addList`,obj).then((res)=>{
 
 
 
-  return (
-    <div className='productItems w-[210px] relative rounded-md shadow-lg hover:shadow-gray-300 overflow-hidden !m-4   border-1 border-[rgba(0,0,0,0.1)] '>
-      <div className="imgWrapper group w-[100%]  relative  ">
-        <Link to={`/productDetail/${props?.item?._id}`}>
-        <div className="img !h-[220px] !overflow-hidden ">
-        <img className='!rounded-md w-full  ' 
-        src={props?.item?.images[0]} 
-        alt="product1"  />
-        <img className='!rounded-md w-full !overflow-hidden !absolute top-0 left-0 
-         opacity-0 group-hover:opacity-100 transition-all duration-800 h-[215px] group-hover:scale-105  '
-        src={props?.item?.images[1]} 
-         alt="product1"  />
+  
 
+
+
+return (
+  <div
+    className='productItems
+    w-[160px] sm:w-[180px] md:w-[200px] lg:w-[230px] xl:w-[260px] 2xl:w-[280px]
+    h-[310px] sm:h-[310px] md:h-[320px] lg:h-[410px] xl:h-[450px]
+    relative rounded-xl shadow-md hover:shadow-lg overflow-hidden 
+    !m-2 sm:!m-3 md:!m-4 border border-[rgba(0,0,0,0.1)] bg-white transition-all duration-300'
+  >
+    {/* ==== IMAGE WRAPPER ==== */}
+    <div className="imgWrapper group w-full relative">
+      <Link to={`/productDetail/${props?.item?._id}`}>
+        <div className="img 
+          !h-[140px] sm:!h-[180px] md:!h-[210px] lg:!h-[230px] xl:!h-[250px]
+          overflow-hidden relative">
+          <img
+            className='w-full h-full object-cover rounded-md transition-all duration-500'
+            src={props?.item?.images[0]}
+            alt="product1"
+          />
+          <img
+            className='w-full h-full object-cover absolute top-0 left-0 opacity-0 
+            group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 rounded-md'
+            src={props?.item?.images[1]}
+            alt="product1"
+          />
         </div>
-       </Link>
-       
+      </Link>
 
+      {/* ==== VARIANT OVERLAY ==== */}
+      {isShowTab && (
+        <div className="flex flex-wrap items-center justify-center absolute top-0 left-0 w-full h-full 
+          bg-[rgba(0,0,0,0.7)] z-[60] !p-3 gap-2">
+          <Button
+            onClick={() => setIsShowTab(false)}
+            className='!absolute !top-[5px] !right-[5px] !z-90 !w-[40px] sm:!w-[45px] md:!w-[50px] !h-[40px] sm:!h-[45px] md:!h-[50px] !rounded-full'>
+            <IoIosCloseCircleOutline className='text-white text-[28px] sm:text-[32px] md:text-[35px]' />
+          </Button>
+
+          {/* Dynamic Options */}
+          {[...(props?.item?.size || []), ...(props?.item?.proCatRam || []), ...(props?.item?.productWeight || [])].map((item, ind) => (
+            <span
+              key={ind}
+              onClick={() => handleClickActiveTab(ind, item)}
+              className={`flex items-center justify-center
+              !p-1 sm:!p-[4px] bg-[rgba(255,255,255,0.8)] text-[12px] sm:text-[13px] md:text-[14px]
+              w-[28px] sm:w-[35px] md:w-[40px] h-[28px] sm:h-[35px] md:h-[40px] rounded-md cursor-pointer hover:bg-white
+              ${productActionInd === ind ? '!bg-[#ff5252] !text-white' : ''}`}>
+              {item}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* ==== DISCOUNT TAG ==== */}
+      <span className='absolute top-[8px] left-[8px] z-50 bg-[#ff5252] text-white rounded-md 
+        !px-2 !py-[2px] text-[10px] sm:text-[11px] md:text-[12px]'>
+        {props?.item.discount}
+      </span>
+
+      {/* ==== ACTION BUTTONS ==== */}
       
-        {
-          isShowTab === true && 
-             <>  
-         
-          <div className="flex items-center justify-center absolute top-0 left-0 w-full h-full bg-[rgba(0,0,0,0.7)] z-[60] !p-3 gap-2">
-            <Button
-            onClick={()=>{setIsShowTab(false)}}
-            className='!absolute !top-[5px] !right-[5px] !z-90 !min-w-[50px] !min-h-[50px] !w-[50px] !rounded-full '>
-            <IoIosCloseCircleOutline className=' text-white  text-[35px]  ' />
-            </Button>
-            
-           {
-          props?.item?.size?.length !== 0 && props?.item?.size?.map((item, ind)=>{
-            return(
-               <span
-                key={ind}
-                onClick={()=> handleClickActiveTab(ind, item)}
-                className= {`flex items-center justify-center
-           p-1 bg-[rgba(255,555,255,0.8)] w-[25px] h-[25px] rounded-sm
-           cursor-pointer min-w-[35px] hover:bg-white
-            ${productActionInd === ind ? '!bg-[#ff5252] !text-white   ': '' }` }>{item}</span>
+      <div
+  className="
+    actions absolute top-[-200px] right-[5px] z-50 flex flex-col items-center 
+    gap-2 w-[40px] sm:w-[45px] md:w-[50px]
+    transition-all duration-700 transform 
+    group-hover:top-[10px] group-hover:opacity-100 
+    opacity-0 pointer-events-none group-hover:pointer-events-auto
+  "
+>
+  {/* View Button */}
+  <Button
+    onClick={() => context.handleOpenProDetail(true, props?.item)}
+    className="
+      !min-w-0 !p-0
+      flex items-center justify-center
+      !w-[35px] sm:!w-[40px] md:!w-[45px]
+      !h-[35px] sm:!h-[40px] md:!h-[45px]
+      !bg-white !text-black
+      hover:!bg-[#ff5252] hover:!text-white
+      !rounded-full shadow-md
+      transition-all duration-300
+    "
+  >
+    <MdZoomOutMap className="text-[16px] sm:text-[18px] md:text-[20px]" />
+  </Button>
 
-            )
-          })
-         }
-         {
-          props?.item?.proCatRam?.length !== 0 && props?.item?.proCatRam?.map((item, ind)=>{
-            return(
-               <span
-                key={ind}
-                onClick={()=> handleClickActiveTab(ind, item)}
-                className= {`flex items-center justify-center
-           p-1 bg-[rgba(255,555,255,0.8)] w-[25px] h-[25px] rounded-sm
-           cursor-pointer min-w-[45px] hover:bg-white
-            ${productActionInd === ind ? '!bg-[#ff5252] !text-white   ': '' }` }>{item}</span>
+  {/* Wishlist Button */}
+  <Button
+    onClick={() => handleAddToList(props?.item)}
+    className="
+      !min-w-0 !p-0
+      flex items-center justify-center
+      !w-[35px] sm:!w-[40px] md:!w-[45px]
+      !h-[35px] sm:!h-[40px] md:!h-[45px]
+      !bg-white !text-black
+      hover:!bg-[#ff5252] hover:!text-white
+      !rounded-full shadow-md
+      transition-all duration-300
+    "
+  >
+    {IsAddedMyList ? (
+      <IoIosHeart className="!text-[#ff5252] hover:!text-white text-[16px] sm:text-[18px] md:text-[20px]" />
+    ) : (
+      <FaRegHeart className="text-[16px] sm:text-[18px] md:text-[20px]" />
+    )}
+  </Button>
 
-            )
-          })
-         }
-         {
-          props?.item?.productWeight?.length !== 0 && props?.item?.productWeight?.map((item, ind)=>{
-            return(
-               <span
-                key={ind}
-                onClick={()=> handleClickActiveTab(ind, item)}
-                className= {`flex items-center justify-center
-           p-1 bg-[rgba(255,555,255,0.8)] w-[25px] h-[25px] rounded-sm
-           cursor-pointer min-w-[45px] hover:bg-white
-            ${productActionInd === ind ? '!bg-[#ff5252] !text-white   ': '' }` }>{item}</span>
+  {/* Compare Button */}
+  <Button
+    className="
+      !min-w-0 !p-0
+      flex items-center justify-center
+      !w-[35px] sm:!w-[40px] md:!w-[45px]
+      !h-[35px] sm:!h-[40px] md:!h-[45px]
+      !bg-white !text-black
+      hover:!bg-[#ff5252] hover:!text-white
+      !rounded-full shadow-md
+      transition-all duration-300
+    "
+  >
+    <IoGitCompareOutline className="text-[16px] sm:text-[18px] md:text-[20px]" />
+  </Button>
+</div>
 
-            )
-          })
-         }
-         </div>
-          </>
-           }
-
-
-           
-        
-        <span className='flex items-center absolute top-[10px] left-[10px] z-50 bg-[#ff5252] text-white rounded-lg !p-1 !text-[12px] '>{props?.item.discount}</span>
-     
-      <div className="actions !py-4 !absolute top-[-200px] right-[5px] !z-50 flex flex-col items-center 
-          gap-2 w-[50px] transition-all duration-800 transform   group-hover:top-[15px]
-             group-hover:opacity-100  opacity-0 pointer-events-none group-hover:pointer-events-auto    ">
-           <Button className=' group !w-[35px] !h-[35px] !min-w-[35px] !bg-white text-black hover:!bg-[#ff5252] hover:text-white !rounded-full'>
-              <MdZoomOutMap onClick={()=>context. handleOpenProDetail(true , props?.item)} className='text-[18px] !text-black hover:!text-white group-hover:text-white ' />
-            </Button>
-            
-           <Button
-           onClick={()=>{handleAddToList(props?.item)}}
-           className={ `!w-[35px] !h-[35px] !min-w-[35px] !bg-white text-black hover:!bg-[#ff5252] hover:text-white !rounded-full  group  `} >
-             {
-              IsAddedMyList === true ?
-              <IoIosHeart className=' text-[18px] !text-[#ff5252] hover:!text-white  group-hover:text-white ' />
-              :
-              <FaRegHeart className=' text-[18px] !text-black hover:!text-white  group-hover:text-white' />
-
-
-
-             }
-            </Button>
-            <Button  className=' group !w-[35px] !h-[35px] !min-w-[35px] !bg-white text-black hover:!bg-[#ff5252] hover:text-white !rounded-full'>
-              <IoGitCompareOutline className='text-[18px] !text-black hover:!text-white group-hover:text-white ' />
-            </Button>
-            
-          </div>
-      </div>
-      <div className="info !p-3 !py-4 bg-[rgba(247,247,247)] ">
-        <h6 className='!capitalize text-[13px] text-gray-500 font-[600] '><Link  to={`productDetail/${props?.item?._id}`} className='link transition-all' >{props?.item.brand}</Link></h6>
-        <h3 className=' title  !mt-1 text-[15px] font-[600] !mb-1 text-[rgba(0,0,0,0.73)] ' ><Link  to={`productDetail/${props?.item?._id}`} className='link transition-all' >{props?.item.name?.substr(0,18) +'...'} </Link></h3>
-        <Rating name="size-small" readOnly defaultValue={props?.item.rating} size="medium" />
-        <div className="flex items-center gap-4 ">
-          <span className="oldPrice line-through text-gray-500 font-[500] text-[15px] ">{props?.item.oldPrice}</span>
-          <span className="Price text-[#ff5252] font-[600]  text-[15px] ">{props?.item.price}</span>
-
-         
-        </div>
-
-        
-        <div className="btn !mt-1 !mb-2 flex items-center justify-center w-full bg-none">
-          {
-          isAdded === false ?
-          // <Link to={`productDetail/${props?.item?._id}`}>
-            <Button onClick={()=>addToCart(props?.item, context?.userData?._id, quantity )} className='btn-org2 flex gap-2'> <IoCartOutline className='text-[24px]  ' />
-            Add to Cart
-            </Button>
-          // </Link>
-          :
-          <div className=" !mt-2 !mb-2 flex items-center justify-between overflow-hidden rounded-full border w-full border-[rgba(0,0,0,0.1)] ">
-          <Button className='!min-w-[35px] !w-[35px] !h-[30px] !bg-[#f1f1f1] !rounded-none  '
-          onClick={removeQty}
-          ><FaMinus className='text-[red]' /></Button>
-          <span>{quantity}</span>
-          <Button className='!min-w-[35px] !w-[35px] !h-[30px]  !bg-[#ff5252] !rounded-none  '
-          onClick={addQty}
-          ><FaPlus className='text-white' /></Button>
-        </div>
-
-          }
-          </div>
-      
-
-
-
-         
-        
-      </div>
-     
     </div>
-  )
+
+    {/* ==== INFO SECTION ==== */}
+    <div className="info !p-2 sm:!p-3 md:!p-4 bg-[rgba(247,247,247)]">
+      <h6 className='capitalize text-[11px] sm:text-[12px] md:text-[13px] text-gray-500 font-semibold'>
+        <Link to={`productDetail/${props?.item?._id}`}>{props?.item.brand}</Link>
+      </h6>
+
+      <h3 className='!mt-[3px] text-[13px] sm:text-[14px] md:text-[15px] font-semibold !mb-1 text-[rgba(0,0,0,0.8)]'>
+        <Link to={`productDetail/${props?.item?._id}`}>
+          {props?.item.name?.substr(0, 18) + '...'}
+        </Link>
+      </h3>
+
+      <Rating
+        name="size-small"
+        readOnly
+        defaultValue={props?.item.rating}
+        size={context?.windowWidth < 992 ? 'small' : 'medium' }
+      />
+
+      <div className="flex items-center gap-3 mt-[4px]">
+        <span className="line-through text-gray-500 font-medium text-[12px] sm:text-[13px] md:text-[14px]">
+          {props?.item.oldPrice}
+        </span>
+        <span className="text-[#ff5252] font-semibold text-[12px] sm:text-[13px] md:text-[14px]">
+          {props?.item.price}
+        </span>
+      </div>
+
+      {/* ==== ADD TO CART BUTTON ==== */}
+      <div className="!mt-1 flex items-center justify-center w-full">
+        {!isAdded ? (
+            //  className='btn-org2 flex items-center justify-center gap-2
+            // text-[9px] sm:text-[11px] md:text-[14px]
+            // !py-[4px] sm:!py-[5px] md:!py-[7px] w-full rounded-full transition-all'
+          <Button
+            onClick={() => addToCart(props?.item, context?.userData?._id, quantity)}
+            className='flex items-center justify-center gap-2 w-full bg-[rgba(247,247,247,247)]   !border !border-[#ff5252] !text-[#ff5252]
+            font-[500] !text-[13px]  !mt-1 !px-2 !py-2
+             hover:!bg-black    hover:!text-white hover:!font-500 hover:!text-[13px] hover:!border hover:!border-black hover:!mt-1 hover:!px-2 hover:!py-2 '
+         >
+            <IoCartOutline className='text-[22px] sm:text-[18px] md:text-[20px]' />
+            Add to Cart
+          </Button>
+        ) : (
+          <div className=" !mt-3 flex  items-center justify-between rounded-full border w-full border-[rgba(0,0,0,0.1)] overflow-hidden  ">
+            <Button
+              className='!min-w-[30px] sm:!min-w-[35px] md:!min-w-[40px] 
+              !h-[28px] sm:!h-[30px] md:!h-[32px] !bg-[#f1f1f1] !rounded-none'
+              onClick={removeQty}>
+              <FaMinus className='!text-[red] text-[12px] sm:text-[13px] md:text-[14px]' />
+            </Button>
+            <span className='text-[12px] sm:text-[13px] md:text-[14px]'>{quantity}</span>
+            <Button
+              className='!min-w-[30px] sm:!min-w-[35px] md:!min-w-[40px] 
+              !h-[28px] sm:!h-[30px] md:!h-[32px] !bg-[#ff5252] !rounded-none'
+              onClick={addQty}>
+              <FaPlus className='text-white text-[12px] sm:text-[13px] md:text-[14px]' />
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+)
+
+
 }
 
 export default ProductItems

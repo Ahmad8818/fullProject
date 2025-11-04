@@ -340,7 +340,7 @@ const [loading, setLoading] = useState(false);
   // };
 
   return (
-    <section className="bg-white shadow-md !p-6 !mt-8 rounded-lg">
+    <section className="bg-white   shadow-md !p-6 !mt-8 rounded-lg flex item-center justify-center  ">
       {/* <div className="flex justify-between items-center !mb-6">
         <h3 className="text-2xl font-semibold text-gray-800">
           Recent Orders
@@ -363,7 +363,7 @@ const [loading, setLoading] = useState(false);
       </div> */}
 
       {/* Orders table */}
-      <div className="max-h-[600px] overflow-x-auto w-[58vw] h-[80vh] overflow-y-scroll rounded-lg ">
+      <div className="max-h-[600px] overflow-x-scroll w-full lg:w-[58vw]   h-[80vh] overflow-y-scroll rounded-lg ">
         <table className="w-full text-sm text-left text-gray-700">
           <thead className="bg-gray-100 text-xs uppercase sticky top-0 z-10">
             <tr>

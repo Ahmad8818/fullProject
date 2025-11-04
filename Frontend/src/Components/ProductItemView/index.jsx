@@ -15,15 +15,15 @@ const ProductItemView = (props) => {
   
   return (
     <div className='productItems w-full relative rounded-md shadow-lg bg-[rgba(247,247,247)] hover:shadow-gray-300 
-    overflow-hidden !m-4   border-1 border-[rgba(0,0,0,0.1)] flex items-center '>
-      <div className="imgWrapper group w-[25%]  relative !overflow-hidden  ">
+    overflow-hidden !m-4 border-1 border-[rgba(0,0,0,0.1)] flex items-center   flex-col lg:flex-row '>
+      <div className="imgWrapper group w-full lg:w-[25%]  relative !overflow-hidden  ">
         <Link to={`productDetail/${props?.item?._id}`}>
-        <div className="img !h-[290px]  w-[250px] !overflow-hidden !ms-2 !rounded-md relative " >
-        <img className='!rounded-md  ' 
+        <div className="img  h-[290px] lg:!h-[290px]  w-full lg:w-[250px] !overflow-hidden !ms-2 !rounded-md relative   " >
+        <img className='!rounded-md   ' 
          src={props?.item?.images[0]} alt="product1"  />
         <img className='!rounded-md  !overflow-hidden !absolute top-0 left-0 
          opacity-0 group-hover:opacity-100 transition-all duration-800  group-hover:scale-105    '
-          src={props?.item?.images[1]} alt="product1"  />
+          src={props?.item?.images[1]} alt="product2"  />
 
         </div>
        </Link>
@@ -44,12 +44,12 @@ const ProductItemView = (props) => {
             
           </div>
       </div>
-      <div className=" w-[75%] info !p-3 !py-4 !px-6 bg-[rgba(247,247,247)]  ">
+      <div className=" w-full lg:w-[75%] info !p-3 !py-4 !px-3 lg:!px-6 bg-[rgba(247,247,247)]  ">
         <h6 className='!capitalize text-[13px] text-gray-500 font-[600] '><Link to={`productDetail/${props?.item?._id}`} className='link transition-all' >{props?.item.brand || "No Brand"}</Link></h6>
         <h3 className=' title  !mt-4 text-[20px] font-[500] !mb-3 text-[rgba(0,0,0,0.85)] ' ><Link to={`productDetail/${props?.item?._id}`} className='link transition-all' >{props?.item.name?.substr(0,20) +'...'} </Link></h3>
         <p className=' !mb-5 text-[14px]  '>
         {
-          props?.item?.description
+          props?.item?.description?.substr(0,200)
         }
         </p>
         <Rating name="size-small" readOnly defaultValue={props?.item.rating} size="small" />

@@ -15,6 +15,7 @@ import './Style.css'
 import { myContext } from '../../App';
 import { useLocation } from 'react-router-dom';
 import { postData } from '../../utils/api';
+import { MdOutlineFilterAlt } from "react-icons/md";
 const SideBar = (props) => {
   const context = useContext(myContext)
   const  [isOpenCategoryFilter,setIsOpenCategoryFilter] = useState(true)
@@ -142,7 +143,7 @@ useEffect(()=>{
 
   return (
     <>
-    <aside className='sideBar !py-8  '>
+    <aside className='sideBar !py-3 lg:!py-8  max-h-[58vh] lg:max-h-[70vh] overflow-y-scroll overflow-x-hidden  '>
      
       {/* Category */}
       <div className="box text-[#000000da] !mt-3 ">
@@ -206,7 +207,7 @@ useEffect(()=>{
         </div>
       </div>
       {/* rating */}
-       <div className="box text-[#000000da] !mt-3   ">
+       <div className="box text-[#000000da] !mt-3 !pl-2 lg:!pl-2  ">
         <h3 className=' w-full text-[16px] font-[600] !pr-5 flex items-center'>
         Filter By  Rating
          </h3>
@@ -282,6 +283,9 @@ useEffect(()=>{
          
        
       </div>
+      <Button className='btn btn-org w-full flex lg:!hidden '
+      onClick={()=>context?.setOpenFilter(false)}
+      ><MdOutlineFilterAlt size={25}/> Filters</Button>
     </aside>
     </>
   )

@@ -159,9 +159,9 @@ const [changePassword, setChangePassword] = useState({
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.006 12.006 0 001 12c0 2.755 1.122 5.239 2.934 7.079a11.983 11.983 0 0016.132 0A12.006 12.006 0 0023 12c0-2.755-1.122-5.239-2.934-7.079z" />
           </svg>
         </div>
-        <div className='flex items-center  w-full '>
+        <div className='flex  items-center  w-full '>
           <h3 className="text-2xl font-bold text-gray-800">Personal Information</h3>
-          <Button 
+          {/* <Button 
           className='!ml-auto  !bg-red-500 !text-white !rounded-xl !py-2 !font-semibold !mt-4
                     !transition-all !duration-300 !ease-in-out !shadow-lg !shadow-red-500/30
                     hover:!bg-red-600 hover:-translate-y-0.5 hover:shadow-xl hover:!shadow-red-500/40
@@ -169,7 +169,7 @@ const [changePassword, setChangePassword] = useState({
                     onClick={()=>{setPasswordFormShow(!PasswordFormShow)}}
                     >
             Change Password
-          </Button>
+          </Button> */}
           
         </div>
       </div>
@@ -246,6 +246,17 @@ const [changePassword, setChangePassword] = useState({
                           }
                        
                     </button>
+
+<Button 
+          className="!bg-red-500 !text-white !rounded-xl !py-3  !font-semibold w-full text-lg !mt-2
+                                       transition-all duration-300 ease-in-out shadow-lg shadow-red-500/30
+                                       hover:bg-red-600 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-500/40
+                                       active:translate-y-0 active:shadow-md flex gap-3 items-center justify-center"
+                    onClick={()=>{setPasswordFormShow(!PasswordFormShow)}}
+                    >
+            Change Password
+          </Button>
+
                 </form>
      
         

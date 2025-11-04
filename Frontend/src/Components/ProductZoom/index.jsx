@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useContext, useRef, useState } from 'react'
 import InnerImageZoom from 'react-inner-image-zoom';
 import 'react-inner-image-zoom/lib/styles.min.css';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -6,6 +6,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import { Navigation  } from 'swiper/modules';
 import './Style.css'
+import { myContext } from '../../App';
 const ProductZoom = (props) => {
     const [slideIndex ,setSlideIndex] = useState(0)
     const zoomSlideBig = useRef();
@@ -17,7 +18,7 @@ zoomSlideBig.current.swiper.slideTo(i)
 
 
 }
-
+const context = useContext(myContext)
 
   return (
     <>
@@ -28,10 +29,12 @@ zoomSlideBig.current.swiper.slideTo(i)
          ref={zoomSlideSml}
          slidesPerView={4}
          spaceBetween={10}
-          navigation={true} 
-          direction={'vertical'}
+          navigation={context?.windowWidth < 992 ? false : true} 
+        //   direction={context?.windowWidth < 992 ? 'horizantal' : 'vertical'}
+          direction={ 'vertical'}
+
           modules={[Navigation ]}
-          className="zoomProThumbSlider homeCatSlider  h-[450px]  overflow-hidden ">
+          className="zoomProThumbSlider homeCatSlider  h-auto lg:h-[450px]  overflow-hidden ">
 
             {
                 props?.images?.map((item ,ind)=>{
@@ -51,7 +54,7 @@ zoomSlideBig.current.swiper.slideTo(i)
             
             </Swiper>
         </div>
-        <div className="zoomContainer w-[85%] h-[500px] overflow-hidden rounded-md ">
+        <div className="zoomContainer w-[85%]  h-auto lg:h-[500px] overflow-hidden rounded-md ">
              <Swiper
              ref={zoomSlideBig}
          slidesPerView={1}

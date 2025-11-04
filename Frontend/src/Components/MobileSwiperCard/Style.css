@@ -1,0 +1,15 @@
+.Carousal_001 {
+  padding-bottom: 50px !important;
+}
+
+.Carousal_001 .swiper-slide {
+  border: 1px solid red;
+}
+
+.Carousal_001 .swiper-pagination {
+  color: red;
+}
+
+.Carousal_001 .swiper-pagination-bullet-active {
+  background: red;
+}

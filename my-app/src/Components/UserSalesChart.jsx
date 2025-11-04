@@ -179,48 +179,101 @@ const UserSalesChart = () => {
     getTotalUserAndSaleByYear();
   }, []);
 
-  return (
-    <section className="bg-white shadow-md !p-6 !mt-8 !pb-10 rounded-lg !mb-5">
+  // return (
+  //   <section className="bg-white shadow-md !p-6 !mt-8 !pb-10 rounded-lg !mb-5">
+  //     <div className="w-full h-[400px]">
+  //       <h2 className="text-lg font-semibold mb-4">
+  //         Total Users & Total Sales
+  //       </h2>
+
+  //       <ResponsiveContainer width="100%" height="100%">
+  //         {chartData.length !== 0 && (
+  //           <BarChart data={chartData}>
+  //             <CartesianGrid strokeDasharray="3 3" />
+  //             <XAxis dataKey="name" />
+  //             <YAxis />
+  //             <Tooltip
+  //               contentStyle={{
+  //                 backgroundColor: "#001F3F",
+  //                 color: "#fff",
+  //                 borderRadius: "8px",
+  //               }}
+  //               labelStyle={{ color: "yellow" }}
+  //             />
+  //             <Legend />
+  //             <Bar
+  //               dataKey="totalUser"
+  //               name="Total Users"
+  //               fill="#0057FF"
+  //               barSize={30}
+  //             />
+  //             <Line
+  //               type="monotone"
+  //               dataKey="totalSale"
+  //               name="Total Sales"
+  //               stroke="#00C49F"
+  //               strokeWidth={3}
+  //               dot={{ r: 4 }}
+  //             />
+  //           </BarChart>
+  //         )}
+  //       </ResponsiveContainer>
+  //     </div>
+  //   </section>
+  // );
+
+return (
+    <section className="bg-white shadow-md p-6 mt-8 pb-10 rounded-lg mb-5">
       <div className="w-full h-[400px]">
-        <h2 className="text-lg font-semibold mb-4">
+        <h2 className="text-lg font-semibold mb-4 text-gray-800">
           Total Users & Total Sales
         </h2>
 
         <ResponsiveContainer width="100%" height="100%">
-          {chartData.length !== 0 && (
+          {chartData && chartData.length > 0 ? (
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#555" }} />
+              <YAxis tick={{ fontSize: 12, fill: "#555" }} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#001F3F",
+                  backgroundColor: "#1E293B",
                   color: "#fff",
                   borderRadius: "8px",
                 }}
-                labelStyle={{ color: "yellow" }}
+                labelStyle={{ color: "#EAB308" }}
               />
               <Legend />
+
+              {/* Blue bars for total users */}
               <Bar
                 dataKey="totalUser"
                 name="Total Users"
-                fill="#0057FF"
+                fill="#3B82F6"
                 barSize={30}
+                radius={[5, 5, 0, 0]}
               />
+
+              {/* Green line for total sales */}
               <Line
                 type="monotone"
                 dataKey="totalSale"
                 name="Total Sales"
-                stroke="#00C49F"
+                stroke="#22C55E"
                 strokeWidth={3}
                 dot={{ r: 4 }}
               />
             </BarChart>
+          ) : (
+            <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+              No data available
+            </div>
           )}
         </ResponsiveContainer>
       </div>
     </section>
   );
+
 };
 
 export default UserSalesChart;

@@ -70,15 +70,13 @@ const goToReviews = ()=>{
     :
      <section className='!py-5 bg-white  '>
       
-<div className="container flex gap-4 items-center   ">
-    <div className="productZoomContainer w-[40%]   overflow-hidden  ">
+<div className="container flex flex-col lg:flex-row  gap-4 items-start lg:items-center   ">
+    <div className="productZoomContainer w-full lg:w-[40%]    overflow-hidden  ">
      <ProductZoom images={proDetail?.images} />
     </div>
-     <div className="productContent w-[60%] h-[70vh] overflow-hidden !pr-10 !ms-5 !pl-7 overflow-y-scroll ">
+     <div className="productContent w-full lg:w-[60%] h-[70vh] overflow-hidden !pr-10 !ms-5 !pl-7 overflow-y-scroll ">
       <ProductContent _id={id} data={popularProData} goToReviews={goToReviews}  item={proDetail}  reviewCount={reviewCount}   />
-{
-  console.log("prodectDetail forCart" , proDetail)
-}
+ 
      </div>
    
    

@@ -1,5 +1,6 @@
 import React, { forwardRef, useEffect, useState } from 'react'
 import './App.css'
+import './responsive.css'
 import Header from './Components/Header'
 import { BrowserRouter,Route,Routes, useNavigate } from 'react-router-dom'
 import Home from "./Pages/Home/home.jsx"
@@ -19,6 +20,7 @@ import Address from './Pages/MyProfile/Address.jsx'
 import ViewCart from './Components/CaartPannel/ViewCart.jsx'
 import MyList from './Pages/MyProfile/MyList.jsx'
 import SearchPage from './Pages/Search/SearchPage.jsx'
+import Order from './Pages/MyProfile/Order.jsx'
 
 const myContext = createContext();
 
@@ -37,6 +39,11 @@ const [catData , setCatData] = useState([])
 const [myList , setMyList] = useState([])
 const [openCartPannel, setOpenCartPannel] = useState(false);
 const [searchData , setSearchData] = useState([])
+const [windowWidth, setWindowWidth] = useState(window.innerWidth)
+const [openFilter, setOpenFilter] = useState(false)
+const [isFilterBtnShow, setIsFilterBtnShow] = useState(false)
+const [openSearchPannel, setOpenSearchPannel] = useState(false)
+
 const navigate = useNavigate()
 
  const getCategory =  async () => {
@@ -207,7 +214,16 @@ const getMyList = async ()=>{
     setMyList(res?.data)
   })
 }
+useEffect(()=>{
+  const handleResize = ()=>{
+  setWindowWidth(window.innerWidth)
+}
 
+  window.addEventListener("resize", handleResize);
+  return ()=>{
+    window.removeEventListener("resize", handleResize)
+  }
+  },[])
 
 
 // In your myContext provider file
@@ -237,7 +253,14 @@ const getMyList = async ()=>{
   setMyList,
   searchData,
   setSearchData,
-
+  windowWidth,
+  setWindowWidth,
+  openFilter, 
+  setOpenFilter,
+  isFilterBtnShow,
+   setIsFilterBtnShow,
+   openSearchPannel, 
+   setOpenSearchPannel,
   }
 
   return (
@@ -260,6 +283,8 @@ const getMyList = async ()=>{
       <Route path='/profile' exact={false} element={<Profile/>} ></Route>
       <Route path='/address' exact={false} element={<Address/>} ></Route>
       <Route path='/myList' exact={false} element={<MyList/>} ></Route>
+      <Route path='/order' exact={false} element={<Order/>} ></Route>
+
       <Route path='/searchPage' exact={false} element={<SearchPage/>} ></Route>
 
 

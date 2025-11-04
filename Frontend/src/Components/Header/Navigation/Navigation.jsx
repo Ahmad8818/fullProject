@@ -1,5 +1,5 @@
 
-import React ,{useEffect, useState} from 'react'
+import React ,{useContext, useEffect, useState} from 'react'
 import '../Navigation/style.css'
 import { Button } from '@mui/material'
 import { AiOutlineMenuFold } from "react-icons/ai";
@@ -8,11 +8,13 @@ import {Link} from 'react-router-dom';
 import { GoRocket } from "react-icons/go";
 import CatageroyPannel from './CatageroyPannel';
 import { getData } from '../../../utils/api';
+import { myContext } from '../../../App';
 const Navigation = () => {
-  const [catData , setCatData] = useState([])
+  const context =useContext(myContext)
+const [catData , setCatData] = useState([])
 const [openCategory, setOpenCategory] = useState(null);
-  const catData1 = Array.isArray(catData) ? catData : [];
-  const [openSubCategory, setOpenSubCategory] = useState(null); // NEW state for 2nd level collapse
+const catData1 = Array.isArray(catData) ? catData : [];
+const [openSubCategory, setOpenSubCategory] = useState(null); // NEW state for 2nd level collapse
 const [open, setOpen] = useState(false);
 const getCategory =  async () => {
     const res = await getData(`/api/category/`).then((res)=>{
@@ -34,14 +36,19 @@ const opencatPan = ()=>{
 }
   return (
     <>
-    <header className='py-2 bg-[#FDFDFD] border-b-2  border-gray-100   '>
+    <header className='navigation py-2 bg-[#FDFDFD] border-b-2  border-gray-100   '>
         <div className="container flex items-center justify-end gap-8   ">
+           {
+            context?.windowWidth > 992 && 
             <div className="col1 w-[20%] ">
                 <Button onClick={opencatPan} className='w-full gap-2 !text-[13px] !text-[#000000cb] !font-bold  ' >
                     <AiOutlineMenuFold className='!font-bold text-[18px]  ' /> Shop by Catagories
                  <FaAngleDown className='font-bold ml-auto text-[13px] ' /></Button>
-            </div>
-            <div className="col2 w-[60%]  ">
+            </div> 
+
+           }
+            
+            <div className="col2 w-[100%] lg:w-[60%]  ">
                 <ul className='flex items-center gap-2 menu ' >
                     <li className='list-none'>
                         <Link to ='/' className='link  transition text-[14px] font-[500] '>
@@ -112,8 +119,8 @@ const opencatPan = ()=>{
                    
                 </ul>
             </div>
-            <div className="col3 w-[20%]  ">
-              <p className='text-[14px] font-[500] text-[#00000085] flex gap-2 items-center    '> <GoRocket className='text-[18px]  ' />Free International Delivery</p>
+            <div className="col3 sm:w-[1px] lg:!w-[20%] hidden lg:block   ">
+              <p className='text-[14px] font-[500] text-[#00000085] flex gap-2 items-center   '> <GoRocket className='text-[18px]  ' />Free International Delivery</p>
             </div>
         </div>
     </header> 

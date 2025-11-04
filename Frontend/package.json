@@ -19,6 +19,7 @@
     "axios": "^1.11.0",
     "firebase": "^12.3.0",
     "framer-motion": "^12.23.24",
+    "lucide-react": "^0.552.0",
     "react": "^19.1.0",
     "react-collapse": "^5.1.1",
     "react-dom": "^19.1.0",
@@ -29,7 +30,7 @@
     "react-range-slider-input": "^3.2.1",
     "react-router-dom": "^7.6.1",
     "styled-components": "^6.1.18",
-    "swiper": "^11.2.8",
+    "swiper": "^11.2.10",
     "tailwindcss": "^4.1.8"
   },
   "devDependencies": {

@@ -643,50 +643,51 @@ if (preview?.length === 0){
        
           <Typography variant="h6" className="font-semibold !mb-2">Media & Images</Typography>
 
-         <div className="flex p-4  items-center justify-center gap-4 w-full   rounded-lg bg-gray-100">
-             <div className="flex items-center justify-center w-[20%] h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 mb-0">
-                    <label
-                      htmlFor="product-image-upload"
-                      className="flex flex-col items-center justify-center w-full h-full"
-                    >
-                      <CloudUploadIcon sx={{ fontSize: 40, color: "text.secondary" }} />
-                      <p className="mt-2 text-sm text-gray-500">Image Upload</p>
-                    </label>
-                    <input
-                      id="product-image-upload"
-                      type="file"
-                      accept="image/*"
-                       className="hidden"
-                      onChange={(e)=>{
-                        onChangeFile(e, "/api/product/uploadImages")
-                      }}
-                      multiple
-                      name="images"
-                      setPreview={setPreview}
-                    />
-                   
-             </div>
-                {/* Preview Selected Image */}
-              <div className="mt-0 p-0  h-48 w-[80%]  flex items-center  rounded-lg overflow-x-scroll overflow-y-hidden ">
-                     {
-                          preview?.length > 0 && preview?.map((image, index)=>{
-                              return(
-          
-                                
-                                   <div className="relative flex gap-1 h-47 w-42 !pt-5" key={index}>
-               <CiCircleRemove className=' bg-[red] rounded-full text-white text-[18px] absolute  left-36' 
-              onClick={()=>{removeImage(image , index)}}
-              />
-              <img
-               src={image}
-              alt="Product Preview"
-              className="w-40 h-46 object-cover rounded-md"
-            />
-              </div>
-                     )})}
-              </div>
-          </div>
+
+ <div className="flex flex-col md:flex-row  p-4 items-center justify-center gap-4 w-full rounded-lg bg-gray-100">
+   {/* Image Upload Section */}
+   <div className="flex items-center justify-center w-full md:w-[20%] h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
+     <label
+       htmlFor="product-image-upload"
+       className="flex flex-col items-center justify-center w-full h-full"
+     >
+       <CloudUploadIcon sx={{ fontSize: 40, color: 'text.secondary' }} />
+       <p className="mt-2 text-sm text-gray-500 text-center">Image Upload</p>
+     </label>
+     <input
+       id="product-image-upload"
+       type="file"
+       accept="image/*"
+       className="hidden"
+       onChange={(e) => onChangeFile(e, "/api/product/uploadImages")}
+       multiple
+       name="images"
+       setPreview={setPreview}
+     />
+   </div>
  
+   {/* Preview Section */}
+   <div className="w-full md:w-[80%] flex items-center gap-2 space-x-4 rounded-lg p-4 h-48 overflow-x-scroll overflow-y-hidden">
+     {preview?.length > 0 &&
+       preview.map((image, index) => (
+         <div className="relative flex gap-1 h-47 w-42 !pt-5" key={index}>
+           <CiCircleRemove
+             className="bg-red-500 rounded-full text-white text-[18px] absolute left-36 cursor-pointer hover:bg-red-600 transition"
+             onClick={() => removeImage(image, index)}
+           />
+           <img
+             src={image}
+             alt="Product Preview"
+             className="w-40 h-46 object-cover rounded-md"
+           />
+         </div>
+       ))}
+   </div>
+ </div>
+
+
+
+
         <div className="flex  justify-between items-center mb-4">
                   <Typography variant="h6" className="font-semibold !mb-2 !mt-6 ">Banner Images</Typography>
 
@@ -699,7 +700,7 @@ if (preview?.length === 0){
                      }}
                    />
                  </div>
-          <div className="flex p-4  items-center justify-center gap-4 w-full   rounded-lg bg-gray-100">
+          {/* <div className="flex p-4  items-center justify-center gap-4 w-full   rounded-lg bg-gray-100">
              <div className="flex items-center justify-center w-[20%] h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 mb-0">
                     <label
                       htmlFor="banner-image-upload"
@@ -722,7 +723,7 @@ if (preview?.length === 0){
                     />
                    
              </div>
-                {/* Preview Selected Image */}
+                
               <div className="mt-0 p-0  h-48 w-[80%]  rounded-lg overflow-x-scroll overflow-y-hidden ">
                      {
                           bannerPreview?.length > 0 && bannerPreview?.map((image, index)=>{
@@ -744,6 +745,53 @@ if (preview?.length === 0){
                              })
                             }
               </div>
+          </div> */}
+
+          <div className="flex flex-col md:flex-row p-4 items-center justify-center gap-4 w-full rounded-lg bg-gray-100">
+            {/* Upload Section */}
+            <div className="flex items-center justify-center w-full md:w-[20%] h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
+              <label
+                htmlFor="banner-image-upload"
+                className="flex flex-col items-center justify-center w-full h-full text-center"
+              >
+                <CloudUploadIcon sx={{ fontSize: 40, color: 'text.secondary' }} />
+                <p className="mt-2 text-sm text-gray-500">Upload Banner</p>
+              </label>
+              <input
+                id="banner-image-upload"
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => onChangeFile2(e, '/api/product/uploadBannerImages')}
+                multiple
+                name="bannerImage"
+                setBannerPreview={setBannerPreview}
+              />
+            </div>
+          
+            {/* Preview Section */}
+            <div className="w-full md:w-[80%] h-48 rounded-lg p-2 flex gap-3 overflow-x-auto overflow-y-hidden">
+              {bannerPreview?.length > 0 &&
+                bannerPreview.map((image, index) => (
+                  <div
+                    key={index}
+                    className="relative flex-shrink-0 h-44 w-40 rounded-md"
+                  >
+                    <button
+                      type="button"
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-[2px] hover:bg-red-600 transition"
+                      onClick={() => removeBannerImages(image, index)}
+                    >
+                      <CiCircleRemove className="text-[18px]" />
+                    </button>
+                    <img
+                      src={image}
+                      alt="Banner Preview"
+                      className="w-full h-full object-cover rounded-md shadow-sm"
+                    />
+                  </div>
+                ))}
+            </div>
           </div>
                  
 

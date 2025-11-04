@@ -84,7 +84,7 @@ if (res?.success) {
 
   return (
    <>
-   <div className="w-[80%] shadow-md !p-5 rounded-md text-[#000000d5]   ">
+   <div className="w-full lg:w-[80%] shadow-md !p-5 rounded-md text-[#000000d5]   ">
        
    <div className="w-full ">
      <h2 className='text-[18px] font-[600]  '>Customer questions & answers</h2>
@@ -103,7 +103,7 @@ if (res?.success) {
               item?.images !== 0 ? 
                 <img src={item?.images}
                  alt=" review img "
-                 className='w-[79px] h-[79px]  object-cover ' />
+                 className='w-[50px] rounded-full h-[50px] lg:w-[79px] lg:h-[79px]  object-cover ' />
                
                 :
                 <img 
@@ -113,17 +113,17 @@ if (res?.success) {
           
        </div>
        <div className="w-[80%]">
-       <h4 className=' text-[16px] font-[600] ' >{item?.name}</h4>
-       <h5 className='font-[550] text-[13px] ' >{item?.createdAt.split("T")[0]}</h5>
-       <p className='!mt-1  '>{item?.review} </p>
+       <h4 className=' text-[13px] lg:text-[16px] font-[600] ' >{item?.name}</h4>
+       <h5 className='font-[550] !text-[11px] lg:text-[13px] ' >{item?.createdAt.split("T")[0]}</h5>
+       <p className='!mt-1 !text-[15px]  '>{item?.review} </p>
        </div>
          </div>
-           <Rating name="size-small" readOnly defaultValue={item?.rating} 
+           <Rating   name="size-small" readOnly defaultValue={item?.rating} 
            onChange={(e, newValue)=>({
             ...review,
             rating: e.target.value,
            })}
-           size="" />
+           size="8" />
    
        </div>
               )

@@ -430,7 +430,7 @@ const ViewCart = () => {
                     <MdClose className="h-5 w-5" />
                   </button>
 
-                  {/* 🖼 Product Image */}
+                  {/*   Product Image */}
                   <div className="w-24 h-24 !mr-4 flex-shrink-0">
                     <img
                       src={item.images}

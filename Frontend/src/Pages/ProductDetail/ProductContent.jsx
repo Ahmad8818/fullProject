@@ -168,19 +168,25 @@ const removeQty = ()=>{
   return (
     <>
     
-     <h1 className=' text-[24px] font-[600] !mb-2 text-[#000000d0]  '>{props.item.name}</h1>
-     <div className="flex items-center gap-3">
+     <h1 className=' text-[20px] lg:text-[24px] font-[600] !mb-2 text-[#000000d0]  '>{props.item.name}</h1>
+     <div className="flex flex-col sm:flex-row md:flex-row lg:flex-row items-start sm:items-center  lg:items-center gap-3">
          <span className=' text-[13px] text-gray-400 '>
           Brand : <span className='font-[500] opacity-75 text-[black] '>{props.item.brand}</span>
          </span>
-            {/* <Rating name="size-small" readOnly defaultValue={props?.item.rating } size="small" /> */}
-         <span className=' text-[13px] cursor-pointer ' onClick={props?.goToReviews}>Review({props?.reviewCount})</span>
+            <Rating name="size-small" readOnly defaultValue={props?.item?.rating } size="small" />
+         <span className=' text-[13px] cursor-pointer  ' onClick={props?.goToReviews}>Review (<span className='text-[#ff5252] font-bold'>{props?.reviewCount} </span>)</span>
          
      </div>
-     <div className="flex items-center gap-5 !mb-0  !mt-4 ">
-          <span className="oldPrice line-through text-gray-500 font-[500] text-[18px] ">{props.item.oldPrice}</span>
+     <div className="flex flex-col sm:flex-row md:flex-row lg:flex-row items-start sm:items-center  lg:items-center   gap-5 !mb-0  !mt-4 ">
+      <div className='flex items-center gap-3'>
+ <span className="oldPrice line-through text-gray-500 font-[500] text-[18px] ">{props.item.oldPrice}</span>
           <span className="Price text-[#ff5252] font-[600]  text-[22px] ">{props.item.price}</span>
-            <span>Available In Stock: <span className='text-[#059c05e8] font-bold text-[15px]  '>{props.item.countInStock}</span></span>
+      </div>
+      <div className='flex items-center gap-3'>
+         <span>Available In Stock: <span className='text-[#059c05e8] font-bold text-[15px]  '>{props.item.countInStock}</span></span>
+      </div>
+         
+           
          
         </div>
         <p className='!mt-3 !pr-10 !mb-5'>
@@ -191,7 +197,7 @@ const removeQty = ()=>{
         {
           props?.item?.proCatRam?.length !== 0 &&
          <div className="flex items-center gap-3 !mb-4">
-          <span className='text-[16px]  text-[#000000ce] '>Ram :</span>
+          <span className='text-[16px]  text-[#000000ce] '>Ram  </span>
 
           <div className="flex items-center gap-1  actions "> 
             {
@@ -222,7 +228,7 @@ const removeQty = ()=>{
         {
           props?.item?.size?.length !==0 &&
          <div className="flex items-center gap-3 !mb-4">
-          <span className='text-[16px]  text-[#000000ce] '>Size :</span>
+          <span className='  text-[16px]  text-[#000000ce] '>Size </span>
           <div className="flex items-center gap-1  actions "> 
             {
              props?.item?.size?.map((item,ind)=>{
@@ -248,7 +254,7 @@ const removeQty = ()=>{
         {
           props?.item?.productWeight?.length !== 0 &&
          <div className="flex items-center gap-3 !mb-4">
-          <span className='text-[16px]  text-[#000000ce] '>Weight :</span>
+          <span className='text-[16px]  text-[#000000ce] '>Weight </span>
           <div className="flex items-center gap-1  actions "> 
             {
              props?.item?.productWeight?.map((item,ind)=>{
@@ -305,11 +311,11 @@ const removeQty = ()=>{
                
         </div>
         
-         <div className="flex items-center gap-4 !mt-8 text-[#000000c5]  ">
-        <span className=' cursor-pointer link flex items-center gap-3 text-[15px] font-[500] '>
+         <div className="flex items-center gap-4 !mt-8 text-[#000000c5] w-full ">
+        <span className=' cursor-pointer link flex items-center gap-3 text-[13px] lg:text-[15px] font-[500] '>
            <FaRegHeart className=' text-[20px] text-[#000000dc] ' /> Add to Wishlist
         </span>
-        <span className=' cursor-pointer link flex items-center gap-3 text-[15px] font-[500] '> 
+        <span className=' cursor-pointer link flex items-center gap-3 text-[13px] lg:text-[15px] font-[500] '> 
           <IoIosGitCompare className=' text-[20px] text-[#000000dc]'/>Add to Compare
         </span>
 
