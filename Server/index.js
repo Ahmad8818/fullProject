@@ -55,11 +55,11 @@ app.use('/api/order',orderRouter)
 
 
 
-connectDb().then(()=>{
-    app.listen(PORT , ()=> {
-        console.log ("server is running  " ,PORT)
-    })
-})
-// connectDb()
-//   .then(() => console.log("  MongoDB Connected"))
-//   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
+// connectDb().then(()=>{
+//     app.listen(PORT , ()=> {
+//         console.log ("server is running  " ,PORT)
+//     })
+// })
+connectDb()
+  .then(() => console.log("  MongoDB Connected"))
+  .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
