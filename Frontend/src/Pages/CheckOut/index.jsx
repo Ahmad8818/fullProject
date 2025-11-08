@@ -236,63 +236,118 @@ setNewAddress(()=>({
 
 
 
-const checkout = (e)=>{
-e.preventDefault();
-// if (typeof window.Razorpay !== "function") {
-//       alert("Razorpay SDK not loaded. Please check your internet or script tag.");
-//       return;
-//     }
-var option = {
-Key:VITE_APP_RAZORPAY_KEY_ID,
-Key_secret:VITE_APP_RAZORPAY_KEY_SECRET,
-amount:parseInt(totalamount *100),
-currency:'PKR',
-order_receipt: 'order _receipt_' + context?.userData?.name,
-name:" send the payment owner name",
-description: 'for testing purpose',
-handler: function(res){
-  const paymentId = res.razorpay_payment_id;
+// const checkout = (e)=>{
+// e.preventDefault();
+// // if (typeof window.Razorpay !== "function") {
+// //       alert("Razorpay SDK not loaded. Please check your internet or script tag.");
+// //       return;
+// //     }
+// var option = {
+// Key:VITE_APP_RAZORPAY_KEY_ID,
+// Key_secret:VITE_APP_RAZORPAY_KEY_SECRET,
+// amount:parseInt(totalamount *100),
+// currency:'PKR',
+// order_receipt: 'order _receipt_' + context?.userData?.name,
+// name:" send the payment owner name",
+// description: 'for testing purpose',
+// handler: function(res){
+//   const paymentId = res.razorpay_payment_id;
+//   const user = context?.userData;
+//   const payload ={
+//     userId:user?._id,
+//     products: context?.cartData,
+//     paymentId:paymentId,
+//     payment_status:"COM[LETED",
+//     delivery_address: selectedAddress,
+//     totalAmt: totalamount,
+//     date: new Date().toLocaleString("en-US",{
+//       month: "short",
+//       day:"2-digit",
+//       year:"numeric"
+//     })
+
+//   };
+//   // postData(`/api/order/create`, payload).then((res)=>{
+//   //   context?.alertBox("success",res?.message);
+//   //   if(res?.error === false){
+//   //     deleteData(`/api/cart/emptyCart/${user?._id}`).then((res)=>{
+//   //       context?.getCartItems();
+//   //     })
+//   //     navigate("/");
+//   //   }else{
+//   //     context?.alertBox("error",res?.message)
+//   //   }
+//   // })
+// },
+// // theme:{color:"#ff5252"},
+// }
+// // var pay = new window.Razorpay(option);
+// // pay.open();
+// }
+
+ 
+
+const checkout = async (e) => {
+  e.preventDefault();
+
+  if (!selectedAddress) {
+    context?.alertBox("error", "Please select or add a delivery address.");
+    return;
+  }
+
+  const cartItems = context?.cartData;
+  if (!cartItems || cartItems.length === 0) {
+    context?.alertBox("error", "Your cart is empty.");
+    return;
+  }
+
   const user = context?.userData;
-  const payload ={
-    userId:user?._id,
-    products: context?.cartData,
-    paymentId:paymentId,
-    payment_status:"COM[LETED",
-    delivery_address: selectedAddress,
-    totalAmt: totalamount,
-    date: new Date().toLocaleString("en-US",{
-      month: "short",
-      day:"2-digit",
-      year:"numeric"
-    })
+  const numericTotal = Number(totalamount.replace(/[^\d.-]/g, ""));
 
+  const payload = {
+    products: {
+      name: `${user?.name || "Customer"}'s Order`,
+      images: cartItems[0]?.images,
+      price: numericTotal,
+    },
   };
-  // postData(`/api/order/create`, payload).then((res)=>{
-  //   context?.alertBox("success",res?.message);
-  //   if(res?.error === false){
-  //     deleteData(`/api/cart/emptyCart/${user?._id}`).then((res)=>{
-  //       context?.getCartItems();
-  //     })
-  //     navigate("/");
-  //   }else{
-  //     context?.alertBox("error",res?.message)
-  //   }
-  // })
-},
-// theme:{color:"#ff5252"},
-}
-// var pay = new window.Razorpay(option);
-// pay.open();
-}
+
+  
+
+  try {
+     localStorage.setItem(
+        "pendingOrder",
+        JSON.stringify({
+          userId: user._id,
+          products: cartItems,
+          paymentId: "", // empty for now
+          payment_status: "paid",
+          delivery_address: selectedAddress,
+          totalAmt: numericTotal,
+          date: new Date(),
+        })
+      );
+    const res = await postData("/api/order/stripe", payload);
+    if (res?.url) {
+      window.location.href = res.url; // redirect to Stripe Checkout
+    } else {
+      context?.alertBox("error", "Failed to start Stripe payment.");
+    }
+  } catch (error) {
+    console.error("Stripe Checkout Error:", error);
+    context?.alertBox("error", "Something went wrong with Stripe checkout.");
+  }
+};
 
 
 
-const handleChange = (e, ind)=>{
-if(e.target.checked){
-  setIsChecked(ind)
-  setSelectedAddress(e.target.value)
-}
-}
+
+// const checkout = (e, ind)=>{
+// if(e.target.checked){
+//   setIsChecked(ind)
+//   setSelectedAddress(e.target.value)
+// }
+// }
 const cashOnDelivery = async (e)=>{
 const user = context?.userData;
 

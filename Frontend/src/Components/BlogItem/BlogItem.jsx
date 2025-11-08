@@ -28,7 +28,7 @@ const BlogItem = ({data}) => {
 <p className="text-gray-700 line-clamp-4">
       {getPlainText(data.description)}
     </p>
- <Link to='/' className=' link text-[14px] font-[400] text-[#000000de] underline flex items-center  gap-1'>
+ <Link to='/BlogData' className=' link text-[14px] font-[400] text-[#000000de] underline flex items-center  gap-1'>
  Read More <IoIosArrowForward  /> </Link>
 </div>
 

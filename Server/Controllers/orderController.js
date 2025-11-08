@@ -1,8 +1,10 @@
+import Stripe from "stripe";
 import orderModel from "../Models/orderModel.js";
 import productModel from "../Models/productModel.js"
 import userModel from "../Models/userModel.js";
-
-
+import dotenv from "dotenv";
+dotenv.config();
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 
 
@@ -426,3 +428,192 @@ success: false,
 });  
   }
 }
+
+
+
+// export const stripePayment = async (req, res)=>{
+// try {
+//   const {products} = req.body
+//   const session = await stripe.checkout.sessions.create({
+//     payment_method_types:["card"],
+//     line_items:[
+//       {
+//         price_data:{
+//           currency:"usd",
+//           product_data:{
+//             name:products.name,
+//             images:[products.images],
+//           },
+//           unit_amount:Math.round(products.price * 100),
+//         } ,
+//         quantity:1,  
+//          }
+//     ],
+//     mode:"payment",
+//     success_url: `${process.env.FRONTEND_URL}/success`,
+//     cancel_url: `${process.env.FRONTEND_URL}/cancel`,
+
+//   })
+// res.json({url:session.url})
+
+
+// } catch (error) {
+//          console.error('totalUserController not find:', error);
+// return res.status(500).json({
+// message: error.message || 'An unexpected error occurred during totalUserController   .',
+// error: true,
+// success: false,
+// });  
+//   }
+// }
+
+// export const stripePayment = async (req, res) => {
+//   try {
+//     const { products, userId, delivery_address } = req.body;
+//     const session = await stripe.checkout.sessions.create({
+//       payment_method_types: ["card"],
+//       line_items: [
+//         {
+//           price_data: {
+//             currency: "usd",
+//             product_data: {
+//               name: products.name,
+//               images: [products.images],
+//             },
+//             unit_amount: products.price * 100,
+//           },
+//           quantity: 1,
+//         },
+//       ],
+//       mode: "payment",
+//       success_url: `${process.env.FRONTEND_URL}/success`,
+//       cancel_url: `${process.env.FRONTEND_URL}/cancel`,
+//        metadata: {
+//     userId:  userId,
+//     products: JSON.stringify(req.body.products),
+//     delivery_address:  delivery_address,
+//   },
+//     });
+//     res.json({ url: session.url });
+//     console.log("✅ Success URL:", `${process.env.FRONTEND_URL}/success`);
+// console.log("✅ Cancel URL:", `${process.env.FRONTEND_URL}/cancel`);
+//   } catch (error) {
+//     console.error("Stripe Payment Error:", error);
+//     return res.status(500).json({
+//       message: error.message || "Unexpected error during Stripe session creation.",
+//       error: true,
+//       success: false,
+//     });
+//   }
+// };
+
+export const stripePayment = async (req, res) => {
+  try {
+    const { products, userId, delivery_address } = req.body;
+
+    // ✅ Ensure images exist
+    const imageUrl =
+      Array.isArray(products.images) && products.images.length > 0
+        ? products.images[0]
+        : "https://via.placeholder.com/200x200?text=No+Image";
+
+    // ✅ Create Stripe session
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      line_items: [
+        {
+          price_data: {
+            currency: "usd",
+            product_data: {
+              name: products.name,
+              images: [imageUrl], // Stripe needs an array of string URLs
+            },
+            unit_amount: Math.round(products.price * 100), // Stripe takes price in cents
+          },
+          quantity: 1,
+        },
+      ],
+      mode: "payment",
+      success_url: `${process.env.FRONTEND_URL}/success`,
+      cancel_url: `${process.env.FRONTEND_URL}/cancel`,
+      metadata: {
+        userId,
+        products: JSON.stringify(products),
+        delivery_address: JSON.stringify(delivery_address),
+      },
+    });
+
+    return res.json({ url: session.url });
+  } catch (error) {
+    console.error("❌ Stripe Payment Error:", error);
+    return res.status(500).json({
+      message:
+        error.message || "Unexpected error during Stripe session creation.",
+      error: true,
+      success: false,
+    });
+  }
+};
+export const stripeWebhook = async (req, res) => {
+  const sig = req.headers["stripe-signature"];
+  let event;
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.rawBody,
+      sig,
+      process.env.STRIPE_WEBHOOK_SECRET
+    );
+  } catch (err) {
+    console.error("  Webhook signature verification failed:", err.message);
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  //   Handle successful payment event
+  if (event.type === "checkout.session.completed") {
+    const session = event.data.object;
+    const metadata = session.metadata;
+
+    try {
+      const userId = metadata.userId;
+      const products = JSON.parse(metadata.products);
+      const delivery_address = JSON.parse(metadata.delivery_address);
+
+      //   Create order in DB
+      let order = new orderModel({
+        userId,
+        products,
+        paymentId: session.payment_intent,
+        payment_status: "paid With Stripe",
+        order_status: "confirm",
+        delivery_address,
+        totalAmt: session.amount_total / 100,
+        invoice_recipt: "Stripe Payment",
+        date: new Date(),
+      });
+
+      order = await order.save();
+
+      // v Update product stock
+      for (let i = 0; i < products.length; i++) {
+        await productModel.findByIdAndUpdate(
+          products[i].productId,
+          {
+            countInStock:
+              parseInt(products[i].countInStock) - parseInt(products[i].quantity),
+          },
+          { new: true }
+        );
+      }
+
+      console.log(" Stripe payment successful. Order created:", order._id);
+    } catch (err) {
+      console.error(" Error saving order from webhook:", err);
+    }
+  }
+
+  res.json({ received: true });
+};
+
+
+ 

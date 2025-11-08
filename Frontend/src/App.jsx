@@ -21,6 +21,9 @@ import ViewCart from './Components/CaartPannel/ViewCart.jsx'
 import MyList from './Pages/MyProfile/MyList.jsx'
 import SearchPage from './Pages/Search/SearchPage.jsx'
 import Order from './Pages/MyProfile/Order.jsx'
+import BlogData from './Components/BlogItem/BlogData.jsx'
+import SuccessOrder from './Pages/CheckOut/SuccessOrder.jsx'
+import CancelOrder from './Pages/CheckOut/CancelOrder.jsx'
 
 const myContext = createContext();
 
@@ -284,6 +287,12 @@ useEffect(()=>{
       <Route path='/address' exact={false} element={<Address/>} ></Route>
       <Route path='/myList' exact={false} element={<MyList/>} ></Route>
       <Route path='/order' exact={false} element={<Order/>} ></Route>
+      <Route path='/blogData' exact={false} element={<BlogData/>} ></Route>
+      <Route path="/success" element={<SuccessOrder />} />
+<Route path="/cancel" element={<CancelOrder />} />
+
+
+
 
       <Route path='/searchPage' exact={false} element={<SearchPage/>} ></Route>
 
