@@ -36,7 +36,9 @@ res.json({
   message: "  server is running on port" + PORT
 })
 })
-
+app.get('/api', (req, res) => {
+  res.json({ message: 'API is working!' });
+});
 app.use('/api/user',userRouter)
 app.use('/api/category',categoryRouter)
 app.use('/api/product',productRouter)
