@@ -54,7 +54,7 @@ const context = useContext(myContext)
             
             </Swiper>
         </div>
-        <div className="zoomContainer w-[85%]  h-auto lg:h-[500px] overflow-hidden rounded-md ">
+        <div className="zoomContainer w-[85%]  h-auto  lg:h-[500px] overflow-hidden rounded-md ">
              <Swiper
              ref={zoomSlideBig}
          slidesPerView={1}

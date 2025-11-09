@@ -12,6 +12,7 @@ const BlogItem = ({data}) => {
     <>
     
     <div className="blogItem group   ">
+      <Link to='/BlogData'>
 <div className="imgWrapper w-full overflow-hidden rounded-md relative cursor-pointer  ">
     <img src={data?.images[0]} alt="blogImage"
      className='w-full h-[30vh] object-cover transition-all group-hover:scale-105  group-hover:rotate-1  ' />
@@ -31,7 +32,7 @@ const BlogItem = ({data}) => {
  <Link to='/BlogData' className=' link text-[14px] font-[400] text-[#000000de] underline flex items-center  gap-1'>
  Read More <IoIosArrowForward  /> </Link>
 </div>
-
+</Link>
     </div>
     </>
   )

@@ -65,13 +65,35 @@ const AddProductPage = ({ onBackClick }) => {
     isFeaturedBanner: false
   });
 
-  const onChangeInput = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  // const onChangeInput = (e) => {
+  //   const { name, value } = e.target;
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     [name]: value,
+  //   }));
+  // };
+const onChangeInput = (e) => {
+  const { name, value } = e.target;
+
+  setFormData((prev) => {
+    const updatedData = { ...prev, [name]: value };
+
+    // Convert to numbers
+    const price = parseFloat(updatedData.price);
+    const oldPrice = parseFloat(updatedData.oldPrice);
+
+    // Only calculate if both are valid numbers
+    if (!isNaN(price) && !isNaN(oldPrice) && oldPrice > 0 && price < oldPrice) {
+      const discount = ((oldPrice - price) / oldPrice) * 100;
+      updatedData.discount = discount.toFixed(2);
+    } else {
+      updatedData.discount = "";
+    }
+
+    return updatedData;
+  });
+};
+
 
   const handleChangeProCat = (e) => {
     const selectedId = e.target.value;
@@ -306,7 +328,11 @@ if (preview?.length === 0){
     setIsLoading(false)
 }
 
-
+if(formData?.price > formData?.oldPrice){
+  context?.alertBox("error","the price is greater then oldPrice ")
+  setIsLoading(false)
+  return false 
+}
 
     // setIsLoading(true)
     console.log(" Submitting Form Data:", formData);
@@ -508,7 +534,7 @@ if (preview?.length === 0){
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
           <TextField
-            label="Product Discount"
+            label="Product Discount (%)"
             variant="outlined"
             type="number"
            name='discount'
@@ -516,7 +542,9 @@ if (preview?.length === 0){
           value={formData.discount}
           onChange={onChangeInput}
             margin="normal"
-            
+            InputProps={{
+    readOnly: true,
+  }}
             sx={{ borderRadius: '8px' }}
           />
           {/*productRams*/}

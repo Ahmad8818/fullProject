@@ -144,15 +144,35 @@ useEffect(() => {
   getAllProductRam();
   getAllProductWeight();
 }, [id]);
-  const onChangeInput = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-      images:preview
-    }));
-  };
+  // const onChangeInput = (e) => {
+  //   const { name, value } = e.target;
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     [name]: value,
+  //     images:preview
+  //   }));
+  // };
+const onChangeInput = (e) => {
+  const { name, value } = e.target;
 
+  setFormData((prev) => {
+    const updatedData = { ...prev, [name]: value };
+
+    // Convert to numbers
+    const price = parseFloat(updatedData.price);
+    const oldPrice = parseFloat(updatedData.oldPrice);
+
+    // Only calculate if both are valid numbers
+    if (!isNaN(price) && !isNaN(oldPrice) && oldPrice > 0 && price < oldPrice) {
+      const discount = ((oldPrice - price) / oldPrice) * 100;
+      updatedData.discount = discount.toFixed(2);
+    } else {
+      updatedData.discount = "";
+    }
+
+    return updatedData;
+  });
+};
   const handleChangeProCat = (e) => {
     const selectedId = e.target.value;
     setProductCategory(selectedId);
@@ -367,7 +387,11 @@ if (preview?.length === 0){
       return false
 }
 
-
+if(formData?.price > formData?.oldPrice){
+  context?.alertBox("error","the price is greater then oldPrice ")
+  setIsLoading(false)
+  return false 
+}
 
     // setIsLoading(true)
     console.log(" Submitting Form Data:", formData);

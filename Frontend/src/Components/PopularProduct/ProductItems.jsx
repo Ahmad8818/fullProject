@@ -214,7 +214,7 @@ return (
   <div
     className='productItems
     w-[160px] sm:w-[180px] md:w-[200px] lg:w-[230px] xl:w-[260px] 2xl:w-[280px]
-    h-[310px] sm:h-[310px] md:h-[320px] lg:h-[410px] xl:h-[450px]
+    h-[310px] sm:h-[340px] md:h-[380px] lg:h-[410px] xl:h-[450px]
     relative rounded-xl shadow-md hover:shadow-lg overflow-hidden 
     !m-2 sm:!m-3 md:!m-4 border border-[rgba(0,0,0,0.1)] bg-white transition-all duration-300'
   >

@@ -4,6 +4,7 @@ import {
   authWithGoogleController,
   deleteAllUser,
   deleteUser,
+  ForgetResetPassword,
   fotgotPassword,
     getAllReview,
     getAllUser,
@@ -34,6 +35,7 @@ userRouter.put('/userAvatar',auth,upload.array('avatar'), userAvatorController)
 userRouter.delete('/deleteImage',auth,removeImageFromCloudnairy)
 userRouter.put('/:id',auth,updateUserDetails)
 userRouter.post('/forgotPassword',fotgotPassword);
+userRouter.post('/forgetResetPassword',ForgetResetPassword);
 userRouter.post('/verifyForgotPasswordOtp',verifyForgotOtp);// ye api check karny ha is my error ha 
 userRouter.post('/resetPassword',resetPassword);
 userRouter.post('/refreshToken',refreshToken);

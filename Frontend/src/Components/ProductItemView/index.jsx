@@ -14,7 +14,7 @@ const ProductItemView = (props) => {
     const context = useContext(myContext);
   
   return (
-    <div className='productItems w-full relative rounded-md shadow-lg bg-[rgba(247,247,247)] hover:shadow-gray-300 
+    <div className='productItems w-full  relative rounded-md shadow-lg bg-[rgba(247,247,247)] hover:shadow-gray-300 
     overflow-hidden !m-4 border-1 border-[rgba(0,0,0,0.1)] flex items-center   flex-col lg:flex-row '>
       <div className="imgWrapper group w-full lg:w-[25%]  relative !overflow-hidden  ">
         <Link to={`productDetail/${props?.item?._id}`}>

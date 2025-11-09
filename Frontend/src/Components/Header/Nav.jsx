@@ -241,7 +241,7 @@ return (
               context?.windowWidth > 992 && 
               <>
                 <li>
-                <Tooltip title="Compare" arrow
+                {/* <Tooltip title="Compare" arrow
                  slotProps={{
                   popper: {
                     modifiers: [
@@ -259,7 +259,7 @@ return (
                       < LuGitCompareArrows  />
                     </StyledBadge>
                   </IconButton>
-                </Tooltip>
+                </Tooltip> */}
 
               </li>
               <li>

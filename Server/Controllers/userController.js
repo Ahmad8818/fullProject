@@ -679,6 +679,67 @@ export const resetPassword = async (req,res) => {
         });
   }
 }
+
+
+export const ForgetResetPassword = async (req, res) => {
+  try {
+    const { email, newPassword, confirmPassword } = req.body;
+
+    //   Validate input
+    if (!email || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "Email, new password, and confirm password are required.",
+      });
+    }
+
+    //   Check user
+    const user = await userModel.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: true,
+        message: "User with this email does not exist.",
+      });
+    }
+
+    //   Confirm passwords match
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "New password and confirm password must match.",
+      });
+    }
+
+    //   Hash new password
+    const salt = await bcryptjs.genSalt(10);
+    const hashedPassword = await bcryptjs.hash(newPassword, salt);
+
+    //   Update user password
+    user.password = hashedPassword;
+    user.signUpWithGoogle = false;  
+    await user.save();
+
+    //   Respond success
+    return res.status(200).json({
+      success: true,
+      error: false,
+      message: "Password has been reset successfully.",
+    });
+  } catch (error) {
+    console.error("Forgot Password Error:", error);
+    return res.status(500).json({
+      success: false,
+      error: true,
+      message: "An internal server error occurred while resetting password.",
+      details: error.message,
+    });
+  }
+};
+
+
 //refresh token
 export const refreshToken = async (req,res) => {
    try {

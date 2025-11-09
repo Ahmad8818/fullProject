@@ -13,7 +13,6 @@ const context = useContext(myContext)
 const navigate = useNavigate()
 const [isLoading, setIsLoding] = useState(false);
 
-    // State to manage form input values
     const [formData, setFormData] = useState({
        
         email: email,
@@ -27,7 +26,6 @@ const [isLoading, setIsLoding] = useState(false);
 
     // State to track focus for each input field
     const [focusedFields, setFocusedFields] = useState({
-       
         email: false,
         newPassword: false,
         confirmPassword: false
@@ -45,19 +43,17 @@ const [isLoading, setIsLoding] = useState(false);
         }));
     };
 const validValue = Object.values(formData).every(el =>el)
-    // Handle input focus
     const handleFocus = (e) => {
         const { name } = e.target;
         setFocusedFields(prev => ({ ...prev, [name]: true }));
     };
 
-    // Handle input blur
     const handleBlur = (e) => {
         const { name } = e.target;
         setFocusedFields(prev => ({ ...prev, [name]: false }));
     };
 
-    // Toggle password visibility
+    //  password visibility
     const togglePasswordVisibility = (field) => {
         let inputRef;
         if (field === 'password') {
@@ -71,8 +67,7 @@ const validValue = Object.values(formData).every(el =>el)
         // Capture current cursor position BEFORE type change
         const currentCursorPos = inputRef.current ? inputRef.current.selectionStart : 0;
 
-        // Use requestAnimationFrame to ensure the DOM update (type change) has occurred
-        // before trying to set the selection range.
+        
         requestAnimationFrame(() => {
             if (inputRef.current) {
                 const input = inputRef.current;
@@ -111,7 +106,7 @@ const validValue = Object.values(formData).every(el =>el)
                  return false
             }
             
-            postData(`/api/user/resetPassword ` ,formData).then((res)=>{
+            postData(`/api/user/forgetResetPassword ` ,formData).then((res)=>{
     
                 console.log(res)
                 localStorage.removeItem("userEmail")

@@ -117,61 +117,145 @@ success: false,
 }
 }
 //create product
-export const createProduct = async (req,res) => {
-    try {
-       const {name,description, images, brand, price,
-         oldPrice, catName, catId, subCatId, subCat,
-         thirdSubCat, thirdSubCatId, countInStock, rating 
-         ,isFeatured, discount, proCatRam, size, isFeaturedBanner, productWeight ,
-         category, bannerImages, bannerTitle
-          } = req.body
-       const product = new productModel({
-        name,
-        description,
-        images:images,
-        isFeaturedBanner,
-        brand,
-        price,
-        oldPrice,
-        category,
-        catName, 
-        catId,
-        subCatId,
-        subCat,
-        thirdSubCat,
-        thirdSubCatId,
-        countInStock,
-        rating ,
-        isFeatured, 
-        discount,
-        proCatRam,
-        size,
-        productWeight,
-        bannerImages,
-        bannerTitle
-       })
-        await product.save();
-       if(!product){
-       return res.status(400).json({
-            message:"product is not found",
-            error:true
-        })
-       }
-       imagesArr= [];
-      res.status(200).json({
-        message:"product Successfully created",
-        error:false,
-        product:product
-    })
+// export const createProduct = async (req,res) => {
+//     try {
+//        const {name,description, images, brand, price,
+//          oldPrice, catName, catId, subCatId, subCat,
+//          thirdSubCat, thirdSubCatId, countInStock, rating 
+//          ,isFeatured, discount, proCatRam, size, isFeaturedBanner, productWeight ,
+//          category, bannerImages, bannerTitle
+//           } = req.body
+//        const product = new productModel({
+//         name,
+//         description,
+//         images:images,
+//         isFeaturedBanner,
+//         brand,
+//         price,
+//         oldPrice,
+//         category,
+//         catName, 
+//         catId,
+//         subCatId,
+//         subCat,
+//         thirdSubCat,
+//         thirdSubCatId,
+//         countInStock,
+//         rating ,
+//         isFeatured, 
+//         discount,
+//         proCatRam,
+//         size,
+//         productWeight,
+//         bannerImages,
+//         bannerTitle
+//        })
+//         await product.save();
+//        if(!product){
+//        return res.status(400).json({
+//             message:"product is not found",
+//             error:true
+//         })
+//        }
+//        imagesArr= [];
+//       res.status(200).json({
+//         message:"product Successfully created",
+//         error:false,
+//         product:product
+//     })
 
-    } catch (error) {
-        console.error("Error cteate Product:", error);
-    res.status(500).json({
-      message: "An internal server error occurred while create the Product.",
-      error: error.message,
-    });
+//     } catch (error) {
+//         console.error("Error cteate Product:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while create the Product.",
+//       error: error.message,
+//     });
+//     }
+// }
+export const createProduct = async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      images,
+      brand,
+      price,
+      oldPrice,
+      catName,
+      catId,
+      subCatId,
+      subCat,
+      thirdSubCat,
+      thirdSubCatId,
+      countInStock,
+      rating,
+      isFeatured,
+      discount, // optional if manually entered
+      proCatRam,
+      size,
+      isFeaturedBanner,
+      productWeight,
+      category,
+      bannerImages,
+      bannerTitle
+    } = req.body;
+
+     
+    let finalDiscount = discount;
+    if (oldPrice && price && oldPrice > 0) {
+      const calculated = ((oldPrice - price) / oldPrice) * 100;
+      finalDiscount = Math.round(calculated);  
     }
-}
+
+    const product = new productModel({
+      name,
+      description,
+      images,
+      brand,
+      price,
+      oldPrice,
+      category,
+      catName,
+      catId,
+      subCatId,
+      subCat,
+      thirdSubCat,
+      thirdSubCatId,
+      countInStock,
+      rating,
+      isFeatured,
+      discount: finalDiscount || 0,  
+      proCatRam,
+      size,
+      isFeaturedBanner,
+      productWeight,
+      bannerImages,
+      bannerTitle
+    });
+
+    await product.save();
+
+    if (!product) {
+      return res.status(400).json({
+        message: "Product could not be created.",
+        error: true
+      });
+    }
+
+    res.status(200).json({
+      message: "  Product created successfully",
+      error: false,
+      product
+    });
+  } catch (error) {
+    console.error("Error creating product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while creating the product.",
+      error: error.message
+    });
+  }
+};
+
 //get all product
 export const getAllProduct = async (req,res) => {
   try {
