@@ -511,13 +511,13 @@ export const stripePayment = async (req, res) => {
   try {
     const { products, userId, delivery_address } = req.body;
 
-    // ✅ Ensure images exist
+    //   Ensure images exist
     const imageUrl =
       Array.isArray(products.images) && products.images.length > 0
         ? products.images[0]
         : "https://via.placeholder.com/200x200?text=No+Image";
 
-    // ✅ Create Stripe session
+    //  Create Stripe session
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: [
@@ -545,7 +545,7 @@ export const stripePayment = async (req, res) => {
 
     return res.json({ url: session.url });
   } catch (error) {
-    console.error("❌ Stripe Payment Error:", error);
+    console.error("  Stripe Payment Error:", error);
     return res.status(500).json({
       message:
         error.message || "Unexpected error during Stripe session creation.",
@@ -554,6 +554,8 @@ export const stripePayment = async (req, res) => {
     });
   }
 };
+
+
 export const stripeWebhook = async (req, res) => {
   const sig = req.headers["stripe-signature"];
   let event;
@@ -594,7 +596,6 @@ export const stripeWebhook = async (req, res) => {
 
       order = await order.save();
 
-      // v Update product stock
       for (let i = 0; i < products.length; i++) {
         await productModel.findByIdAndUpdate(
           products[i].productId,

@@ -1,4 +1,4 @@
-import homeSliderModel from '../Models/HomeSliderModel.js';
+import homeSliderModel from '../Models/homeSliderModel.js';
 import { v2 as cloudinary } from 'cloudinary';
 import fs from 'fs'
 cloudinary.config({
