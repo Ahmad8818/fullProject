@@ -1,5 +1,4 @@
 import dotenv from 'dotenv';
-
 import express from 'express';
 import cors from 'cors';
 dotenv.config();
@@ -20,17 +19,18 @@ import blogRouter from './Routes/blogRoute.js';
 import orderRouter from './Routes/orderRoute.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
-app.get("/favicon.ico", (req, res) => res.status(204).end());
+// app.get("/favicon.ico", (req, res) => res.status(204).end());
 
 app.use(cors());
 app.options('', cors() )
 app.use(cookieParser());
 app.use(express.json());
-app.use(morgan("combined"))
+// app.use(morgan())
+app.use(morgan("combined"));
 app.use(helmet({
     crossOriginResourcePolicy:false
 }))
-
+app.get("/favicon.ico", (req, res) => res.status(204).end());
 app.get("/" , (req , res)=>{
 res.json({
   message: "  server is running on port" + PORT
@@ -60,7 +60,6 @@ connectDb()
   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
 export default app;
   
-
 
 
  

@@ -117,14 +117,14 @@ import {
 
 const productRouter = Router();
 
-// ✅ Upload routes
+//   Upload routes
 productRouter.post('/uploadImages', auth, upload.array('images'), uploadProductImages);
 productRouter.post('/uploadBannerImages', auth, upload.array('bannerImages'), uploadBannerImages);
 
-// ✅ Create product
+//   Create product
 productRouter.post('/createProduct', auth, createProduct);
 
-// ✅ Get products
+//   Get products
 productRouter.get('/getAllProduct', getAllProduct);
 productRouter.get('/getAllProductBYCatId/:id', getAllProductByCatId);
 productRouter.get('/getAllProByCatName', getAllProductByCatName);
@@ -137,11 +137,11 @@ productRouter.get('/getAllProByRating', getAllProductByRating);
 productRouter.get('/getProCount', getProductsCount);
 productRouter.get('/getAllfeaturedPro', getAllFeaturedProduct);
 productRouter.post('/search', proSearchController)
-// ✅ Filters / Sorting
+//   Filters / Sorting
 productRouter.post('/filter', filterProduct);
 productRouter.post('/sortBy', sortBy);
 
-// ✅ Product RAM
+//   Product RAM
 productRouter.post('/createProRam', auth, createProductRam);
 productRouter.put('/updateProRam/:id', auth, updateProductRam);
 productRouter.get('/getAllProRam/get', getAllProductRam);
@@ -149,7 +149,7 @@ productRouter.get('/getProRam/:id', getProductRam);
 productRouter.delete('/deleteProRam/:id', auth, deleteProductRam);
 productRouter.delete('/deleteAllProRam/:id', auth, deleteAllProductRam);
 
-// ✅ Product Weight
+//   Product Weight
 productRouter.post('/createProWeight', auth, createProductWeight);
 productRouter.put('/updateProWeight/:id', auth, updateProductWeight);
 productRouter.get('/getAllProWeight/get', getAllProductWeight);
@@ -157,14 +157,14 @@ productRouter.get('/getProWeight/:id', getProductWeight);
 productRouter.delete('/deleteProWeight/:id', auth, deleteProductWeight);
 productRouter.delete('/deleteAllProWeight/:id', auth, deleteAllProductWeight);
 
-// ✅ Miscellaneous
+//   Miscellaneous
 productRouter.delete('/deleteImage', auth, removeImageFromCloudnairy);
 productRouter.delete('/deleteAllProduct', deleteAllProduct);
 
-// ✅ Update Product
+//   Update Product
 productRouter.put('/updatePro/:id', auth, updateProduct);
 
-// ⚠️ Keep these two **at the very bottom**
+//   Keep these two **at the very bottom**
 productRouter.delete('/:id', deleteProduct);
 productRouter.get('/:id', getSingleProduct);
 

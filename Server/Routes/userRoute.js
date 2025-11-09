@@ -25,7 +25,7 @@ from '../Controllers/userController.js'
 import auth from "../MiddleWare/auth.js";
 import upload from "../MiddleWare/multer.js";
 
-const userRouter =Router()
+const userRouter = Router()
 userRouter.post('/register',registerUserController)
 userRouter.post('/verifyEmail',verifyEmailController)
 userRouter.post('/login',loginUserController)
