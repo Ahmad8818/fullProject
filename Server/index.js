@@ -20,11 +20,13 @@ import blogRouter from './Routes/blogRoute.js';
 import orderRouter from './Routes/orderRoute.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
+app.get("/favicon.ico", (req, res) => res.status(204).end());
+
 app.use(cors());
 app.options('', cors() )
 app.use(cookieParser());
 app.use(express.json());
-app.use(morgan())
+app.use(morgan("combined"))
 app.use(helmet({
     crossOriginResourcePolicy:false
 }))
@@ -56,3 +58,9 @@ app.use('/api/order',orderRouter)
 connectDb()
   .then(() => console.log("  MongoDB Connected"))
   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
+export default app;
+  
+
+
+
+ 
