@@ -63,41 +63,43 @@ var imagesArray = [];
 
 
 
-export const uploadCategoryImages = async (req,res)=>{
+export const uploadCategoryImages = async (req, res) => {
+  try {
+    const files = req.files;
+    if (!files || files.length === 0) {
+      return res.status(400).json({ message: "No files uploaded" });
+    }
 
- try {
-      const files = req.files;
-      if (!files || files.length === 0) {
-        return res.status(400).json({ message: "No files uploaded" });
-      }
+    const uploadedUrls = [];
 
-      const uploadedUrls = [];
-
-      for (const file of files) {
-        const result = await new Promise((resolve, reject) => {
-          cloudinary.uploader.upload_stream({ folder: "slides" }, (err, result) => {
+    for (const file of files) {
+      const result = await new Promise((resolve, reject) => {
+        cloudinary.uploader.upload_stream(
+          { folder: "categories", use_filename: true, unique_filename: false },
+          (err, result) => {
             if (err) reject(err);
             else resolve(result);
-          }).end(file.buffer);
-        });
-
-        uploadedUrls.push(result.secure_url);
-      }
-
-      res.status(200).json({
-        message: "Images uploaded successfully",
-        images: uploadedUrls,
+          }
+        ).end(file.buffer);
       });
-    } catch (error) {
-console.error('image not upload :', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during upload category images  Verification.',
-error: true,
-success: false,
-});
-}
-}
 
+      uploadedUrls.push(result.secure_url);
+    }
+
+    return res.status(200).json({
+      message: "Images uploaded successfully",
+      images: uploadedUrls,
+    });
+
+  } catch (error) {
+    console.error("Image upload error:", error);
+    return res.status(500).json({
+      message: error.message || "Unexpected error during image upload",
+      error: true,
+      success: false,
+    });
+  }
+};
 export const createCategory = async (req,res)=>{
   try {
 const {name, parentId, parentCatName } = req.body;

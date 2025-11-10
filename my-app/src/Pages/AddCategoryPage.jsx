@@ -25,7 +25,7 @@ const AddCategoryPage = ({ onBackClick , category  }) => {
   const navigate = useNavigate()
   const [loading, setIsLoading] = useState(false);
   const [preview,setPreview] =  useState([])
-const [uploading, setuploading] = useState(false)
+const [uploading, setUploading] = useState(false)
 const selectedImages = [];
 
 
@@ -85,15 +85,26 @@ const selectedImages = [];
       images:previewArr
     }))
   };
-const onChangeFile = async (e, apiEndPoint) => {
+ const onChangeFile = async (e) => {
+  const apiEndPoint = "/api/category/uploadCategoryImages"; // fixed route
   try {
     const files = Array.from(e.target.files);
     if (!files.length) return;
 
-    setuploading(true);
+    setUploading(true);
+
+    const validFiles = files.filter(file =>
+      ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)
+    );
+
+    if (validFiles.length === 0) {
+      alert("Please select valid JPG, PNG, or WEBP images.");
+      setUploading(false);
+      return;
+    }
 
     const formData = new FormData();
-    files.forEach(file => formData.append("images", file));
+    validFiles.forEach(file => formData.append("images", file));
 
     const res = await postImages(apiEndPoint, formData);
 
@@ -104,9 +115,11 @@ const onChangeFile = async (e, apiEndPoint) => {
     setUploading(false);
   } catch (err) {
     console.error("Upload failed:", err);
+    alert("Upload failed, please try again.");
     setUploading(false);
   }
 };
+
 
 const removeImage = async (image, index) => {
   try {
@@ -230,15 +243,15 @@ navigate("/categoriesSection")
             /> */}
 
 
-            <input
-  id="dropzone-file"
-  type="file"
-  accept="image/*"
-  className="hidden"
-  multiple
-  name="images"
-  onChange={(e) => onChangeFile(e, "/api/category/uploadCategoryImages")}
-/>
+           <input
+        id="dropzone-file"
+        type="file"
+        accept="image/*"
+        className="hidden"
+        multiple
+        name="images"
+        onChange={onChangeFile}
+      />
 
           </label>
         </div>
