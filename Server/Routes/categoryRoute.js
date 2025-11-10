@@ -4,7 +4,7 @@ import auth from "../MiddleWare/auth.js";
 import {   createCategory, deleteCategory, getCatById, getCategory, getCategoryCount, getSubCategoryCount, removeImageFromCloudnairy, updateCategory, uploadCategoryImages,  } from "../Controllers/categoryController.js";
 const categoryRouter =Router()
 categoryRouter.post('/createCategory',auth, createCategory )
-categoryRouter.post('/uploadCategoryImages',auth,upload.array('images'),uploadCategoryImages)
+categoryRouter.post('/uploadCategoryImages',auth, upload.array('images'),uploadCategoryImages)
 categoryRouter.get('/', getCategory  )
 categoryRouter.get('/getCount', getCategoryCount  )
 categoryRouter.get('/getSubCategoryCount', getSubCategoryCount  )
