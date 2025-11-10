@@ -19,7 +19,6 @@ import blogRouter from './Routes/blogRoute.js';
 import orderRouter from './Routes/orderRoute.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
-// app.get("/favicon.ico", (req, res) => res.status(204).end());
 
 app.use(cors({
   origin: "https://ecamp.vercel.app",
