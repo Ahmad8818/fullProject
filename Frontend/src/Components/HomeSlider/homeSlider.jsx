@@ -4,9 +4,9 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import { Navigation ,Autoplay,FreeMode } from 'swiper/modules';
 import { useEffect } from 'react';
-import { getData } from '../../../../my-app/src/utils/api';
 import { useState } from 'react';
 import { myContext } from '../../App';
+import { getData } from '../../utils/api';
 
 const homeSlider = () => {
    const context = useContext(myContext)
