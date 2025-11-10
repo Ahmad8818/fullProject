@@ -57,25 +57,25 @@ export const uploadImages = async (url , updateData) => {
 
 
  }
-// export const postImages = async (url , formData) => {
-//   const token = localStorage.getItem("accessToken")
-//    const params = {
-//          headers:{
-//         'Authorization': `Bearer ${token}`, // include your api
-//         'Content-Type':'multipart/form-data', //adjust the content type as method
-//       },
-// }
-//      var response;
-//     await  axios.post(apiUrl + url, formData, params).then((res)=>{
-//         response = res;
-//       console.log(response)
+export const postImages = async (url , formData) => {
+  const token = localStorage.getItem("accessToken")
+   const params = {
+         headers:{
+        'Authorization': `Bearer ${token}`, // include your api
+        'Content-Type':'multipart/form-data', //adjust the content type as method
+      },
+}
+     var response;
+    await  axios.post(apiUrl + url, formData, params).then((res)=>{
+        response = res;
+      console.log(response)
 
-//     })
-//      return response;
+    })
+     return response;
 
 
 
-//  }
+ }
  export const editData = async (url , updateData) => {
   const token = localStorage.getItem("accessToken")
    const params = {
@@ -155,23 +155,4 @@ export const uploadImages = async (url , updateData) => {
  }
 
 
-export const postImages = async (url, formData) => {
-  try {
-    const token = localStorage.getItem("accessToken");
-
-    const config = {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "multipart/form-data",
-      },
-    };
-
-    const response = await axios.post(`${apiUrl}${url}`, formData, config);
-    console.log("Upload response:", response.data);
-
-    return response;
-  } catch (error) {
-    console.error("Axios upload error:", error.response || error);
-    throw error; // re-throw so caller can handle
-  }
-};
+ 

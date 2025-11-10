@@ -25,49 +25,49 @@ const AddCategoryPage = ({ onBackClick , category  }) => {
   const navigate = useNavigate()
   const [loading, setIsLoading] = useState(false);
   const [preview,setPreview] =  useState([])
-const [uploading, setUploading] = useState(false)
+const [uploading, setuploading] = useState(false)
 const selectedImages = [];
 
 
-// const onChangeFile = async (e, apiEndPoint) => {
-//   try {
-//     // setPreview([])
-//    const files = e.target.files
-//   setuploading(true)
-// const formData1 = new FormData();
+const onChangeFile = async (e, apiEndPoint) => {
+  try {
+    // setPreview([])
+   const files = e.target.files
+  setuploading(true)
+const formData1 = new FormData();
 
-// for(var i = 0 ; i < files.length; i++){
-//   if(files[i] &&  
-//     (
-//       files[i].type === 'image/jpeg' ||
-//       files[i].type === 'image/jpg' ||
-//       files[i].type === 'image/png' ||
-//       files[i].type === 'image/webp' 
-//     )){
-//       const file = files[i];
-//       selectedImages.push(file)
-//       formData1.append('images', file)
+for(var i = 0 ; i < files.length; i++){
+  if(files[i] &&  
+    (
+      files[i].type === 'image/jpeg' ||
+      files[i].type === 'image/jpg' ||
+      files[i].type === 'image/png' ||
+      files[i].type === 'image/webp' 
+    )){
+      const file = files[i];
+      selectedImages.push(file)
+      formData1.append('images', file)
       
-//       postImages(apiEndPoint, formData1).then((res)=>{
-//         setuploading(false)
-//         // setPreview(res?.data?.images)
-//         if (res?.data?.images?.length > 0) {
-//               setPreview((prev) => [...prev, ...res.data.images]);
-//             }
+      postImages(apiEndPoint, formData1).then((res)=>{
+        setuploading(false)
+        // setPreview(res?.data?.images)
+        if (res?.data?.images?.length > 0) {
+              setPreview((prev) => [...prev, ...res.data.images]);
+            }
         
-//       })
+      })
       
-//     }else{
-//       alertBox("error","please select a valid jpg & png image file ")
-//       setuploading(false)
-//       return false;
+    }else{
+      alertBox("error","please select a valid jpg & png image file ")
+      setuploading(false)
+      return false;
     
-//     }
-// }
-//   } catch (error) {
-//     console.log(error)
-//   }
-// }
+    }
+}
+  } catch (error) {
+    console.log(error)
+  }
+}
   const onChangeInput = (e) =>{
     const {name , value} = e.target
          setFormData((prev)=>{
@@ -85,41 +85,7 @@ const selectedImages = [];
       images:previewArr
     }))
   };
- const onChangeFile = async (e) => {
-  const apiEndPoint = "/api/category/uploadCategoryImages"; // fixed route
-  try {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-
-    setUploading(true);
-
-    const validFiles = files.filter(file =>
-      ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)
-    );
-
-    if (validFiles.length === 0) {
-      alert("Please select valid JPG, PNG, or WEBP images.");
-      setUploading(false);
-      return;
-    }
-
-    const formData = new FormData();
-    validFiles.forEach(file => formData.append("images", file));
-
-    const res = await postImages(apiEndPoint, formData);
-
-    if (res.data?.images?.length > 0) {
-      setPreview(prev => [...prev, ...res.data.images]);
-    }
-
-    setUploading(false);
-  } catch (err) {
-    console.error("Upload failed:", err);
-    alert("Upload failed, please try again.");
-    setUploading(false);
-  }
-};
-
+ 
 
 const removeImage = async (image, index) => {
   try {
@@ -228,7 +194,7 @@ navigate("/categoriesSection")
               </p>
               <p className="text-xs text-gray-500">SVG, PNG, JPG or GIF (MAX. 800x400px)</p>
             </div>
-            {/* <input
+            <input
               id="dropzone-file"
               type="file"
               accept="image/*"
@@ -240,19 +206,10 @@ navigate("/categoriesSection")
                  multiple
                  name="images"
                  setPreview={setPreview}
-            /> */}
+            />
 
 
-           <input
-        id="dropzone-file"
-        type="file"
-        accept="image/*"
-        className="hidden"
-        multiple
-        name="images"
-        onChange={onChangeFile}
-      />
-
+            
           </label>
         </div>
         {/* <CiCircleRemove className=' bg-[red] rounded-full text-white ' /> */}
