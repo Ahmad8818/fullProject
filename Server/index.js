@@ -21,7 +21,9 @@ const PORT = 8000 || process.env.PORT
 const app = express();
 // app.get("/favicon.ico", (req, res) => res.status(204).end());
 
-app.use(cors());
+app.use(cors({
+  origin: "https://ecamp.vercel.app",
+  methods: ["GET", "POST", "PUT", "DELETE"],  credentials: true,}));
 app.options('', cors() )
 app.use(cookieParser());
 app.use(express.json());
