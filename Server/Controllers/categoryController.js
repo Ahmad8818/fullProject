@@ -10,57 +10,97 @@ cloudinary.config({
 })
 // image upload
 var imagesArray = [];
-export const uploadCategoryImages = async (req,res)=>{
 
-try {
 
-imagesArray = [];
+// export const uploadCategoryImages = async (req,res)=>{
 
-const image = req.files;
-if (!image){
-  return res.status(401).json({
-    error:true,
-    message :"image is not find"
-  })
-}
-const options ={
+// try {
 
-use_filename:true,
-unique_filename:false,
-overwrite:false,
+// imagesArray = [];
 
-};
+// const image = req.files;
+// if (!image){
+//   return res.status(401).json({
+//     error:true,
+//     message :"image is not find"
+//   })
+// }
+// const options ={
 
-for(let i=0 ; i<image?.length; i++){
+// use_filename:true,
+// unique_filename:false,
+// overwrite:false,
 
-const img = await cloudinary.uploader.upload(
+// };
 
-image[i].path,
-options,
-function(err,result){
-imagesArray.push(result.secure_url);
-fs.unlinkSync(`uploads/${image[i].filename}`); //req.files[i].filename
-}
-)};
-return res.status(200).json({
+// for(let i=0 ; i<image?.length; i++){
 
-images:imagesArray,
-message : "images upload successfully",
+// const img = await cloudinary.uploader.upload(
 
-});
+// image[i].path,
+// options,
+// function(err,result){
+// imagesArray.push(result.secure_url);
+// fs.unlinkSync(`uploads/${image[i].filename}`); //req.files[i].filename
+// }
+// )};
+// return res.status(200).json({
 
-} catch (error) {
-console.error('image not upload :', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during upload category images  Verification.',
-error: true,
-success: false,
-});
-}
-}
+// images:imagesArray,
+// message : "images upload successfully",
+
+// });
+
+// } catch (error) {
+// console.error('image not upload :', error);
+// return res.status(500).json({
+// message: error.message || 'An unexpected error occurred during upload category images  Verification.',
+// error: true,
+// success: false,
+// });
+// }
+// }
 //category upload
 
+export const uploadCategoryImages = async (req, res) => {
+  try {
+    const imagesArray = [];
+    const images = req.files;
 
+    if (!images || images.length === 0) {
+      return res.status(400).json({
+        error: true,
+        message: "No images found",
+      });
+    }
+
+    // Upload each file from memory buffer to Cloudinary
+    for (const file of images) {
+      const b64 = Buffer.from(file.buffer).toString("base64");
+      const dataURI = `data:${file.mimetype};base64,${b64}`;
+      const result = await cloudinary.uploader.upload(dataURI, {
+        folder: "categories",
+        use_filename: true,
+        unique_filename: false,
+        overwrite: false,
+      });
+      imagesArray.push(result.secure_url);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Images uploaded successfully",
+      images: imagesArray,
+    });
+  } catch (error) {
+    console.error("Image upload error:", error);
+    return res.status(500).json({
+      success: false,
+      error: true,
+      message: error.message || "An unexpected error occurred during upload",
+    });
+  }
+};
 
 
  
