@@ -7,9 +7,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(),],
   build: {
     outDir: 'dist',
-    rollupOptions: {
-      external: [], // ensures all imports are bundled
-    },
-    chunkSizeWarningLimit: 1600, // optional: silences large chunk warnings
+    rollupOptions: { external: [] }, // ensure all deps bundled
   },
 })
