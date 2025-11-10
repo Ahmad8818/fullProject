@@ -12,11 +12,11 @@ import SearchIcon from "@mui/icons-material/Search";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { editData, getData } from "../../../Frontend/src/utils/api";
 import { useContext } from "react";
 import { myContext } from "../App";
 import { useNavigate } from "react-router-dom";
 import { useRef } from "react";
+import { getData ,editData} from "../utils/api";
 
 const OrdersSection = () => {
   const context = useContext(myContext)
