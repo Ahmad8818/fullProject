@@ -188,39 +188,27 @@ const handleEditCategory = (categoryId) => {
             <Route path='/productDetail/:id' exact={false} element={<ProductDetail/>} ></Route>
             <Route path='/productRam' exact={false} element={<AddProductRam/>} ></Route>
             <Route path='/productWeight' exact={false} element={<AddProductWeight/>} ></Route>
-
-
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/categories" element={<CategoryPage />} />
             <Route path="/categoriesSection" element={<CategorySection    alertBox={alertBox} />} />
             <Route path="/categories/add" element={<AddCategoryPage alertBox={alertBox} />} />
-            <Route path="/editCategories/:id" element={<EditCategoryPage />} />
-            
+            <Route path="/editCategories/:id" element={<EditCategoryPage />} />            
             <Route path="/subCategoriesShow" element={<SubCategoryShow />} />
             <Route path="/subcategories" element={<SubCategoryPage  />} />
             <Route path="/subcategories/add" element={<AddSubCategoryPage />} />
             <Route path="/slides" element={<HomeSliderSection />} />
             <Route path="/addHomeSlides" element={<AddHomeSlide />} />
             <Route path="/editHomeSlide/:id" element={<EditHomeSlide />} />
-
             <Route path="/banners" element={<BannerList/>} />
             <Route path="/home-banners/add" element={<AddHomeBanner />} />
             <Route path="/editHomeBanner/:id" element={<EditHomeBanner />} />
-
             <Route path="/bannersV2" element={<BannerListV2/>} />
             <Route path="/home-bannersV2/add" element={<AddHomeBannerV2 />} />
             <Route path="/editHomeBannerV2/:id" element={<EditHomeBannerV2 />} />
             <Route path='/homeBanner/:id' exact={false} element={<BannerShow/>} ></Route>
-
-
-
-
-
             <Route path="/blogs" element={<BlogListPage />} />
             <Route path="/addBlogs" element={<AddBlog />} />
             <Route path="/editBlogs/:id" element={<EditBlog />} />
-
-
             <Route path="/users" element={<UsersPage />} />
             <Route path="/profile" element={<UserProfile userData={userData} alertBox={alertBox} isAuthenticated={isAuthenticated}  />} />
             <Route path="*" element={<Navigate to="/" />} />

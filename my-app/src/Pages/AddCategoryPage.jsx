@@ -234,17 +234,7 @@ navigate("/categoriesSection")
        }
           </div>
 
-        {/* {categoryImage && (
-          <div className="!mt-4 flex items-center space-x-4 border border-gray-200 rounded-lg p-4">
-            <img
-              src={URL.createObjectURL(categoryImage)}
-              alt="Category Preview"
-              className="w-24 h-24 object-cover rounded-md"
-            />
-            <Typography variant="subtitle1">Selected file: {formData.name}</Typography>
-          </div>
-        )} */}
-
+        
         {/* Submit Button */}
         <Button
           type="submit"

@@ -51,75 +51,7 @@ const handleEdit = (sliderId) => {
     navigate(`/editHomeBanner/${sliderId}`);
   };
 
-  // return (
-  //   <section className="bg-white shadow-md !p-6 rounded-lg">
-  //     {/* Header */}
-  //     <div className="flex justify-between items-center !mb-6">
-  //       <h3 className="text-2xl font-semibold text-gray-800">Banners List</h3>
-  //       <Button
-  //         variant="contained"
-  //         startIcon={<AddIcon />}
-  //         onClick={()=> navigate("/home-banners/add")}
-  //         sx={{
-  //           bgcolor: '#2563EB',
-  //           '&:hover': {
-  //             bgcolor: '#1D4ED8',
-  //           },
-  //           py: 1,
-  //           px: 2,
-  //           fontWeight: 'bold',
-  //           borderRadius: '8px',
-  //           boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-  //           textTransform: 'none',
-  //         }}
-        
-  //       >
-  //         Add Home Banner
-  //       </Button>
-  //     </div>
-
-  //     {/* Table */}
-  //     <TableContainer component={Paper} className="shadow-md rounded-lg">
-  //       <Table>
-  //         <TableHead sx={{ backgroundColor: '#F9FAFB' }}>
-  //           <TableRow>
-  //             <TableCell><strong>Image</strong></TableCell>
-  //             <TableCell><strong>Action</strong></TableCell>
-  //           </TableRow>
-  //         </TableHead>
-  //         <TableBody>
-  //           {getBanner.map((slider , ind) => (
-  //             <TableRow key={ind} hover>
-  //               <TableCell>
-  //                 <img
-  //                   src={slider.images}
-  //                   alt={`Slider ${slider.id}`}
-  //                   className="w-48 h-20 object-cover rounded-md transition-transform duration-200 hover:scale-105"
-  //                 />
-  //               </TableCell>
-  //               <TableCell>
-  //                 <IconButton
-  //                   color="primary"
-  //                  onClick={() =>{ handleEdit(slider?._id)} }
-
-  //                 >
-  //                   <EditIcon />
-  //                 </IconButton>
-  //                 <IconButton
-  //                   color="error"
-  //                  onClick={() => handleDelete(slider._id)}
-
-  //                 >
-  //                   <DeleteIcon />
-  //                 </IconButton>
-  //               </TableCell>
-  //             </TableRow>
-  //           ))}
-  //         </TableBody>
-  //       </Table>
-  //     </TableContainer>
-  //   </section>
-  // );
+   
 return (
   <section className="bg-white shadow-md p-4 sm:p-6 rounded-lg w-full">
     {/* Header */}

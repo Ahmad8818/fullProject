@@ -5,7 +5,6 @@ export const postData = async (url, formData) => {
       const response = await fetch(apiUrl + url, {
       method:'post',
       headers:{
-        //'Authorization':`Bearer ${localStorage.getItem("token")}`, // include your api
         'Authorization':`Bearer ${localStorage.getItem("accessToken")}`, // include your api
         'Content-Type':`application/json`, //adjust the content type as method
       },
