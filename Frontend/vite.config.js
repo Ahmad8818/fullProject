@@ -5,7 +5,11 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(),],
-   build: {
-    outDir: 'dist', // ✅ Vercel expects this
+  build: {
+    outDir: 'dist',
+    rollupOptions: {
+      external: [], // ensures all imports are bundled
+    },
+    chunkSizeWarningLimit: 1600, // optional: silences large chunk warnings
   },
 })
