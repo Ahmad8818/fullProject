@@ -20,8 +20,19 @@ import orderRouter from './Routes/orderRoute.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
 // app.get("/favicon.ico", (req, res) => res.status(204).end());
+const allowedOrigins = [
+  'https://ecamp.vercel.app', // replace with your real frontend URL
+  'http://localhost:5173' // for local development
+];
 
-app.use(cors());
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    credentials: true,
+  })
+);
+// app.use(cors());
 app.options('', cors() )
 app.use(cookieParser());
 app.use(express.json());
