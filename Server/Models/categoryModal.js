@@ -5,9 +5,12 @@ const categorySchema = new  mongoose.Schema({
          required :true,
          trim: true
     },
-    images:[{
-         type: String,
-    }],
+    images: [
+    {
+      url: { type: String, required: true },
+      public_id: { type: String, required: true },
+    },
+  ],
     parentCatName:{
          type: String,
     },
