@@ -64,26 +64,34 @@ var imagesArray = [];
 
 export const uploadCategoryImages = async (req, res) => {
   try {
-    const imagesArray = [];
-    const images = req.files;
-
-    if (!images || images.length === 0) {
+    if (!req.files || req.files.length === 0) {
       return res.status(400).json({
+        success: false,
         error: true,
         message: "No images found",
       });
     }
 
-    // Upload each file from memory buffer to Cloudinary
-    for (const file of images) {
-      const b64 = Buffer.from(file.buffer).toString("base64");
-      const dataURI = `data:${file.mimetype};base64,${b64}`;
-      const result = await cloudinary.uploader.upload(dataURI, {
-        folder: "categories",
-        use_filename: true,
-        unique_filename: false,
-        overwrite: false,
+    const imagesArray = [];
+
+    // Upload each file using streamifier (serverless safe)
+    for (const file of req.files) {
+      const result = await new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          {
+            folder: "categories",
+            use_filename: true,
+            unique_filename: false,
+            overwrite: false,
+          },
+          (error, result) => {
+            if (error) return reject(error);
+            resolve(result);
+          }
+        );
+        streamifier.createReadStream(file.buffer).pipe(uploadStream);
       });
+
       imagesArray.push(result.secure_url);
     }
 
@@ -101,7 +109,6 @@ export const uploadCategoryImages = async (req, res) => {
     });
   }
 };
-
 
  
 export const createCategory = async (req,res)=>{
