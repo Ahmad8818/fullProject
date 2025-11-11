@@ -1,21 +1,21 @@
-// import multer from "multer";
-// import fs from 'fs';
-// const storage = multer.diskStorage({
-//     destination: (req, file, cb)=>{
-//         cb(null ,"uploads")
-//     },
-//     filename: (req ,file, cb)=>{
-//         cb(null ,`${Date.now()}_${file.originalname}`);
-//     }
-// })
-// const upload =multer({storage : storage})
-// export default upload
-
-
-
 import multer from "multer";
+import fs from 'fs';
+const storage = multer.diskStorage({
+    destination: (req, file, cb)=>{
+        cb(null ,"uploads")
+    },
+    filename: (req ,file, cb)=>{
+        cb(null ,`${Date.now()}_${file.originalname}`);
+    }
+})
+const upload =multer({storage : storage})
+export default upload
 
-const storage = multer.memoryStorage(); // keep files in memory
-const upload = multer({ storage: storage });
 
-export default upload;
+
+// import multer from "multer";
+
+// const storage = multer.memoryStorage(); // keep files in memory
+// const upload = multer({ storage: storage });
+
+// export default upload;
