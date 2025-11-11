@@ -21,8 +21,10 @@ const PORT = 8000 || process.env.PORT
 const app = express();
 // app.get("/favicon.ico", (req, res) => res.status(204).end());
 const allowedOrigins = [
-  'https://ecamp.vercel.app', // replace with your real frontend URL
-  'http://localhost:5173' // for local development
+  'https://ecamp.vercel.app', //  frontend URL
+ ' https://ecamp-admin.vercel.app',//admin URL
+  'http://localhost:5173', // frontend local development
+  'http://localhost:5173' // admin  local development
 ];
 
 app.use(
