@@ -64,94 +64,45 @@ var imagesArray = [];
 // }
 //category upload
 
-export const uploadCategoryImages = async (req, res) => {
-  try {
-    if (!req.files || req.files.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: true,
-        message: "No images found",
-      });
-    }
 
-    // Upload all files in parallel
-    const uploadPromises = req.files.map(file => {
-      return new Promise((resolve, reject) => {
-        const uploadStream = cloudinary.uploader.upload_stream(
-          {
-            folder: "categories",
-            use_filename: true,
-            unique_filename: true, // ensure no conflicts
-            overwrite: false,
-          },
-          (error, result) => {
-            if (error) return reject(error);
-            resolve(result);
-          }
-        );
-        streamifier.createReadStream(file.buffer).pipe(uploadStream);
-      });
-    });
-
-    const results = await Promise.all(uploadPromises);
-
-    const imagesArray = results.map(r => ({
-      url: r.secure_url,
-      public_id: r.public_id
-    }));
-
-    return res.status(200).json({
-      success: true,
-      message: "Images uploaded successfully",
-      images: imagesArray,
-    });
-  } catch (error) {
-    console.error("Image upload error:", error);
-    return res.status(500).json({
-      success: false,
-      error: true,
-      message: error.message || "An unexpected error occurred during upload",
-    });
-  }
-};
 
 
  
-export const createCategory = async (req,res)=>{
-  try {
-const {name, parentId, parentCatName } = req.body;
+// export const createCategory = async (req,res)=>{
+//   try {
+// const {name, parentId, parentCatName } = req.body;
 
-let category = new categoryModel({
-    name:name,
-    images:imagesArray,
-    parentCatName: parentCatName,
-    parentId:parentId
-})
-if(!category){
-    return res.status(401).json({
-        error:true,
-        success:false,
-        message:"category  not found "
-    })
-}
+// let category = new categoryModel({
+//     name:name,
+//     images:imagesArray,
+//     parentCatName: parentCatName,
+//     parentId:parentId
+// })
+// if(!category){
+//     return res.status(401).json({
+//         error:true,
+//         success:false,
+//         message:"category  not found "
+//     })
+// }
 
-category = await category.save();
-imagesArray= [];
-return res.status(200).json({
-  message:"category created",
-  category:category
-});
+// category = await category.save();
+// imagesArray= [];
+// return res.status(200).json({
+//   message:"category created",
+//   category:category
+// });
 
-  } catch (error) {
-     console.error('images create category  :', error); 
+//   } catch (error) {
+//      console.error('images create category  :', error); 
        
-    return res.status(500).json({
-      message: error.message || 'An unexpected error occurred during  create category  Verification.',
-      error: true,
-      success: false,
-    }); 
-  }
-}
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during  create category  Verification.',
+//       error: true,
+//       success: false,
+//     }); 
+//   }
+// }
 //get all Category
 export const getCategory = async (req,res) => {
   try {
@@ -391,8 +342,92 @@ export const updateCategory = async (req,res) => {
   }
 }
 
+// text Api
+export const createCategory = async (req, res) => {
+  try {
+    const { name, parentId, parentCatName, images } = req.body;
 
+    if (!images || images.length === 0) {
+      return res.status(400).json({
+        error: true,
+        success: false,
+        message: "Images are required",
+      });
+    }
 
+    const category = new categoryModel({
+      name: name,
+      images: images, // use the array sent from frontend
+      parentCatName: parentCatName,
+      parentId: parentId,
+    });
+
+    await category.save();
+
+    return res.status(200).json({
+      message: "Category created",
+      category: category,
+    });
+  } catch (error) {
+    console.error("Create category error:", error);
+    return res.status(500).json({
+      message: error.message || "An unexpected error occurred while creating category",
+      error: true,
+      success: false,
+    });
+  }
+};
+
+export const uploadCategoryImages = async (req, res) => {
+  try {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "No images found",
+      });
+    }
+
+    // Upload all files in parallel
+    const uploadPromises = req.files.map(file => {
+      return new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          {
+            folder: "categories",
+            use_filename: true,
+            unique_filename: true, // ensure no conflicts
+            overwrite: false,
+          },
+          (error, result) => {
+            if (error) return reject(error);
+            resolve(result);
+          }
+        );
+        streamifier.createReadStream(file.buffer).pipe(uploadStream);
+      });
+    });
+
+    const results = await Promise.all(uploadPromises);
+
+    const imagesArray = results.map(r => ({
+      url: r.secure_url,
+      public_id: r.public_id
+    }));
+
+    return res.status(200).json({
+      success: true,
+      message: "Images uploaded successfully",
+      images: imagesArray,
+    });
+  } catch (error) {
+    console.error("Image upload error:", error);
+    return res.status(500).json({
+      success: false,
+      error: true,
+      message: error.message || "An unexpected error occurred during upload",
+    });
+  }
+};
 
 // export const removeImageFromCloudinary = async (req, res) => {
 //   try {
