@@ -347,33 +347,43 @@ export const createCategory = async (req, res) => {
   try {
     const { name, parentId, parentCatName, images } = req.body;
 
+    if (!name || name.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "Category name is required",
+      });
+    }
+
     if (!images || images.length === 0) {
       return res.status(400).json({
-        error: true,
         success: false,
+        error: true,
         message: "Images are required",
       });
     }
 
     const category = new categoryModel({
-      name: name,
-      images: images, // use the array sent from frontend
-      parentCatName: parentCatName,
-      parentId: parentId,
+      name,
+      parentId: parentId || null,
+      parentCatName: parentCatName || null,
+      images, // array of { url, public_id }
     });
 
     await category.save();
 
     return res.status(200).json({
-      message: "Category created",
-      category: category,
+      success: true,
+      error: false,
+      message: "Category created successfully",
+      category,
     });
   } catch (error) {
     console.error("Create category error:", error);
     return res.status(500).json({
-      message: error.message || "An unexpected error occurred while creating category",
-      error: true,
       success: false,
+      error: true,
+      message: error.message || "An unexpected error occurred during category creation",
     });
   }
 };
@@ -388,14 +398,16 @@ export const uploadCategoryImages = async (req, res) => {
       });
     }
 
-    // Upload all files in parallel
-    const uploadPromises = req.files.map(file => {
-      return new Promise((resolve, reject) => {
+    const imagesArray = [];
+
+    // Upload each image using streamifier
+    for (const file of req.files) {
+      const result = await new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
           {
             folder: "categories",
             use_filename: true,
-            unique_filename: true, // ensure no conflicts
+            unique_filename: false,
             overwrite: false,
           },
           (error, result) => {
@@ -405,14 +417,13 @@ export const uploadCategoryImages = async (req, res) => {
         );
         streamifier.createReadStream(file.buffer).pipe(uploadStream);
       });
-    });
 
-    const results = await Promise.all(uploadPromises);
-
-    const imagesArray = results.map(r => ({
-      url: r.secure_url,
-      public_id: r.public_id
-    }));
+      // Save both URL and public_id
+      imagesArray.push({
+        url: result.secure_url,
+        public_id: result.public_id,
+      });
+    }
 
     return res.status(200).json({
       success: true,
@@ -429,50 +440,36 @@ export const uploadCategoryImages = async (req, res) => {
   }
 };
 
-// export const removeImageFromCloudinary = async (req, res) => {
-//   try {
-//     const imageUrl = req.query.img;
+export const removeImageFromCloudinary = async (req, res) => {
+  try {
+    const imageUrl = req.query.img;
+    if (!imageUrl) {
+      return res.status(400).json({ message: "Image URL is missing." });
+    }
 
-//     if (!imageUrl) {
-//       return res.status(400).json({ message: "Image URL is missing." });
-//     }
+    // Extract public_id from URL
+    const publicId = imageUrl.split("/").slice(-1)[0].split(".")[0];
+    const response = await cloudinary.uploader.destroy(publicId);
 
-//     // Remove the base URL and file extension to get full public_id
-//     // Example URL: https://res.cloudinary.com/<cloud_name>/image/upload/v123456/categories/my-image.jpg
-//     const url = new URL(imageUrl);
-//     const pathname = url.pathname; // /image/upload/v123456/categories/my-image.jpg
-
-//     // Remove version part (v123456)
-//     const pathParts = pathname.split('/');
-//     const versionIndex = pathParts.findIndex(p => p.startsWith('v'));
-//     const publicIdParts = pathParts.slice(versionIndex + 1); // ["categories", "my-image.jpg"]
-
-//     // Join folder + filename without extension
-//     let publicId = publicIdParts.join('/');
-//     publicId = publicId.replace(/\.[^/.]+$/, ""); // remove file extension
-
-//     const response = await cloudinary.uploader.destroy(publicId);
-
-//     if (response.result === 'ok') {
-//       return res.status(200).json({
-//         message: 'Image successfully deleted from Cloudinary.',
-//         result: response,
-//       });
-//     } else {
-//       return res.status(404).json({
-//         message: 'Image not found on Cloudinary.',
-//         result: response,
-//       });
-//     }
-
-//   } catch (error) {
-//     console.error('Error deleting image from Cloudinary:', error);
-//     return res.status(500).json({
-//       message: 'An internal server error occurred while deleting the image.',
-//       error: error.message,
-//     });
-//   }
-// };
+    if (response.result === "ok") {
+      return res.status(200).json({
+        message: "Image successfully deleted from Cloudinary.",
+        result: response,
+      });
+    } else {
+      return res.status(404).json({
+        message: "Image not found on Cloudinary.",
+        result: response,
+      });
+    }
+  } catch (error) {
+    console.error("Error deleting image:", error);
+    return res.status(500).json({
+      message: "An internal server error occurred while deleting the image.",
+      error: error.message,
+    });
+  }
+};
 
 
 
