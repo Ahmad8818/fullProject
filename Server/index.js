@@ -22,18 +22,33 @@ const app = express();
 // app.get("/favicon.ico", (req, res) => res.status(204).end());
 const allowedOrigins = [
   'https://ecamp.vercel.app', //  frontend URL
- ' https://ecamp-admin.vercel.app',//admin URL
+  'https://ecamp-admin.vercel.app',//admin URL
   'http://localhost:5173', // frontend local development
   'http://localhost:5173' // admin  local development
 ];
-
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps, curl)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      } else {
+        console.warn('  Blocked by CORS:', origin);
+        return callback(new Error('Not allowed by CORS'));
+      }
+    },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     credentials: true,
   })
 );
+// app.use(
+//   cors({
+//     origin: allowedOrigins,
+//     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+//     credentials: true,
+//   })
+// );
 // app.use(cors());
 app.options('', cors() )
 app.use(cookieParser());
