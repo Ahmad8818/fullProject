@@ -263,44 +263,44 @@ export const getCatById = async (req,res) => {
   }
 }
 //remove image from cloudnairy
-export const removeImageFromCloudnairy = async (req, res) => {
-  try {
-    const imageUrl = req.query.img;
+// export const removeImageFromCloudnairy = async (req, res) => {
+//   try {
+//     const imageUrl = req.query.img;
 
-    // Check if imageUrl is provided
-    if (!imageUrl) {
-      return res.status(400).json({ message: "Image URL is missing." });
-    }
+//     // Check if imageUrl is provided
+//     if (!imageUrl) {
+//       return res.status(400).json({ message: "Image URL is missing." });
+//     }
 
-    // Extract the image public ID from the URL
-    // The public ID is the last part of the URL before the file extension
-    const urlParts = imageUrl.split('/');
-    const publicIdWithExtension = urlParts[urlParts.length - 1];
-    const publicId = publicIdWithExtension.split('.')[0];
+//     // Extract the image public ID from the URL
+//     // The public ID is the last part of the URL before the file extension
+//     const urlParts = imageUrl.split('/');
+//     const publicIdWithExtension = urlParts[urlParts.length - 1];
+//     const publicId = publicIdWithExtension.split('.')[0];
     
-    // Use the public ID to delete the image from Cloudinary
-    const response = await cloudinary.uploader.destroy(publicId);
+//     // Use the public ID to delete the image from Cloudinary
+//     const response = await cloudinary.uploader.destroy(publicId);
 
-    if (response.result === 'ok') {
-      return res.status(200).json({
-        message: 'Image successfully deleted from Cloudinary.',
-        result: response,
-      });
-    } else {
-      return res.status(404).json({
-        message: 'Image not found on Cloudinary.',
-        result: response,
-      });
-    }
+//     if (response.result === 'ok') {
+//       return res.status(200).json({
+//         message: 'Image successfully deleted from Cloudinary.',
+//         result: response,
+//       });
+//     } else {
+//       return res.status(404).json({
+//         message: 'Image not found on Cloudinary.',
+//         result: response,
+//       });
+//     }
 
-  } catch (error) {
-    console.error('Error deleting image from Cloudinary:', error);
-    return res.status(500).json({
-      message: 'An internal server error occurred while deleting the image.',
-      error: error.message,
-    });
-  }
-};
+//   } catch (error) {
+//     console.error('Error deleting image from Cloudinary:', error);
+//     return res.status(500).json({
+//       message: 'An internal server error occurred while deleting the image.',
+//       error: error.message,
+//     });
+//   }
+// };
 
 //delete category and image from cloudnairy
 export const deleteCategory = async (req, res) => {
@@ -389,6 +389,51 @@ export const updateCategory = async (req,res) => {
 
 
 
+
+export const removeImageFromCloudinary = async (req, res) => {
+  try {
+    const imageUrl = req.query.img;
+
+    if (!imageUrl) {
+      return res.status(400).json({ message: "Image URL is missing." });
+    }
+
+    // Remove the base URL and file extension to get full public_id
+    // Example URL: https://res.cloudinary.com/<cloud_name>/image/upload/v123456/categories/my-image.jpg
+    const url = new URL(imageUrl);
+    const pathname = url.pathname; // /image/upload/v123456/categories/my-image.jpg
+
+    // Remove version part (v123456)
+    const pathParts = pathname.split('/');
+    const versionIndex = pathParts.findIndex(p => p.startsWith('v'));
+    const publicIdParts = pathParts.slice(versionIndex + 1); // ["categories", "my-image.jpg"]
+
+    // Join folder + filename without extension
+    let publicId = publicIdParts.join('/');
+    publicId = publicId.replace(/\.[^/.]+$/, ""); // remove file extension
+
+    const response = await cloudinary.uploader.destroy(publicId);
+
+    if (response.result === 'ok') {
+      return res.status(200).json({
+        message: 'Image successfully deleted from Cloudinary.',
+        result: response,
+      });
+    } else {
+      return res.status(404).json({
+        message: 'Image not found on Cloudinary.',
+        result: response,
+      });
+    }
+
+  } catch (error) {
+    console.error('Error deleting image from Cloudinary:', error);
+    return res.status(500).json({
+      message: 'An internal server error occurred while deleting the image.',
+      error: error.message,
+    });
+  }
+};
 
 
 
