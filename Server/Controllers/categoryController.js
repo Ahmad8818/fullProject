@@ -1,5 +1,7 @@
 import categoryModel from "../Models/categoryModal.js";
 import { v2 as cloudinary } from 'cloudinary';
+import streamifier from "streamifier";
+
 import fs from 'fs'
 cloudinary.config({
   cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
