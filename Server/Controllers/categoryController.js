@@ -74,16 +74,14 @@ export const uploadCategoryImages = async (req, res) => {
       });
     }
 
-    const imagesArray = [];
-
-    // Upload each file using streamifier (serverless safe)
-    for (const file of req.files) {
-      const result = await new Promise((resolve, reject) => {
+    // Upload all files in parallel
+    const uploadPromises = req.files.map(file => {
+      return new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
           {
             folder: "categories",
             use_filename: true,
-            unique_filename: false,
+            unique_filename: true, // ensure no conflicts
             overwrite: false,
           },
           (error, result) => {
@@ -93,9 +91,14 @@ export const uploadCategoryImages = async (req, res) => {
         );
         streamifier.createReadStream(file.buffer).pipe(uploadStream);
       });
+    });
 
-      imagesArray.push(result.secure_url);
-    }
+    const results = await Promise.all(uploadPromises);
+
+    const imagesArray = results.map(r => ({
+      url: r.secure_url,
+      public_id: r.public_id
+    }));
 
     return res.status(200).json({
       success: true,
@@ -111,6 +114,7 @@ export const uploadCategoryImages = async (req, res) => {
     });
   }
 };
+
 
  
 export const createCategory = async (req,res)=>{
