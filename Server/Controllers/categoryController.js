@@ -1,17 +1,17 @@
-import categoryModel from "../Models/categoryModal.js";
-import { v2 as cloudinary } from 'cloudinary';
-import streamifier from "streamifier";
+// import categoryModel from "../Models/categoryModal.js";
+// import { v2 as cloudinary } from 'cloudinary';
+// import streamifier from "streamifier";
 
-import fs from 'fs'
-cloudinary.config({
-  cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
-  api_key: process.env.CLOUDNAIRY_CONFIG_API_KEY,
-  api_secret: process.env.CLOUDNAIRY_CONFIG_API_SECRET,
-  secure:true
+// import fs from 'fs'
+// cloudinary.config({
+//   cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
+//   api_key: process.env.CLOUDNAIRY_CONFIG_API_KEY,
+//   api_secret: process.env.CLOUDNAIRY_CONFIG_API_SECRET,
+//   secure:true
 
-})
-// image upload
-var imagesArray = [];
+// })
+// // image upload
+// var imagesArray = [];
 
 
 // export const uploadCategoryImages = async (req,res)=>{
@@ -62,11 +62,8 @@ var imagesArray = [];
 // });
 // }
 // }
-//category upload
 
-
-
-
+// //category upload
  
 // export const createCategory = async (req,res)=>{
 //   try {
@@ -103,7 +100,7 @@ var imagesArray = [];
 //     }); 
 //   }
 // }
-//get all Category
+// //get all Category
 // export const getCategory = async (req,res) => {
 //   try {
 //     const categories = await categoryModel.find();
@@ -135,382 +132,465 @@ var imagesArray = [];
 //     }); 
 //   }
 // }
-//get category Count
-export const getCategoryCount = async (req,res) => {
-  try {
-    const categoryCount = await categoryModel.countDocuments({parentId:undefined});
- if (!categoryCount){
-  res.status(500).json({
-    success:false,
-    error:true
-  })
- }else{
-  res.send({
-    categoryCount:categoryCount
-  })
- }
-  } catch (error) {
-    console.error('get category Count  :', error); 
+// //get category Count
+// export const getCategoryCount = async (req,res) => {
+//   try {
+//     const categoryCount = await categoryModel.countDocuments({parentId:undefined});
+//  if (!categoryCount){
+//   res.status(500).json({
+//     success:false,
+//     error:true
+//   })
+//  }else{
+//   res.send({
+//     categoryCount:categoryCount
+//   })
+//  }
+//   } catch (error) {
+//     console.error('get category Count  :', error); 
        
-    return res.status(500).json({
-      message: error.message || 'An unexpected error occurred during  get category Count  .',
-      error: true,
-      success: false,
-    }); 
-  }
-}
-//get Subcategory Count
-export const getSubCategoryCount = async (req,res) => {
-  try {
-    const categoryCount = await categoryModel.find()
- if (!categoryCount){
-  res.status(500).json({
-    success:false,
-    error:true
-  })
- }else{
-  const subCatList = [];
-  for(let cat of categoryCount){
-    if(cat.parentId !== undefined){
-      subCatList.push(cat);
-    }
-  }
-    res.send({
-    subCatList :subCatList.length
-  })
- }
-  } catch (error) {
-    console.error('get Subcategory Count  :', error); 
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during  get category Count  .',
+//       error: true,
+//       success: false,
+//     }); 
+//   }
+// }
+// //get Subcategory Count
+// export const getSubCategoryCount = async (req,res) => {
+//   try {
+//     const categoryCount = await categoryModel.find()
+//  if (!categoryCount){
+//   res.status(500).json({
+//     success:false,
+//     error:true
+//   })
+//  }else{
+//   const subCatList = [];
+//   for(let cat of categoryCount){
+//     if(cat.parentId !== undefined){
+//       subCatList.push(cat);
+//     }
+//   }
+//     res.send({
+//     subCatList :subCatList.length
+//   })
+//  }
+//   } catch (error) {
+//     console.error('get Subcategory Count  :', error); 
        
-    return res.status(500).json({
-      message: error.message || 'An unexpected error occurred during  get Subcategory Count  .',
-      error: true,
-      success: false,
-    }); 
-  }
-}
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during  get Subcategory Count  .',
+//       error: true,
+//       success: false,
+//     }); 
+//   }
+// }
 
-//get Single category
-export const getCatById = async (req,res) => {
-  try {
-    const category = await categoryModel.findById(req.params.id);
+// //get Single category
+// export const getCatById = async (req,res) => {
+//   try {
+//     const category = await categoryModel.findById(req.params.id);
      
- if (!category){
-  res.status(500).json({
-    message: " the Category with the given id was not found",
-    success:false,
-    error:true
-  })
- }  
-  return res.status(200).json({
-      message:   'the Category with the given id  found  .',
-      error: false,
-      success: true,
-      data:category
-    }); 
-  } catch (error) {
+//  if (!category){
+//   res.status(500).json({
+//     message: " the Category with the given id was not found",
+//     success:false,
+//     error:true
+//   })
+//  }  
+//   return res.status(200).json({
+//       message:   'the Category with the given id  found  .',
+//       error: false,
+//       success: true,
+//       data:category
+//     }); 
+//   } catch (error) {
    
-    return res.status(500).json({
-      message: error.message || 'An unexpected error occurred during  get category Count  .',
-      error: true,
-      success: false,
-    }); 
-  }
-}
-//remove image from cloudnairy
-export const removeImageFromCloudnairy = async (req, res) => {
-  try {
-    const imageUrl = req.query.img;
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during  get category Count  .',
+//       error: true,
+//       success: false,
+//     }); 
+//   }
+// }
+// //remove image from cloudnairy
+// export const removeImageFromCloudnairy = async (req, res) => {
+//   try {
+//     const imageUrl = req.query.img;
 
-    // Check if imageUrl is provided
-    if (!imageUrl) {
-      return res.status(400).json({ message: "Image URL is missing." });
-    }
+//     // Check if imageUrl is provided
+//     if (!imageUrl) {
+//       return res.status(400).json({ message: "Image URL is missing." });
+//     }
 
-    // Extract the image public ID from the URL
-    // The public ID is the last part of the URL before the file extension
-    const urlParts = imageUrl.split('/');
-    const publicIdWithExtension = urlParts[urlParts.length - 1];
-    const publicId = publicIdWithExtension.split('.')[0];
+//     // Extract the image public ID from the URL
+//     // The public ID is the last part of the URL before the file extension
+//     const urlParts = imageUrl.split('/');
+//     const publicIdWithExtension = urlParts[urlParts.length - 1];
+//     const publicId = publicIdWithExtension.split('.')[0];
     
-    // Use the public ID to delete the image from Cloudinary
-    const response = await cloudinary.uploader.destroy(publicId);
+//     // Use the public ID to delete the image from Cloudinary
+//     const response = await cloudinary.uploader.destroy(publicId);
 
-    if (response.result === 'ok') {
-      return res.status(200).json({
-        message: 'Image successfully deleted from Cloudinary.',
-        result: response,
-      });
-    } else {
-      return res.status(404).json({
-        message: 'Image not found on Cloudinary.',
-        result: response,
-      });
-    }
+//     if (response.result === 'ok') {
+//       return res.status(200).json({
+//         message: 'Image successfully deleted from Cloudinary.',
+//         result: response,
+//       });
+//     } else {
+//       return res.status(404).json({
+//         message: 'Image not found on Cloudinary.',
+//         result: response,
+//       });
+//     }
 
-  } catch (error) {
-    console.error('Error deleting image from Cloudinary:', error);
-    return res.status(500).json({
-      message: 'An internal server error occurred while deleting the image.',
-      error: error.message,
-    });
-  }
-};
+//   } catch (error) {
+//     console.error('Error deleting image from Cloudinary:', error);
+//     return res.status(500).json({
+//       message: 'An internal server error occurred while deleting the image.',
+//       error: error.message,
+//     });
+//   }
+// };
 
-//delete category and image from cloudnairy
-export const deleteCategory = async (req, res) => {
-  try {
-    const category = await categoryModel.findById(req.params.id);
+// //delete category and image from cloudnairy
+// export const deleteCategory = async (req, res) => {
+//   try {
+//     const category = await categoryModel.findById(req.params.id);
 
-    if (!category) {
-      return res.status(404).json({
-        message: "Category not found",
-        success: false,
-      });
-    }
+//     if (!category) {
+//       return res.status(404).json({
+//         message: "Category not found",
+//         success: false,
+//       });
+//     }
 
-    //  Delete category images (Cloudinary)
-    if (category.images && category.images.length > 0) {
-      for (const imgUrl of category.images) {
-        const urlArr = imgUrl.split("/");
-        const image = urlArr[urlArr.length - 1];
-        const imageName = image.split(".")[0];
+//     //  Delete category images (Cloudinary)
+//     if (category.images && category.images.length > 0) {
+//       for (const imgUrl of category.images) {
+//         const urlArr = imgUrl.split("/");
+//         const image = urlArr[urlArr.length - 1];
+//         const imageName = image.split(".")[0];
 
-        await cloudinary.uploader.destroy(imageName);
-      }
-    }
+//         await cloudinary.uploader.destroy(imageName);
+//       }
+//     }
 
-    //  Delete subcategories
-    const subCategories = await categoryModel.find({ parentId: req.params.id });
-    for (const subCat of subCategories) {
-      const thirdSubCategories = await categoryModel.find({ parentId: subCat._id });
+//     //  Delete subcategories
+//     const subCategories = await categoryModel.find({ parentId: req.params.id });
+//     for (const subCat of subCategories) {
+//       const thirdSubCategories = await categoryModel.find({ parentId: subCat._id });
 
-      // Delete third-level subcategories
-      for (const thirdSubCat of thirdSubCategories) {
-        await categoryModel.findByIdAndDelete(thirdSubCat._id);
-      }
+//       // Delete third-level subcategories
+//       for (const thirdSubCat of thirdSubCategories) {
+//         await categoryModel.findByIdAndDelete(thirdSubCat._id);
+//       }
 
-      // Delete subcategory
-      await categoryModel.findByIdAndDelete(subCat._id);
-    }
+//       // Delete subcategory
+//       await categoryModel.findByIdAndDelete(subCat._id);
+//     }
 
-    await categoryModel.findByIdAndDelete(req.params.id);
+//     await categoryModel.findByIdAndDelete(req.params.id);
 
-    res.status(200).json({
-      success: true,
-      message: "Category and related subcategories deleted successfully",
-    });
-  } catch (error) {
-    console.error("Error deleting category:", error);
-    res.status(500).json({
-      message: "An internal server error occurred while deleting the category.",
-      error: error.message,
-    });
-  }
-};
-//update category
-export const updateCategory = async (req,res) => {
-  try {
-      const {name, images, parentId, parentCatName} = req.body
-  const category =await categoryModel.findByIdAndUpdate(
-    req.params.id,{
-      name:name,
-      images:imagesArray.length>0 ? imagesArray[0]: images,
-      parentId:parentId,
-      parentCatName:parentCatName
-    },
-    { new: true }
-  );
-  if(!category){
-    return res.status(401).json({
-    message:"category can't be Updated",
-    success:false
-    })
-  }
-  imagesArray = [];
-  return res.status(200).json({
-    message:"category can be Updated",
-    success:true,
-    category:category
-  })
-}catch (error) {
-    console.error("Error update category:", error);
-    res.status(500).json({
-      message: "An internal server error occurred while updating the category.",
-      error: error.message,
-    });
-  }
-}
+//     res.status(200).json({
+//       success: true,
+//       message: "Category and related subcategories deleted successfully",
+//     });
+//   } catch (error) {
+//     console.error("Error deleting category:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while deleting the category.",
+//       error: error.message,
+//     });
+//   }
+// };
+// //update category
+// export const updateCategory = async (req,res) => {
+//   try {
+//       const {name, images, parentId, parentCatName} = req.body
+//   const category =await categoryModel.findByIdAndUpdate(
+//     req.params.id,{
+//       name:name,
+//       images:imagesArray.length>0 ? imagesArray[0]: images,
+//       parentId:parentId,
+//       parentCatName:parentCatName
+//     },
+//     { new: true }
+//   );
+//   if(!category){
+//     return res.status(401).json({
+//     message:"category can't be Updated",
+//     success:false
+//     })
+//   }
+//   imagesArray = [];
+//   return res.status(200).json({
+//     message:"category can be Updated",
+//     success:true,
+//     category:category
+//   })
+// }catch (error) {
+//     console.error("Error update category:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while updating the category.",
+//       error: error.message,
+//     });
+//   }
+// }
 
-// text Api
-export const createCategory = async (req, res) => {
-  try {
-    const { name, parentId, parentCatName, images } = req.body;
-
-    if (!name || name.trim() === '') {
-      return res.status(400).json({
-        success: false,
-        error: true,
-        message: 'Category name is required',
-      });
-    }
-
-    if (!images || images.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: true,
-        message: 'Images are required',
-      });
-    }
-
-    const category = new categoryModel({
-      name,
-      parentId: parentId || null,
-      parentCatName: parentCatName || null,
-      images, // array of { url, public_id }
-    });
-
-    await category.save();
-
-    return res.status(200).json({
-      success: true,
-      error: false,
-      message: 'Category created successfully',
-      category,
-    });
-  } catch (error) {
-    console.error('Create category error:', error);
-    return res.status(500).json({
-      success: false,
-      error: true,
-      message: error.message || 'An unexpected error occurred during category creation',
-    });
-  }
-};
+ 
 
 
+
+
+import categoryModel from "../Models/categoryModal.js";
+import { v2 as cloudinary } from 'cloudinary';
+import streamifier from "streamifier";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
+  api_key: process.env.CLOUDNAIRY_CONFIG_API_KEY,
+  api_secret: process.env.CLOUDNAIRY_CONFIG_API_SECRET,
+  secure: true
+});
+
+/**
+ * Upload category images (memory -> Cloudinary)
+ * Requires multer memory storage middleware
+ */
 export const uploadCategoryImages = async (req, res) => {
   try {
-    if (!req.files || req.files.length === 0) {
+    const files = req.files;
+    if (!files || files.length === 0) {
       return res.status(400).json({
-        success: false,
         error: true,
-        message: 'No images found',
+        message: "No images found"
       });
     }
 
-    const imagesArray = [];
-
-    for (const file of req.files) {
-      const result = await new Promise((resolve, reject) => {
+    const uploadPromises = files.map(file => {
+      return new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
-          {
-            folder: 'categories',
-            use_filename: true,
-            unique_filename: false,
-            overwrite: false,
-          },
-          (error, result) => {
-            if (error) return reject(error);
-            resolve(result);
+          { folder: "categories", use_filename: true, unique_filename: false, overwrite: false },
+          (err, result) => {
+            if (err) return reject(err);
+            resolve(result.secure_url);
           }
         );
         streamifier.createReadStream(file.buffer).pipe(uploadStream);
       });
+    });
 
-      imagesArray.push({
-        url: result.secure_url,
-        public_id: result.public_id,
-      });
-    }
+    const uploadedImages = await Promise.all(uploadPromises);
 
     return res.status(200).json({
       success: true,
-      message: 'Images uploaded successfully',
-      images: imagesArray,
+      images: uploadedImages,
+      message: "Images uploaded successfully"
     });
   } catch (error) {
-    console.error('Image upload error:', error);
+    console.error("uploadCategoryImages error:", error);
     return res.status(500).json({
       success: false,
-      error: true,
-      message: error.message || 'An unexpected error occurred during upload',
+      message: error.message || "Failed to upload images"
     });
   }
 };
 
-export const removeImageFromCloudinary = async (req, res) => {
+/**
+ * Create category
+ * images[] must be provided in the request body (URLs from uploadCategoryImages)
+ */
+export const createCategory = async (req, res) => {
   try {
-    const imageUrl = req.query.img;
+    const { name, parentId, parentCatName, images = [] } = req.body;
 
-    if (!imageUrl) {
-      return res.status(400).json({ message: 'Image URL is missing.' });
-    }
+    const category = new categoryModel({
+      name,
+      images,
+      parentId,
+      parentCatName
+    });
 
-    // Extract public_id from URL
-    const publicId = imageUrl.split('/').slice(-1)[0].split('.')[0];
+    const savedCategory = await category.save();
 
-    const response = await cloudinary.uploader.destroy(publicId);
-
-    if (response.result === 'ok') {
-      return res.status(200).json({
-        message: 'Image successfully deleted from Cloudinary.',
-        result: response,
-      });
-    } else {
-      return res.status(404).json({
-        message: 'Image not found on Cloudinary.',
-        result: response,
-      });
-    }
+    return res.status(201).json({
+      success: true,
+      category: savedCategory,
+      message: "Category created successfully"
+    });
   } catch (error) {
-    console.error('Error deleting image from Cloudinary:', error);
+    console.error("createCategory error:", error);
     return res.status(500).json({
-      message: 'An internal server error occurred while deleting the image.',
-      error: error.message,
+      success: false,
+      message: error.message || "Failed to create category"
     });
   }
 };
 
+/**
+ * Get all categories in tree structure
+ */
 export const getCategory = async (req, res) => {
   try {
-    const categories = await categoryModel.find().lean(); // use lean() for plain JS objects
+    const categories = await categoryModel.find();
 
-    // Map categories by _id for easy parent-child linking
     const categoryMap = {};
-    categories.forEach((cat) => {
-      categoryMap[cat._id] = { ...cat, children: [] };
+    categories.forEach(cat => {
+      categoryMap[cat._id] = { ...cat._doc, children: [] };
     });
 
     const rootCategories = [];
-
-    categories.forEach((cat) => {
+    categories.forEach(cat => {
       if (cat.parentId) {
-        // If category has parent, push into parent's children
-        if (categoryMap[cat.parentId]) {
-          categoryMap[cat.parentId].children.push(categoryMap[cat._id]);
-        }
+        categoryMap[cat.parentId]?.children.push(categoryMap[cat._id]);
       } else {
-        // Root category
         rootCategories.push(categoryMap[cat._id]);
       }
     });
 
     return res.status(200).json({
       success: true,
-      error: false,
-      message: "Categories fetched successfully",
       data: rootCategories,
+      message: "Categories fetched successfully"
     });
   } catch (error) {
-    console.error("Get category error:", error);
+    console.error("getCategory error:", error);
     return res.status(500).json({
       success: false,
-      error: true,
-      message: error.message || "An unexpected error occurred while fetching categories",
+      message: error.message || "Failed to fetch categories"
     });
   }
 };
+
+/**
+ * Get category count
+ */
+export const getCategoryCount = async (req, res) => {
+  try {
+    const count = await categoryModel.countDocuments({ parentId: undefined });
+    return res.status(200).json({ categoryCount: count });
+  } catch (error) {
+    console.error("getCategoryCount error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to count categories"
+    });
+  }
+};
+
+/**
+ * Get subcategory count
+ */
+export const getSubCategoryCount = async (req, res) => {
+  try {
+    const categories = await categoryModel.find({ parentId: { $ne: undefined } });
+    return res.status(200).json({ subCatList: categories.length });
+  } catch (error) {
+    console.error("getSubCategoryCount error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to count subcategories"
+    });
+  }
+};
+
+/**
+ * Get single category by ID
+ */
+export const getCatById = async (req, res) => {
+  try {
+    const category = await categoryModel.findById(req.params.id);
+    if (!category) return res.status(404).json({ success: false, message: "Category not found" });
+
+    return res.status(200).json({ success: true, data: category });
+  } catch (error) {
+    console.error("getCatById error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * Remove image from Cloudinary
+ */
+export const removeImageFromCloudnairy = async (req, res) => {
+  try {
+    const imageUrl = req.query.img;
+    if (!imageUrl) return res.status(400).json({ success: false, message: "Image URL missing" });
+
+    const publicId = imageUrl.split("/").pop().split(".")[0];
+    const response = await cloudinary.uploader.destroy(publicId);
+
+    return res.status(200).json({ success: true, message: "Image deleted", result: response });
+  } catch (error) {
+    console.error("removeImageFromCloudnairy error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * Delete category and related subcategories + images
+ */
+export const deleteCategory = async (req, res) => {
+  try {
+    const category = await categoryModel.findById(req.params.id);
+    if (!category) return res.status(404).json({ success: false, message: "Category not found" });
+
+    // Delete images from Cloudinary
+    if (category.images?.length > 0) {
+      for (const img of category.images) {
+        const publicId = img.split("/").pop().split(".")[0];
+        await cloudinary.uploader.destroy(publicId);
+      }
+    }
+
+    // Delete subcategories (level 2 and 3)
+    const subCategories = await categoryModel.find({ parentId: req.params.id });
+    for (const subCat of subCategories) {
+      const thirdLevel = await categoryModel.find({ parentId: subCat._id });
+      for (const thirdCat of thirdLevel) {
+        await categoryModel.findByIdAndDelete(thirdCat._id);
+      }
+      await categoryModel.findByIdAndDelete(subCat._id);
+    }
+
+    await categoryModel.findByIdAndDelete(req.params.id);
+
+    return res.status(200).json({ success: true, message: "Category and subcategories deleted" });
+  } catch (error) {
+    console.error("deleteCategory error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * Update category
+ * images[] should come from request body (URLs from uploadCategoryImages)
+ */
+export const updateCategory = async (req, res) => {
+  try {
+    const { name, parentId, parentCatName, images = [] } = req.body;
+
+    const category = await categoryModel.findByIdAndUpdate(
+      req.params.id,
+      { name, parentId, parentCatName, images },
+      { new: true }
+    );
+
+    if (!category) return res.status(404).json({ success: false, message: "Category not found" });
+
+    return res.status(200).json({ success: true, message: "Category updated", category });
+  } catch (error) {
+    console.error("updateCategory error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+
 
 
 
