@@ -307,57 +307,109 @@ let imagesArray = [];
 /* ==========================================================
    ✅ Upload Home Banner Images (Vercel-Compatible)
 ========================================================== */
+// export const uploadHomeBannerImages = async (req, res) => {
+//   upload.array("image")(req, res, async (err) => {
+//     if (err) {
+//       return res.status(400).json({ error: true, message: "File upload error" });
+//     }
+
+//     try {
+//       imagesArray = [];
+//       const files = req.files;
+
+//       if (!files || files.length === 0) {
+//         return res.status(400).json({ error: true, message: "No image files found" });
+//       }
+
+//       const uploadPromises = files.map((file) => {
+//         return new Promise((resolve, reject) => {
+//           const stream = cloudinary.uploader.upload_stream(
+//             {
+//               folder: "homeBanner",
+//               use_filename: true,
+//               unique_filename: true,
+//               overwrite: false,
+//             },
+//             (error, result) => {
+//               if (error) reject(error);
+//               else resolve(result.secure_url);
+//             }
+//           );
+//           streamifier.createReadStream(file.buffer).pipe(stream);
+//         });
+//       });
+
+//       const uploadedImages = await Promise.all(uploadPromises);
+//       imagesArray = uploadedImages;
+
+//       return res.status(200).json({
+//         success: true,
+//         images: uploadedImages,
+//         message: "Images uploaded successfully",
+//       });
+//     } catch (error) {
+//       console.error("Cloudinary Upload Error:", error);
+//       return res.status(500).json({
+//         success: false,
+//         error: true,
+//         message: error.message || "Image upload failed",
+//       });
+//     }
+//   });
+// };
 export const uploadHomeBannerImages = async (req, res) => {
-  upload.array("image")(req, res, async (err) => {
-    if (err) {
-      return res.status(400).json({ error: true, message: "File upload error" });
-    }
+  try {
+    const files = req.files;
 
-    try {
-      imagesArray = [];
-      const files = req.files;
-
-      if (!files || files.length === 0) {
-        return res.status(400).json({ error: true, message: "No image files found" });
-      }
-
-      const uploadPromises = files.map((file) => {
-        return new Promise((resolve, reject) => {
-          const stream = cloudinary.uploader.upload_stream(
-            {
-              folder: "homeBanner",
-              use_filename: true,
-              unique_filename: false,
-              overwrite: false,
-            },
-            (error, result) => {
-              if (error) reject(error);
-              else resolve(result.secure_url);
-            }
-          );
-          streamifier.createReadStream(file.buffer).pipe(stream);
-        });
-      });
-
-      const uploadedImages = await Promise.all(uploadPromises);
-      imagesArray = uploadedImages;
-
-      return res.status(200).json({
-        success: true,
-        images: uploadedImages,
-        message: "Images uploaded successfully",
-      });
-    } catch (error) {
-      console.error("Cloudinary Upload Error:", error);
-      return res.status(500).json({
+    if (!files || files.length === 0) {
+      return res.status(400).json({
         success: false,
         error: true,
-        message: error.message || "Image upload failed",
+        message: "No image files found.",
       });
     }
-  });
-};
 
+    const uploadOptions = {
+      folder: "homeBanner",
+      use_filename: true,
+      unique_filename: true, // ensures each image gets a unique name
+      overwrite: false,
+    };
+
+    // ✅ Local variable for this request only
+    const uploadedImages = await Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              uploadOptions,
+              (err, result) => {
+                if (err) return reject(err);
+                resolve(result.secure_url);
+              }
+            );
+            streamifier.createReadStream(file.buffer).pipe(uploadStream);
+          })
+      )
+    );
+
+    return res.status(200).json({
+      success: true,
+      error: false,
+      images: uploadedImages,
+      message: "Images uploaded successfully.",
+    });
+  } catch (error) {
+    console.error("Image upload error:", error);
+    return res.status(500).json({
+      success: false,
+      error: true,
+      message:
+        error.message ||
+        "An unexpected error occurred during uploadHomeSlideImages.",
+    });
+  }
+};
 /* ==========================================================
    ✅ Create Home Banner
 ========================================================== */
@@ -447,6 +499,38 @@ export const getBannerById = async (req, res) => {
 /* ==========================================================
    ✅ Delete a Single Banner + Cloudinary Images
 ========================================================== */
+// export const deleteHomeBanner = async (req, res) => {
+//   try {
+//     const banner = await bannerModel.findById(req.params.id);
+//     if (!banner) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Banner not found",
+//       });
+//     }
+
+//     if (banner.images && banner.images.length > 0) {
+//       for (const imgUrl of banner.images) {
+//         const parts = imgUrl.split("/");
+//         const fileName = parts[parts.length - 1].split(".")[0];
+//         await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
+//       }
+//     }
+
+//     await bannerModel.findByIdAndDelete(req.params.id);
+//     return res.status(200).json({
+//       success: true,
+//       message: "Banner deleted successfully",
+//     });
+//   } catch (error) {
+//     console.error("Delete Banner Error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Internal server error while deleting banner",
+//       error: error.message,
+//     });
+//   }
+// };
 export const deleteHomeBanner = async (req, res) => {
   try {
     const banner = await bannerModel.findById(req.params.id);
@@ -457,69 +541,129 @@ export const deleteHomeBanner = async (req, res) => {
       });
     }
 
+
+    // ✅ Delete images from Cloudinary safely (handles folder paths)
     if (banner.images && banner.images.length > 0) {
       for (const imgUrl of banner.images) {
-        const parts = imgUrl.split("/");
-        const fileName = parts[parts.length - 1].split(".")[0];
-        await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
+        // Example URL: https://res.cloudinary.com/demo/image/upload/v1731341234/homeSlides/abc123.jpg
+        const urlParts = imgUrl.split("/");
+        const fileWithExtension = urlParts[urlParts.length - 1]; // abc123.jpg
+        const folderName = urlParts[urlParts.length - 2]; // homeSlides
+
+        const publicId = `${folderName}/${fileWithExtension.split(".")[0]}`; // ✅ homeSlides/abc123
+
+        try {
+          const result = await cloudinary.uploader.destroy(publicId);
+          console.log(`Deleted from Cloudinary: ${publicId}`, result);
+        } catch (err) {
+          console.error(`Failed to delete ${publicId} from Cloudinary:`, err);
+        }
       }
     }
 
-    await bannerModel.findByIdAndDelete(req.params.id);
+    // ✅ Delete from MongoDB
+    await homeSliderModel.findByIdAndDelete(req.params.id);
+
     return res.status(200).json({
       success: true,
-      message: "Banner deleted successfully",
+      message: "Home banner and its images deleted successfully",
     });
   } catch (error) {
-    console.error("Delete Banner Error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error while deleting banner",
+    console.error("Error deleting banner:", error);
+    res.status(500).json({
+      message:
+        "An internal server error occurred while deleting the banner.",
       error: error.message,
     });
   }
 };
-
 /* ==========================================================
    ✅ Delete Multiple Banners
 ========================================================== */
+// export const deleteAllHomeBanner = async (req, res) => {
+//   try {
+//     const { ids } = req.body;
+
+//     if (!ids || !Array.isArray(ids)) {
+//       return res.status(400).json({
+//         error: true,
+//         success: false,
+//         message: "Banner IDs are required and must be an array",
+//       });
+//     }
+
+//     for (const id of ids) {
+//       const banner = await bannerModel.findById(id);
+//       if (banner?.images?.length > 0) {
+//         for (const imgUrl of banner.images) {
+//           const parts = imgUrl.split("/");
+//           const fileName = parts[parts.length - 1].split(".")[0];
+//           await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
+//         }
+//       }
+//     }
+
+//     await bannerModel.deleteMany({ _id: { $in: ids } });
+//     return res.status(200).json({
+//       success: true,
+//       message: "All selected banners deleted successfully",
+//     });
+//   } catch (error) {
+//     console.error("Delete All Banners Error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
 export const deleteAllHomeBanner = async (req, res) => {
   try {
     const { ids } = req.body;
 
-    if (!ids || !Array.isArray(ids)) {
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({
         error: true,
         success: false,
-        message: "Banner IDs are required and must be an array",
+        message: "No banner IDs provided for deletion.",
       });
     }
 
     for (const id of ids) {
       const banner = await bannerModel.findById(id);
-      if (banner?.images?.length > 0) {
-        for (const imgUrl of banner.images) {
-          const parts = imgUrl.split("/");
-          const fileName = parts[parts.length - 1].split(".")[0];
-          await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
+      if (!banner) continue; // skip missing slides
+
+      const images = banner.images || [];
+      for (const imgUrl of images) {
+        try {
+          const urlParts = imgUrl.split("/");
+          const fileWithExt = urlParts[urlParts.length - 1]; // banner_1.jpg
+          const folderName = urlParts[urlParts.length - 2]; // homeSlides
+          const publicId = `${folderName}/${fileWithExt.split(".")[0]}`; // homeSlides/banner_1
+
+          const response = await cloudinary.uploader.destroy(publicId);
+          console.log(`Deleted ${publicId}:`, response.result);
+        } catch (cloudErr) {
+          console.warn("Cloudinary delete failed:", cloudErr.message);
         }
       }
     }
 
     await bannerModel.deleteMany({ _id: { $in: ids } });
+
     return res.status(200).json({
       success: true,
-      message: "All selected banners deleted successfully",
+      message: "All home slides and images deleted successfully.",
     });
   } catch (error) {
-    console.error("Delete All Banners Error:", error);
+    console.error("Error deleteAllHomeSlide:", error);
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message:
+        "An internal server error occurred while deleting all home slides.",
+      error: error.message,
     });
   }
 };
-
 /* ==========================================================
    ✅ Update Banner
 ========================================================== */
@@ -557,34 +701,80 @@ export const updateHomeBanner = async (req, res) => {
 /* ==========================================================
    ✅ Remove Image from Cloudinary
 ========================================================== */
+// export const removeImageFromCloudnairy = async (req, res) => {
+//   try {
+//     const imageUrl = req.query.img;
+
+//     if (!imageUrl) {
+//       return res.status(400).json({ message: "Image URL is missing." });
+//     }
+
+//     const parts = imageUrl.split("/");
+//     const fileName = parts[parts.length - 1].split(".")[0];
+//     const response = await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
+
+//     if (response.result === "ok") {
+//       return res.status(200).json({
+//         success: true,
+//         message: "Image deleted successfully",
+//       });
+//     } else {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Image not found on Cloudinary",
+//       });
+//     }
+//   } catch (error) {
+//     console.error("Remove Image Error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Error deleting image from Cloudinary",
+//       error: error.message,
+//     });
+//   }
+// };
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;
 
     if (!imageUrl) {
-      return res.status(400).json({ message: "Image URL is missing." });
+      return res.status(400).json({
+        message: "Image URL is missing.",
+        success: false,
+      });
     }
 
-    const parts = imageUrl.split("/");
-    const fileName = parts[parts.length - 1].split(".")[0];
-    const response = await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
+    // Example URL:
+    // https://res.cloudinary.com/demo/image/upload/v1731341234/homeSlides/abc123.jpg
+    const urlParts = imageUrl.split("/");
+
+    const fileWithExt = urlParts[urlParts.length - 1]; // abc123.jpg
+    const folderName = urlParts[urlParts.length - 2]; // homeSlides
+
+    // ✅ Combine folder + filename (without extension)
+    const publicId = `${folderName}/${fileWithExt.split(".")[0]}`; // homeSlides/abc123
+
+    const response = await cloudinary.uploader.destroy(publicId);
 
     if (response.result === "ok") {
       return res.status(200).json({
         success: true,
-        message: "Image deleted successfully",
+        message: "Image successfully deleted from Cloudinary.",
+        result: response,
       });
     } else {
       return res.status(404).json({
         success: false,
-        message: "Image not found on Cloudinary",
+        message: "Image not found on Cloudinary.",
+        result: response,
       });
     }
   } catch (error) {
-    console.error("Remove Image Error:", error);
+    console.error("Error deleting image from Cloudinary:", error);
     return res.status(500).json({
       success: false,
-      message: "Error deleting image from Cloudinary",
+      message:
+        "An internal server error occurred while deleting the image.",
       error: error.message,
     });
   }
