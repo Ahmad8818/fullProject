@@ -574,35 +574,81 @@ export const getSingleBlog = async (req, res) => {
 /**
  * Remove single image from Cloudinary (query param: ?img=<full_url>)
  */
+// export const removeImageFromCloudnairy = async (req, res) => {
+//   try {
+//     const imageUrl = req.query.img;
+//     if (!imageUrl) {
+//       return res.status(400).json({ message: "Image URL is missing." });
+//     }
+
+//     const publicId = imageUrl.split("/").pop().split(".")[0];
+//     const response = await cloudinary.uploader.destroy(publicId);
+
+//     if (response.result === "ok" || response.result === "not_found") {
+//       // not_found can be ok if it was already missing
+//       return res.status(200).json({
+//         success: true,
+//         message: "Image deletion attempted",
+//         result: response,
+//       });
+//     } else {
+//       return res.status(500).json({
+//         success: false,
+//         message: "Cloudinary deletion returned unexpected result",
+//         result: response,
+//       });
+//     }
+//   } catch (err) {
+//     console.error("removeImageFromCloudnairy error:", err);
+//     return res.status(500).json({
+//       success: false,
+//       error: err.message,
+//     });
+//   }
+// };
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;
+
     if (!imageUrl) {
-      return res.status(400).json({ message: "Image URL is missing." });
+      return res.status(400).json({
+        message: "Image URL is missing.",
+        success: false,
+      });
     }
 
-    const publicId = imageUrl.split("/").pop().split(".")[0];
+    // Example URL:
+    // https://res.cloudinary.com/demo/image/upload/v1731341234/homeSlides/abc123.jpg
+    const urlParts = imageUrl.split("/");
+
+    const fileWithExt = urlParts[urlParts.length - 1]; // abc123.jpg
+    const folderName = urlParts[urlParts.length - 2]; // homeSlides
+
+    // ✅ Combine folder + filename (without extension)
+    const publicId = `${folderName}/${fileWithExt.split(".")[0]}`; // homeSlides/abc123
+
     const response = await cloudinary.uploader.destroy(publicId);
 
-    if (response.result === "ok" || response.result === "not_found") {
-      // not_found can be ok if it was already missing
+    if (response.result === "ok") {
       return res.status(200).json({
         success: true,
-        message: "Image deletion attempted",
+        message: "Image successfully deleted from Cloudinary.",
         result: response,
       });
     } else {
-      return res.status(500).json({
+      return res.status(404).json({
         success: false,
-        message: "Cloudinary deletion returned unexpected result",
+        message: "Image not found on Cloudinary.",
         result: response,
       });
     }
-  } catch (err) {
-    console.error("removeImageFromCloudnairy error:", err);
+  } catch (error) {
+    console.error("Error deleting image from Cloudinary:", error);
     return res.status(500).json({
       success: false,
-      error: err.message,
+      message:
+        "An internal server error occurred while deleting the image.",
+      error: error.message,
     });
   }
 };

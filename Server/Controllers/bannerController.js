@@ -562,7 +562,7 @@ export const deleteHomeBanner = async (req, res) => {
     }
 
     // ✅ Delete from MongoDB
-    await homeSliderModel.findByIdAndDelete(req.params.id);
+    await bannerModel.findByIdAndDelete(req.params.id);
 
     return res.status(200).json({
       success: true,
@@ -652,14 +652,14 @@ export const deleteAllHomeBanner = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "All home slides and images deleted successfully.",
+      message: "All home Banner and images deleted successfully.",
     });
   } catch (error) {
-    console.error("Error deleteAllHomeSlide:", error);
+    console.error("Error deleteAllHomeBanner:", error);
     return res.status(500).json({
       success: false,
       message:
-        "An internal server error occurred while deleting all home slides.",
+        "An internal server error occurred while deleting all home Banner.",
       error: error.message,
     });
   }
