@@ -385,8 +385,7 @@ var imagesArray = [];
 //     });
 //   }
 // };
-import { v2 as cloudinary } from "cloudinary";
-import streamifier from "streamifier";
+ 
 
 // ✅ Ensure Cloudinary config is properly loaded from environment
 cloudinary.config({
