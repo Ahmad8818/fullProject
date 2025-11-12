@@ -337,55 +337,107 @@ cloudinary.config({
  * - Expects multer middleware to populate req.files (memory storage)
  * - Returns { images: [secure_url, ...] }
  */
+// export const uploadBlogImages = async (req, res) => {
+//   try {
+//     const files = req.files;
+//     if (!files || files.length === 0) {
+//       return res.status(400).json({
+//         error: true,
+//         success: false,
+//         message: "No files provided. Please upload at least one image.",
+//       });
+//     }
+
+//     // stream each buffer to Cloudinary
+//     const uploadPromises = files.map((file) => {
+//       return new Promise((resolve, reject) => {
+//         const uploadStream = cloudinary.uploader.upload_stream(
+//           {
+//             folder: "blogs", // change folder if you want
+//             use_filename: true,
+//             unique_filename: true,
+//             overwrite: false,
+//           },
+//           (error, result) => {
+//             if (error) return reject(error);
+//             return resolve(result.secure_url);
+//           }
+//         );
+
+//         streamifier.createReadStream(file.buffer).pipe(uploadStream);
+//       });
+//     });
+
+//     const uploadedImages = await Promise.all(uploadPromises);
+
+//     return res.status(200).json({
+//       success: true,
+//       error: false,
+//       images: uploadedImages,
+//       message: "Images uploaded successfully",
+//     });
+//   } catch (err) {
+//     console.error("uploadBlogImages error:", err);
+//     return res.status(500).json({
+//       success: false,
+//       error: true,
+//       message: err.message || "Failed to upload images",
+//     });
+//   }
+// };
 export const uploadBlogImages = async (req, res) => {
   try {
     const files = req.files;
+
     if (!files || files.length === 0) {
       return res.status(400).json({
-        error: true,
         success: false,
-        message: "No files provided. Please upload at least one image.",
+        error: true,
+        message: "No image files found.",
       });
     }
 
-    // stream each buffer to Cloudinary
-    const uploadPromises = files.map((file) => {
-      return new Promise((resolve, reject) => {
-        const uploadStream = cloudinary.uploader.upload_stream(
-          {
-            folder: "blogs", // change folder if you want
-            use_filename: true,
-            unique_filename: false,
-            overwrite: false,
-          },
-          (error, result) => {
-            if (error) return reject(error);
-            return resolve(result.secure_url);
-          }
-        );
+    const uploadOptions = {
+      folder: "blogs",
+      use_filename: true,
+      unique_filename: true, // ensures each image gets a unique name
+      overwrite: false,
+    };
 
-        streamifier.createReadStream(file.buffer).pipe(uploadStream);
-      });
-    });
-
-    const uploadedImages = await Promise.all(uploadPromises);
+    // ✅ Local variable for this request only
+    const uploadedImages = await Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              uploadOptions,
+              (err, result) => {
+                if (err) return reject(err);
+                resolve(result.secure_url);
+              }
+            );
+            streamifier.createReadStream(file.buffer).pipe(uploadStream);
+          })
+      )
+    );
 
     return res.status(200).json({
       success: true,
       error: false,
       images: uploadedImages,
-      message: "Images uploaded successfully",
+      message: "Images uploaded successfully.",
     });
-  } catch (err) {
-    console.error("uploadBlogImages error:", err);
+  } catch (error) {
+    console.error("Image upload error:", error);
     return res.status(500).json({
       success: false,
       error: true,
-      message: err.message || "Failed to upload images",
+      message:
+        error.message ||
+        "An unexpected error occurred during uploadHomeSlideImages.",
     });
   }
 };
-
 /**
  * Create blog
  * - Client should send `images` array (URLs returned from uploadBlogImages) in the request body
