@@ -465,6 +465,7 @@ export const uploadHomeSlideImages = async (req, res) => {
     }
 
     const uploadOptions = {
+      folder: "homeSlides",
       use_filename: true,
       unique_filename: true, // ensures each image gets a unique name
       overwrite: false,
@@ -871,128 +872,68 @@ export const deleteAllHomeSlide = async (req, res) => {
 //     });
 //   }
 // };
-// export const updateHomeSlide = async (req, res) => {
-//   try {
-//     const { images } = req.body; // existing image URLs
-//     const files = req.files || []; // new uploads
-
-//     let newImageUrls = [];
-
-//     // ✅ Upload new images to Cloudinary (if any)
-//     if (files.length > 0) {
-//       const uploadOptions = {
-//         folder: "homeSlides",
-//         use_filename: true,
-//         unique_filename: false,
-//         overwrite: false,
-//       };
-
-//       const uploadPromises = files.map(
-//         (file) =>
-//           new Promise((resolve, reject) => {
-//             const uploadStream = cloudinary.uploader.upload_stream(
-//               uploadOptions,
-//               (err, result) => {
-//                 if (err) reject(err);
-//                 else resolve(result.secure_url);
-//               }
-//             );
-//             streamifier.createReadStream(file.buffer).pipe(uploadStream);
-//           })
-//       );
-
-//       newImageUrls = await Promise.all(uploadPromises);
-//     }
-
-//     // ✅ Merge existing + new images
-//     const updatedImages = [...(images || []), ...newImageUrls];
-
-//     // ✅ Update database record
-//     const updatedSlide = await homeSliderModel.findByIdAndUpdate(
-//       req.params.id,
-//       { images: updatedImages },
-//       { new: true }
-//     );
-
-//     if (!updatedSlide) {
-//       return res.status(404).json({
-//         message: "Slide not found or could not be updated.",
-//         success: false,
-//       });
-//     }
-
-//     return res.status(200).json({
-//       message: "Slide updated successfully.",
-//       success: true,
-//       data: updatedSlide,
-//     });
-//   } catch (error) {
-//     console.error("Error updateHomeSlide:", error);
-//     return res.status(500).json({
-//       message:
-//         "An internal server error occurred while updating the home slide.",
-//       error: error.message,
-//       success: false,
-//     });
-//   }
-// };
 export const updateHomeSlide = async (req, res) => {
   try {
-    const slideId = req.params.id;
-    const files = req.files; // new uploaded files
-    const { images: currentImages = [] } = req.body; // existing images sent from frontend
+    const { images } = req.body; // existing image URLs
+    const files = req.files || []; // new uploads
 
-    // Validate slide exists
-    const slide = await homeSliderModel.findById(slideId);
-    if (!slide) {
-      return res.status(404).json({
-        success: false,
-        message: "Slide not found",
-      });
-    }
+    let newImageUrls = [];
 
-    // Upload new images if any
-    let uploadedImages = [];
-    if (files && files.length > 0) {
-      uploadedImages = await Promise.all(
-        files.map(
-          (file) =>
-            new Promise((resolve, reject) => {
-              const uploadStream = cloudinary.uploader.upload_stream(
-                { use_filename: true, unique_filename: true, overwrite: false },
-                (err, result) => {
-                  if (err) return reject(err);
-                  resolve(result.secure_url);
-                }
-              );
-              streamifier.createReadStream(file.buffer).pipe(uploadStream);
-            })
-        )
+    // ✅ Upload new images to Cloudinary (if any)
+    if (files.length > 0) {
+      const uploadOptions = {
+        folder: "homeSlides",
+        use_filename: true,
+        unique_filename: true,
+        overwrite: false,
+      };
+
+      const uploadPromises = files.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              uploadOptions,
+              (err, result) => {
+                if (err) reject(err);
+                else resolve(result.secure_url);
+              }
+            );
+            streamifier.createReadStream(file.buffer).pipe(uploadStream);
+          })
       );
+
+      newImageUrls = await Promise.all(uploadPromises);
     }
 
-    // Merge existing images with newly uploaded images
-    const updatedImages = [...currentImages, ...uploadedImages];
+    // ✅ Merge existing + new images
+    const updatedImages = [...(images || []), ...newImageUrls];
 
-    // Update the slide in database
+    // ✅ Update database record
     const updatedSlide = await homeSliderModel.findByIdAndUpdate(
-      slideId,
+      req.params.id,
       { images: updatedImages },
       { new: true }
     );
 
+    if (!updatedSlide) {
+      return res.status(404).json({
+        message: "Slide not found or could not be updated.",
+        success: false,
+      });
+    }
+
     return res.status(200).json({
+      message: "Slide updated successfully.",
       success: true,
-      message: "Slide updated successfully",
       data: updatedSlide,
     });
   } catch (error) {
-    console.error("Error updating Home Slide:", error);
+    console.error("Error updateHomeSlide:", error);
     return res.status(500).json({
-      success: false,
-      error: true,
       message:
-        error.message || "An internal server error occurred while updating the slide.",
+        "An internal server error occurred while updating the home slide.",
+      error: error.message,
+      success: false,
     });
   }
 };
