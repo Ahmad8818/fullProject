@@ -17,51 +17,51 @@ const [formData , setFormData] = useState({ images:[],  })
   const selectedImages = [];
   const navigate = useNavigate();
 const context = useContext(myContext)
-//   const onChangeFile = async (e, apiEndPoint) => {
-//     try {
-//      const files = e.target.files
-//     setuploading(true)
-//   const formData1 = new FormData();
+  const onChangeFile = async (e, apiEndPoint) => {
+    try {
+     const files = e.target.files
+    setuploading(true)
+  const formData1 = new FormData();
   
-//   for(var i = 0 ; i < files.length; i++){
-//     if(files[i] &&  
-//       (
-//         files[i].type === 'image/jpeg' ||
-//         files[i].type === 'image/jpg' ||
-//         files[i].type === 'image/png' ||
-//         files[i].type === 'image/webp' 
-//       )){
-//         const file = files[i];
-//         selectedImages.push(file)
-//         formData1.append('images', file)
+  for(var i = 0 ; i < files.length; i++){
+    if(files[i] &&  
+      (
+        files[i].type === 'image/jpeg' ||
+        files[i].type === 'image/jpg' ||
+        files[i].type === 'image/png' ||
+        files[i].type === 'image/webp' 
+      )){
+        const file = files[i];
+        selectedImages.push(file)
+        formData1.append('images', file)
         
-//         postImages(apiEndPoint, formData1).then((res)=>{
-//           setuploading(false)
-//           if (res?.data?.images?.length > 0) {
-//   setPreview((prev) => [...prev, ...res.data.images]);
-//   setFormData((prev) => ({
-//     ...prev,
-//     images: [...prev.images, ...res.data.images]
-//   }));
-// }
+        postImages(apiEndPoint, formData1).then((res)=>{
+          setuploading(false)
+          if (res?.data?.images?.length > 0) {
+  setPreview((prev) => [...prev, ...res.data.images]);
+  setFormData((prev) => ({
+    ...prev,
+    images: [...prev.images, ...res.data.images]
+  }));
+}
 
-//           // if (res?.data?.images?.length > 0) {
-//           //       setPreview((prev) => [...prev, ...res.data.images]);
-//           //     }
+          // if (res?.data?.images?.length > 0) {
+          //       setPreview((prev) => [...prev, ...res.data.images]);
+          //     }
           
-//         })
+        })
         
-//       }else{
-//        context?.alertBox("error","please select a valid jpg & png image file ")
-//         setuploading(false)
-//         return false;
+      }else{
+       context?.alertBox("error","please select a valid jpg & png image file ")
+        setuploading(false)
+        return false;
       
-//       }
-//   }
-//     } catch (error) {
-//       console.log(error)
-//     }
-//   }
+      }
+  }
+    } catch (error) {
+      console.log(error)
+    }
+  }
  const setPreviewFun = (previewArr) => {
     setPreview(previewArr)
     setFormData((prev) => ({
@@ -70,50 +70,7 @@ const context = useContext(myContext)
   }));
   };
 
- const onChangeFile = async (e, apiEndPoint) => {
-  try {
-    const files = e.target.files;
-    if (!files.length) return;
-
-    setuploading(true);
-    const formData1 = new FormData();
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      if (
-        file.type === "image/jpeg" ||
-        file.type === "image/jpg" ||
-        file.type === "image/png" ||
-        file.type === "image/webp"
-      ) {
-        formData1.append("images", file);
-      } else {
-        context?.alertBox("error", "Please select valid jpg/png/webp images");
-        setuploading(false);
-        return;
-      }
-    }
-
-    // ✅ single request
-    const res = await postImages(apiEndPoint, formData1);
-    setuploading(false);
-
-    if (res?.data?.images?.length > 0) {
-      setPreview((prev) => [...prev, ...res.data.images]);
-      setFormData((prev) => ({
-        ...prev,
-        images: [...prev.images, ...res.data.images],
-      }));
-    }
-
-    // ✅ Reset file input to avoid re-uploading same image
-    e.target.value = null;
-  } catch (error) {
-    console.error(error);
-    setuploading(false);
-  }
-};
-
+ 
 
 
   

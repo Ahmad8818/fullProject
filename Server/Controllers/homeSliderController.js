@@ -395,9 +395,65 @@ cloudinary.config({
   secure: true,
 });
 
+// export const uploadHomeSlideImages = async (req, res) => {
+//   try {
+//     // ❌ No global imagesArray — each request keeps its own variable
+//     const files = req.files;
+
+//     if (!files || files.length === 0) {
+//       return res.status(400).json({
+//         success: false,
+//         error: true,
+//         message: "No image files found.",
+//       });
+//     }
+
+//     const options = {
+//       folder: "homeSlides",
+//       use_filename: true,
+//       unique_filename: true,
+//       overwrite: false,
+//     };
+
+//     // ✅ Upload each image buffer to Cloudinary via stream
+//     const uploadPromises = files.map(
+//       (file) =>
+//         new Promise((resolve, reject) => {
+//           const uploadStream = cloudinary.uploader.upload_stream(
+//             options,
+//             (err, result) => {
+//               if (err) return reject(err);
+//               resolve(result.secure_url);
+//             }
+//           );
+//           streamifier.createReadStream(file.buffer).pipe(uploadStream);
+//         })
+//     );
+
+//     // ✅ Wait for all uploads
+//     const uploadedImages = await Promise.all(uploadPromises);
+
+//     return res.status(200).json({
+//       success: true,
+//       error: false,
+//       images: uploadedImages,
+//       message: "Images uploaded successfully.",
+//     });
+//   } catch (error) {
+//     console.error("Image upload error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       error: true,
+//       message:
+//         error.message ||
+//         "An unexpected error occurred during uploadHomeSlideImages.",
+//     });
+//   }
+// };
+
+// ✅ Rest of your APIs remain the same below
 export const uploadHomeSlideImages = async (req, res) => {
   try {
-    // ❌ No global imagesArray — each request keeps its own variable
     const files = req.files;
 
     if (!files || files.length === 0) {
@@ -408,30 +464,28 @@ export const uploadHomeSlideImages = async (req, res) => {
       });
     }
 
-    const options = {
-      folder: "homeSlides",
+    const uploadOptions = {
       use_filename: true,
-      unique_filename: false,
+      unique_filename: true, // ensures each image gets a unique name
       overwrite: false,
     };
 
-    // ✅ Upload each image buffer to Cloudinary via stream
-    const uploadPromises = files.map(
-      (file) =>
-        new Promise((resolve, reject) => {
-          const uploadStream = cloudinary.uploader.upload_stream(
-            options,
-            (err, result) => {
-              if (err) return reject(err);
-              resolve(result.secure_url);
-            }
-          );
-          streamifier.createReadStream(file.buffer).pipe(uploadStream);
-        })
+    // ✅ Local variable for this request only
+    const uploadedImages = await Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              uploadOptions,
+              (err, result) => {
+                if (err) return reject(err);
+                resolve(result.secure_url);
+              }
+            );
+            streamifier.createReadStream(file.buffer).pipe(uploadStream);
+          })
+      )
     );
-
-    // ✅ Wait for all uploads
-    const uploadedImages = await Promise.all(uploadPromises);
 
     return res.status(200).json({
       success: true,
@@ -450,8 +504,6 @@ export const uploadHomeSlideImages = async (req, res) => {
     });
   }
 };
-
-// ✅ Rest of your APIs remain the same below
 
 export const createHomeSlide = async (req, res) => {
   try {
@@ -819,68 +871,128 @@ export const deleteAllHomeSlide = async (req, res) => {
 //     });
 //   }
 // };
+// export const updateHomeSlide = async (req, res) => {
+//   try {
+//     const { images } = req.body; // existing image URLs
+//     const files = req.files || []; // new uploads
+
+//     let newImageUrls = [];
+
+//     // ✅ Upload new images to Cloudinary (if any)
+//     if (files.length > 0) {
+//       const uploadOptions = {
+//         folder: "homeSlides",
+//         use_filename: true,
+//         unique_filename: false,
+//         overwrite: false,
+//       };
+
+//       const uploadPromises = files.map(
+//         (file) =>
+//           new Promise((resolve, reject) => {
+//             const uploadStream = cloudinary.uploader.upload_stream(
+//               uploadOptions,
+//               (err, result) => {
+//                 if (err) reject(err);
+//                 else resolve(result.secure_url);
+//               }
+//             );
+//             streamifier.createReadStream(file.buffer).pipe(uploadStream);
+//           })
+//       );
+
+//       newImageUrls = await Promise.all(uploadPromises);
+//     }
+
+//     // ✅ Merge existing + new images
+//     const updatedImages = [...(images || []), ...newImageUrls];
+
+//     // ✅ Update database record
+//     const updatedSlide = await homeSliderModel.findByIdAndUpdate(
+//       req.params.id,
+//       { images: updatedImages },
+//       { new: true }
+//     );
+
+//     if (!updatedSlide) {
+//       return res.status(404).json({
+//         message: "Slide not found or could not be updated.",
+//         success: false,
+//       });
+//     }
+
+//     return res.status(200).json({
+//       message: "Slide updated successfully.",
+//       success: true,
+//       data: updatedSlide,
+//     });
+//   } catch (error) {
+//     console.error("Error updateHomeSlide:", error);
+//     return res.status(500).json({
+//       message:
+//         "An internal server error occurred while updating the home slide.",
+//       error: error.message,
+//       success: false,
+//     });
+//   }
+// };
 export const updateHomeSlide = async (req, res) => {
   try {
-    const { images } = req.body; // existing image URLs
-    const files = req.files || []; // new uploads
+    const slideId = req.params.id;
+    const files = req.files; // new uploaded files
+    const { images: currentImages = [] } = req.body; // existing images sent from frontend
 
-    let newImageUrls = [];
-
-    // ✅ Upload new images to Cloudinary (if any)
-    if (files.length > 0) {
-      const uploadOptions = {
-        folder: "homeSlides",
-        use_filename: true,
-        unique_filename: false,
-        overwrite: false,
-      };
-
-      const uploadPromises = files.map(
-        (file) =>
-          new Promise((resolve, reject) => {
-            const uploadStream = cloudinary.uploader.upload_stream(
-              uploadOptions,
-              (err, result) => {
-                if (err) reject(err);
-                else resolve(result.secure_url);
-              }
-            );
-            streamifier.createReadStream(file.buffer).pipe(uploadStream);
-          })
-      );
-
-      newImageUrls = await Promise.all(uploadPromises);
+    // Validate slide exists
+    const slide = await homeSliderModel.findById(slideId);
+    if (!slide) {
+      return res.status(404).json({
+        success: false,
+        message: "Slide not found",
+      });
     }
 
-    // ✅ Merge existing + new images
-    const updatedImages = [...(images || []), ...newImageUrls];
+    // Upload new images if any
+    let uploadedImages = [];
+    if (files && files.length > 0) {
+      uploadedImages = await Promise.all(
+        files.map(
+          (file) =>
+            new Promise((resolve, reject) => {
+              const uploadStream = cloudinary.uploader.upload_stream(
+                { use_filename: true, unique_filename: true, overwrite: false },
+                (err, result) => {
+                  if (err) return reject(err);
+                  resolve(result.secure_url);
+                }
+              );
+              streamifier.createReadStream(file.buffer).pipe(uploadStream);
+            })
+        )
+      );
+    }
 
-    // ✅ Update database record
+    // Merge existing images with newly uploaded images
+    const updatedImages = [...currentImages, ...uploadedImages];
+
+    // Update the slide in database
     const updatedSlide = await homeSliderModel.findByIdAndUpdate(
-      req.params.id,
+      slideId,
       { images: updatedImages },
       { new: true }
     );
 
-    if (!updatedSlide) {
-      return res.status(404).json({
-        message: "Slide not found or could not be updated.",
-        success: false,
-      });
-    }
-
     return res.status(200).json({
-      message: "Slide updated successfully.",
       success: true,
+      message: "Slide updated successfully",
       data: updatedSlide,
     });
   } catch (error) {
-    console.error("Error updateHomeSlide:", error);
+    console.error("Error updating Home Slide:", error);
     return res.status(500).json({
-      message:
-        "An internal server error occurred while updating the home slide.",
-      error: error.message,
       success: false,
+      error: true,
+      message:
+        error.message || "An internal server error occurred while updating the slide.",
     });
   }
 };
