@@ -203,85 +203,85 @@ const getAllProductWeight = async () => {
     }));
   };
 
-  const onChangeFile = async (e, apiEndPoint) => {
-    try {
-      const files = e.target.files;
-      setUploading(true);
-      const formData1 = new FormData();
+  // const onChangeFile = async (e, apiEndPoint) => {
+  //   try {
+  //     const files = e.target.files;
+  //     setUploading(true);
+  //     const formData1 = new FormData();
 
-      for (let i = 0; i < files.length; i++) {
-        if (
-          files[i] &&
-          ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
-            files[i].type
-          )
-        ) {
-          formData1.append("images", files[i]);
-        } else {
-          context?.alertBox(
-            "error",
-            "Please select a valid jpg, png, or webp image file"
-          );
-          setUploading(false);
-          return;
-        }
-      }
+  //     for (let i = 0; i < files.length; i++) {
+  //       if (
+  //         files[i] &&
+  //         ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+  //           files[i].type
+  //         )
+  //       ) {
+  //         formData1.append("images", files[i]);
+  //       } else {
+  //         context?.alertBox(
+  //           "error",
+  //           "Please select a valid jpg, png, or webp image file"
+  //         );
+  //         setUploading(false);
+  //         return;
+  //       }
+  //     }
 
-      const res = await postImages(apiEndPoint, formData1);
-      setUploading(false);
+  //     const res = await postImages(apiEndPoint, formData1);
+  //     setUploading(false);
 
-      if (res?.data?.images?.length > 0) {
-        setPreview((prev) => [...prev, ...res.data.images]);
-        setFormData((prev) => ({
-          ...prev,
-          images: [...prev.images, ...res.data.images],
-        }));
-      }
-    } catch (error) {
-      console.error(error);
-      setUploading(false);
-    }
-  };
+  //     if (res?.data?.images?.length > 0) {
+  //       setPreview((prev) => [...prev, ...res.data.images]);
+  //       setFormData((prev) => ({
+  //         ...prev,
+  //         images: [...prev.images, ...res.data.images],
+  //       }));
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //     setUploading(false);
+  //   }
+  // };
 
-  const onChangeFile2 = async (e, apiEndPoint) => {
-    try {
-      const files = e.target.files;
-      setUploading(true);
-      const formData1 = new FormData();
+  // const onChangeFile2 = async (e, apiEndPoint) => {
+  //   try {
+  //     const files = e.target.files;
+  //     setUploading(true);
+  //     const formData1 = new FormData();
 
-      for (let i = 0; i < files.length; i++) {
-        if (
-          files[i] &&
-          ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
-            files[i].type
-          )
-        ) {
-          formData1.append("bannerImages", files[i]);
-        } else {
-          context?.alertBox(
-            "error",
-            "Please select a valid jpg, png, or webp image file"
-          );
-          setUploading(false);
-          return;
-        }
-      }
+  //     for (let i = 0; i < files.length; i++) {
+  //       if (
+  //         files[i] &&
+  //         ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+  //           files[i].type
+  //         )
+  //       ) {
+  //         formData1.append("bannerImages", files[i]);
+  //       } else {
+  //         context?.alertBox(
+  //           "error",
+  //           "Please select a valid jpg, png, or webp image file"
+  //         );
+  //         setUploading(false);
+  //         return;
+  //       }
+  //     }
 
-      const res = await postImages(apiEndPoint, formData1);
-      setUploading(false);
+  //     const res = await postImages(apiEndPoint, formData1);
+  //     setUploading(false);
 
-      if (res?.data?.bannerImages?.length > 0) {
-        setBannerPreview((prev) => [...prev, ...res.data.bannerImages]);
-        setFormData((prev) => ({
-          ...prev,
-          bannerImages: [...prev.bannerImages, ...res.data.bannerImages],
-        }));
-      }
-    } catch (error) {
-      console.error(error);
-      setUploading(false);
-    }
-  };
+  //     if (res?.data?.bannerImages?.length > 0) {
+  //       setBannerPreview((prev) => [...prev, ...res.data.bannerImages]);
+  //       setFormData((prev) => ({
+  //         ...prev,
+  //         bannerImages: [...prev.bannerImages, ...res.data.bannerImages],
+  //       }));
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //     setUploading(false);
+  //   }
+  // };
 
   const removeImage = async (image, index) => {
     try {
@@ -317,6 +317,75 @@ const getAllProductWeight = async () => {
       console.error("Error deleting image:", error);
     }
   };
+const onChangeFile = async (e, apiEndPoint) => {
+  try {
+    const files = e.target.files;
+    setUploading(true);
+    const formData1 = new FormData();
+
+    for (let i = 0; i < files.length; i++) {
+      if (
+        files[i] &&
+        ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(files[i].type)
+      ) {
+        formData1.append("images", files[i]);
+      } else {
+        context?.alertBox("error", "Please select a valid jpg, png, or webp image file");
+        setUploading(false);
+        return;
+      }
+    }
+
+    const res = await postImages(apiEndPoint, formData1);
+    setUploading(false);
+
+    if (res?.data?.images?.length > 0) {
+      setPreview((prev) => [...prev, ...res.data.images]);
+      setFormData((prev) => ({
+        ...prev,
+        images: [...(prev.images || []), ...res.data.images],
+      }));
+    }
+  } catch (error) {
+    console.error(error);
+    setUploading(false);
+  }
+};
+
+const onChangeFile2 = async (e, apiEndPoint) => {
+  try {
+    const files = e.target.files;
+    setUploading(true);
+    const formData1 = new FormData();
+
+    for (let i = 0; i < files.length; i++) {
+      if (
+        files[i] &&
+        ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(files[i].type)
+      ) {
+        formData1.append("bannerImages", files[i]);
+      } else {
+        context?.alertBox("error", "Please select a valid jpg, png, or webp image file");
+        setUploading(false);
+        return;
+      }
+    }
+
+    const res = await postImages(apiEndPoint, formData1);
+    setUploading(false);
+
+    if (res?.data?.bannerImages?.length > 0) {
+      setBannerPreview((prev) => [...prev, ...res.data.bannerImages]);
+      setFormData((prev) => ({
+        ...prev,
+        bannerImages: [...(prev.bannerImages || []), ...res.data.bannerImages],
+      }));
+    }
+  } catch (error) {
+    console.error(error);
+    setUploading(false);
+  }
+};
 
   const handleSubmit = (e) => {
     e.preventDefault();
