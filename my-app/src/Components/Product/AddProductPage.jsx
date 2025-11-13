@@ -407,7 +407,7 @@ if(formData?.price > formData?.oldPrice){
     // setIsLoading(true)
     console.log(" Submitting Form Data:", formData);
     postData(`/api/product/createProduct`, formData).then((res) => {
-      if (res?.error === false) {
+      if (res?.success === true) {
         context.alertBox("success", res?.message);
         setTimeout(()=>{
         setIsLoading(false)

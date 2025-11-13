@@ -715,95 +715,95 @@ if (!products ){
   }
 }
 //delete product
-export const deleteProduct = async (req,res) => {
-  try {
-const products = await productModel.findById(req.params.id).populate("category")
-const images = products.images  
+// export const deleteProduct = async (req,res) => {
+//   try {
+// const products = await productModel.findById(req.params.id).populate("category")
+// const images = products.images  
 
-if (!products ){
-  return res.status(400).json({
-    message:"product not find to delete ",
-    success:false,
-  })
-}
-let img="";
-for (img of images){
-  const imgUrl = img;
-  const urlArr = imgUrl.split("/");
-  const image = urlArr[urlArr.length - 1];
-  const imageName = image.split(".")[0];
-  if(imageName){
-    cloudinary.uploader.destroy(imageName, (err, result)=>{
+// if (!products ){
+//   return res.status(400).json({
+//     message:"product not find to delete ",
+//     success:false,
+//   })
+// }
+// let img="";
+// for (img of images){
+//   const imgUrl = img;
+//   const urlArr = imgUrl.split("/");
+//   const image = urlArr[urlArr.length - 1];
+//   const imageName = image.split(".")[0];
+//   if(imageName){
+//     cloudinary.uploader.destroy(imageName, (err, result)=>{
 
-    })
-  }
-}
-const deleteProduct = await productModel.findByIdAndDelete(req.params.id);
-if(!deleteProduct){
-  return res.status(404).json({
-    message:"product not deleted",
-    error:true,
+//     })
+//   }
+// }
+// const deleteProduct = await productModel.findByIdAndDelete(req.params.id);
+// if(!deleteProduct){
+//   return res.status(404).json({
+//     message:"product not deleted",
+//     error:true,
 
-  })
-}
-return res.status(200).json({
-    message:"product  deleted",
-    error:false,
-    success:true
+//   })
+// }
+// return res.status(200).json({
+//     message:"product  deleted",
+//     error:false,
+//     success:true
 
-  })
-} catch (error) {
-     console.error("Error get in delete Product:", error);
-    res.status(500).json({
-      message: "An internal server error occurred while delete Product.",
-      error: error.message,
-    });
-  }
-}
+//   })
+// } catch (error) {
+//      console.error("Error get in delete Product:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while delete Product.",
+//       error: error.message,
+//     });
+//   }
+// }
 //multiple Delete
-export const deleteAllProduct = async (req,res) => {
+// export const deleteAllProduct = async (req,res) => {
  
-const {ids} = req.body
-if(!ids || !Array.isArray(ids)){
-  return res.status(400).json({
-    error:true,
-    success:false,
-    message:"delete All ProductS ids not found"
-  })
+// const {ids} = req.body
+// if(!ids || !Array.isArray(ids)){
+//   return res.status(400).json({
+//     error:true,
+//     success:false,
+//     message:"delete All ProductS ids not found"
+//   })
   
-}
-for(let i = 0; i < ids?.length ; i++ ){
-  const product =  await productModel.findById(ids[i])
-  const images = product.images;
-let img = "" ;
-for (img of images){
-  const imgUrl = img;
-  const urlArr = imgUrl.split("/");
-  const image = urlArr[urlArr.length - 1];
-  const imageName = image.split(".")[0];
-  if(imageName){
-    cloudinary.uploader.destroy(imageName, (err, result)=>{
+// }
+// for(let i = 0; i < ids?.length ; i++ ){
+//   const product =  await productModel.findById(ids[i])
+//   const images = product.images;
+// let img = "" ;
+// for (img of images){
+//   const imgUrl = img;
+//   const urlArr = imgUrl.split("/");
+//   const image = urlArr[urlArr.length - 1];
+//   const imageName = image.split(".")[0];
+//   if(imageName){
+//     cloudinary.uploader.destroy(imageName, (err, result)=>{
 
-    })
-  }
-}
-}
- try {
-await productModel.deleteMany({ _id: {$in : ids}})
-return res.status(200).json({
-  message :"All Product Delete Successfully",
-  error:false,
-  success:true
-})
+//     })
+//   }
+// }
+// }
+//  try {
+// await productModel.deleteMany({ _id: {$in : ids}})
+// return res.status(200).json({
+//   message :"All Product Delete Successfully",
+//   error:false,
+//   success:true
+// })
 
-} catch (error) {
-     console.error("Error get in delete Product:", error);
-    res.status(500).json({
-      message: "An internal server error occurred while delete All Product.",
-      error: error.message,
-    });
-  }
-}
+// } catch (error) {
+//      console.error("Error get in delete Product:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while delete All Product.",
+//       error: error.message,
+//     });
+//   }
+// }
 
 // get Single Product
 export const getSingleProduct = async (req,res) => {
@@ -2139,6 +2139,177 @@ export const updateProduct = async (req, res) => {
       success: false,
       message: "Internal server error while updating product",
       error: error.message,
+    });
+  }
+};
+ 
+// export const deleteProduct = async (req, res) => {
+//   try {
+//     const productId = req.params.id;
+//     const category = await productModel.findById(productId).populate('category');
+
+//     if (!category) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Category not found",
+//       });
+//     }
+
+//     // ✅ Helper: safely delete Cloudinary images
+//     const deleteCloudinaryImages = async (images = []) => {
+//       for (const img of images) {
+//         try {
+//           // Extract Cloudinary public ID
+//           const parts = img.split("/");
+//           const fileWithExt = parts.pop();
+//           const folder = parts.slice(-1)[0]; // optional, just for clarity
+//           const publicId = `${folder}/${fileWithExt.split(".")[0]}`;
+//           await cloudinary.uploader.destroy(publicId);
+//         } catch (err) {
+//           console.warn("Failed to delete image:", img, err.message);
+//         }
+//       }
+//     };
+
+//     //   Delete all nested subcategories (level 2 and 3)
+     
+
+//     // ✅ Delete main category images
+//     if (category.images?.length > 0) {
+//       await deleteCloudinaryImages(category.images);
+//     }
+
+//     // ✅ Delete main category document
+//     await productModel.findByIdAndDelete(productId);
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Category and all nested subcategories deleted successfully.",
+//     });
+//   } catch (error) {
+//     console.error("deleteCategory error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message:
+//         error.message ||
+//         "An unexpected error occurred while deleting the category.",
+//     });
+//   }
+// };
+export const deleteProduct = async (req, res) => {
+  try {
+    const productId = req.params.id;
+
+    // 🔍 Find the product
+    const product = await productModel.findById(productId).populate("category");
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    // ✅ Helper: safely delete Cloudinary images
+    const deleteCloudinaryImages = async (images = []) => {
+      for (const img of images) {
+        try {
+          // Extract everything after /upload/ and remove extension
+          const parts = img.split("/upload/")[1];
+          const publicId = parts.split(".")[0];
+          if (publicId) {
+            await cloudinary.uploader.destroy(publicId);
+          }
+        } catch (err) {
+          console.warn("Failed to delete image:", img, err.message);
+        }
+      }
+    };
+
+    // 🧹 Delete product images and banners
+    if (product.images?.length > 0) {
+      await deleteCloudinaryImages(product.images);
+    }
+
+    if (product.bannerImages?.length > 0) {
+      await deleteCloudinaryImages(product.bannerImages);
+    }
+
+    // 🗑️ Delete the product document
+    await productModel.findByIdAndDelete(productId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Product deleted successfully.",
+    });
+  } catch (error) {
+    console.error("deleteProduct error:", error);
+    return res.status(500).json({
+      success: false,
+      message:
+        error.message ||
+        "An unexpected error occurred while deleting the product.",
+    });
+  }
+};
+
+export const deleteAllProduct = async (req, res) => {
+  try {
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No product IDs provided for deletion.",
+      });
+    }
+
+    // ✅ Helper: safely delete Cloudinary images
+    const deleteCloudinaryImages = async (images = []) => {
+      for (const img of images) {
+        try {
+          const parts = img.split("/upload/")[1];
+          const publicId = parts?.split(".")[0];
+          if (publicId) {
+            await cloudinary.uploader.destroy(publicId);
+          }
+        } catch (err) {
+          console.warn("Failed to delete image:", img, err.message);
+        }
+      }
+    };
+
+    // ✅ Loop through products and delete images
+    for (const id of ids) {
+      const product = await productModel.findById(id);
+
+      if (!product) {
+        console.warn(`Product with ID ${id} not found — skipping.`);
+        continue;
+      }
+
+      if (product.images?.length > 0) {
+        await deleteCloudinaryImages(product.images);
+      }
+
+      if (product.bannerImages?.length > 0) {
+        await deleteCloudinaryImages(product.bannerImages);
+      }
+    }
+
+    // ✅ Delete all products from DB
+    await productModel.deleteMany({ _id: { $in: ids } });
+
+    return res.status(200).json({
+      success: true,
+      message: "All selected products deleted successfully.",
+    });
+  } catch (error) {
+    console.error("deleteAllProduct error:", error);
+    return res.status(500).json({
+      success: false,
+      message:
+        error.message ||
+        "An internal server error occurred while deleting all products.",
     });
   }
 };
