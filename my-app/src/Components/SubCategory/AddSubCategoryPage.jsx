@@ -3,9 +3,11 @@ import {Button,FormControl,MenuItem,Select,TextField,} from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { getData, postData } from '../../utils/api';
 import { myContext } from '../../App';
+import { useNavigate } from 'react-router-dom';
 
 const AddSubCategoryPage = ({ onBackClick }) => {
 const context = useContext(myContext)
+const navigate = useNavigate()
 const [loading, setIsLoading] = useState(false);
 const [subloading, setIsSubLoading] = useState(false);
 
