@@ -502,17 +502,17 @@ export const getSubCategoryCount = async (req, res) => {
 /**
  * Get single category by ID
  */
-// export const getCatById = async (req, res) => {
-//   try {
-//     const category = await categoryModel.findById(req.params.id);
-//     if (!category) return res.status(404).json({ success: false, message: "Category not found" });
+export const getCatById = async (req, res) => {
+  try {
+    const category = await categoryModel.findById(req.params.id);
+    if (!category) return res.status(404).json({ success: false, message: "Category not found" });
 
-//     return res.status(200).json({ success: true, data: category });
-//   } catch (error) {
-//     console.error("getCatById error:", error);
-//     return res.status(500).json({ success: false, message: error.message });
-//   }
-// };
+    return res.status(200).json({ success: true, data: category });
+  } catch (error) {
+    console.error("getCatById error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
 
 /**
  * Remove image from Cloudinary
@@ -903,44 +903,44 @@ export const getCategory = async (req, res) => {
     });
   }
 };
-export const getCatById = async (req, res) => {
-  try {
-    const { id } = req.params;
+// export const getCatById = async (req, res) => {
+//   try {
+//     const { id } = req.params;
 
-    // ✅ Validate ID format
-    if (!id || id.length !== 24) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid category ID format",
-      });
-    }
+//     // ✅ Validate ID format
+//     if (!id || id.length !== 24) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid category ID format",
+//       });
+//     }
 
-    // ✅ Fetch category
-    const category = await categoryModel.findById(id).lean();
+//     // ✅ Fetch category
+//     const category = await categoryModel.findById(id).lean();
 
-    if (!category) {
-      return res.status(404).json({
-        success: false,
-        message: "Category not found",
-      });
-    }
+//     if (!category) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Category not found",
+//       });
+//     }
 
-    // ✅ Optional: include subcategories if needed
-    const subCategories = await categoryModel.find({ parentId: id }).lean();
+//     // ✅ Optional: include subcategories if needed
+//     const subCategories = await categoryModel.find({ parentId: id }).lean();
 
-    return res.status(200).json({
-      success: true,
-      data: {
-        ...category,
-        subCategories: subCategories || [],
-      },
-      message: "Category fetched successfully",
-    });
-  } catch (error) {
-    console.error("getCatById error:", error);
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Failed to fetch category",
-    });
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       data: {
+//         ...category,
+//         subCategories: subCategories || [],
+//       },
+//       message: "Category fetched successfully",
+//     });
+//   } catch (error) {
+//     console.error("getCatById error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message || "Failed to fetch category",
+//     });
+//   }
+// };
