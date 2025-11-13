@@ -515,6 +515,43 @@ export const getAllBlog = async (req, res) => {
 /**
  * Delete single blog + its Cloudinary images
  */
+// export const deleteBlog = async (req, res) => {
+//   try {
+//     const blog = await blogModel.findById(req.params.id);
+//     if (!blog) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Blog not found",
+//       });
+//     }
+
+//     // delete images from Cloudinary (if any)
+//     if (Array.isArray(blog.images)) {
+//       for (const imgUrl of blog.images) {
+//         try {
+//           const publicId = imgUrl.split("/").pop().split(".")[0];
+//           await cloudinary.uploader.destroy(publicId);
+//         } catch (e) {
+//           // log and continue - don't block deletion if one image fails
+//           console.warn("Cloudinary destroy warning:", e.message || e);
+//         }
+//       }
+//     }
+
+//     await blogModel.findByIdAndDelete(req.params.id);
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Blog deleted successfully",
+//     });
+//   } catch (err) {
+//     console.error("deleteBlog error:", err);
+//     return res.status(500).json({
+//       success: false,
+//       error: err.message,
+//     });
+//   }
+// };
 export const deleteBlog = async (req, res) => {
   try {
     const blog = await blogModel.findById(req.params.id);
@@ -525,19 +562,24 @@ export const deleteBlog = async (req, res) => {
       });
     }
 
-    // delete images from Cloudinary (if any)
-    if (Array.isArray(blog.images)) {
+    // Delete images from Cloudinary
+    if (Array.isArray(blog.images) && blog.images.length > 0) {
       for (const imgUrl of blog.images) {
         try {
-          const publicId = imgUrl.split("/").pop().split(".")[0];
+          // Extract public_id from the URL
+          // Handles folders automatically
+          const publicId = imgUrl
+            .split("/upload/")[1]    // get everything after 'upload/'
+            .split(".")[0];          // remove file extension
+          
           await cloudinary.uploader.destroy(publicId);
-        } catch (e) {
-          // log and continue - don't block deletion if one image fails
-          console.warn("Cloudinary destroy warning:", e.message || e);
+        } catch (err) {
+          console.warn("Cloudinary destroy warning:", err.message || err);
         }
       }
     }
 
+    // Delete blog document from MongoDB
     await blogModel.findByIdAndDelete(req.params.id);
 
     return res.status(200).json({
@@ -548,11 +590,10 @@ export const deleteBlog = async (req, res) => {
     console.error("deleteBlog error:", err);
     return res.status(500).json({
       success: false,
-      error: err.message,
+      message: err.message || "Failed to delete blog",
     });
   }
 };
-
 /**
  * Delete multiple blogs (body: { ids: [] })
  */
