@@ -595,57 +595,7 @@ export const getCatById = async (req, res) => {
 
  
 
-// export const createCategory = async (req, res) => {
-//   try {
-//     const { name, parentId, parentCatName, images = [] } = req.body;
-
-//     // 🧩 Basic validation
-//     if (!name || name.trim() === "") {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Category name is required.",
-//       });
-//     }
-
-//     // 🧠 Prevent duplicate category names (optional)
-//     const existing = await categoryModel.findOne({ name: name.trim() });
-//     if (existing) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "A category with this name already exists.",
-//       });
-//     }
-
-//     // 🏞️ Validate image array (if coming from Cloudinary URLs)
-//     const validImages = Array.isArray(images)
-//       ? images.filter((img) => typeof img === "string" && img.startsWith("http"))
-//       : [];
-
-//     // 🆕 Create and save category
-//     const category = new categoryModel({
-//       name: name.trim(),
-//       images: validImages,
-//       parentId: parentId || null,
-//       parentCatName: parentCatName || null,
-//     });
-
-//     const savedCategory = await category.save();
-
-//     return res.status(201).json({
-//       success: true,
-//       category: savedCategory,
-//       message: "Category created successfully.",
-//     });
-//   } catch (error) {
-//     console.error("❌ createCategory error:", error);
-
-//     return res.status(500).json({
-//       success: false,
-//       message:
-//         error.message || "An unexpected error occurred while creating category.",
-//     });
-//   }
-// };
+ 
 
 
 // export const uploadCategoryImages = async (req, res) => {
@@ -1100,10 +1050,10 @@ export const createCategory = async (req, res) => {
 
 export const updateCategory = async (req, res) => {
   try {
-    const { name, parentId, parentCatName } = req.body;
+    const { name, parentId, parentCatName, images: bodyImages = [] } = req.body; // get images from body
     const files = req.files || [];
 
-    // Fetch current category first
+    // Fetch current category
     const category = await categoryModel.findById(req.params.id);
     if (!category)
       return res.status(404).json({ success: false, message: "Category not found" });
@@ -1135,8 +1085,8 @@ export const updateCategory = async (req, res) => {
       );
     }
 
-    // Merge old images with new ones
-    const images = [...(category.images || []), ...uploadedImages];
+    // Merge body images with newly uploaded images
+    const images = [...bodyImages, ...uploadedImages];
 
     // Update category
     category.name = name || category.name;
@@ -1159,3 +1109,4 @@ export const updateCategory = async (req, res) => {
     });
   }
 };
+
