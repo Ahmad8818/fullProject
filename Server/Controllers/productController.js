@@ -2,6 +2,7 @@ import productModel from "../Models/productModel.js";
 import productRamModel from "../Models/productRamModel.js";
 import { v2 as cloudinary } from 'cloudinary';
 import { error } from "console";
+import streamifier from "streamifier";
 import fs from 'fs'
 import productWeightModel from "../Models/productWeightModel .js";
 cloudinary.config({
@@ -13,109 +14,109 @@ cloudinary.config({
 })
 var imagesArr = [];
 
-export const uploadProductImages = async (req,res)=>{
+// export const uploadProductImages = async (req,res)=>{
 
-try {
-//uploadimages
-imagesArr = [];
-const image = req.files;
-if (!image){
-  return res.status(401).json({
-    error:true,
-    message :"image is not find"
-  })
-}
-const options ={
-
-use_filename:true,
-unique_filename:false,
-overwrite:false,
-
-};
-
-// for(let i=0 ; i<image?.length; i++){
-
-// const img = await cloudinary.uploader.upload(
-
-// image[i].path,
-// options,
-// function(err,result){
-// imagesArr.push(result.secure_url);
-// fs.unlinkSync(`uploads/${image[i].filename}`); //req.files[i].filename
+// try {
+// //uploadimages
+// imagesArr = [];
+// const image = req.files;
+// if (!image){
+//   return res.status(401).json({
+//     error:true,
+//     message :"image is not find"
+//   })
 // }
-// )};
-const uploadPromises = image.map(async (img) => {
-      const result = await cloudinary.uploader.upload(img.path, options);
-      fs.unlinkSync(`uploads/${img.filename}`); // delete local file
-      return result.secure_url;
-    });
+// const options ={
 
-  const uploadedImages =  await Promise.all(uploadPromises);
+// use_filename:true,
+// unique_filename:false,
+// overwrite:false,
 
-return res.status(200).json({
-images:uploadedImages,
+// };
 
-// images:imagesArr,
-message : "images upload successfully",
+// // for(let i=0 ; i<image?.length; i++){
 
-});
+// // const img = await cloudinary.uploader.upload(
 
-} catch (error) {
-console.error('image not upload :', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during upload category images  Verification.',
-error: true,
-success: false,
-});
-}
-}
+// // image[i].path,
+// // options,
+// // function(err,result){
+// // imagesArr.push(result.secure_url);
+// // fs.unlinkSync(`uploads/${image[i].filename}`); //req.files[i].filename
+// // }
+// // )};
+// const uploadPromises = image.map(async (img) => {
+//       const result = await cloudinary.uploader.upload(img.path, options);
+//       fs.unlinkSync(`uploads/${img.filename}`); // delete local file
+//       return result.secure_url;
+//     });
+
+//   const uploadedImages =  await Promise.all(uploadPromises);
+
+// return res.status(200).json({
+// images:uploadedImages,
+
+// // images:imagesArr,
+// message : "images upload successfully",
+
+// });
+
+// } catch (error) {
+// console.error('image not upload :', error);
+// return res.status(500).json({
+// message: error.message || 'An unexpected error occurred during upload category images  Verification.',
+// error: true,
+// success: false,
+// });
+// }
+// }
 
 var bannerImages = [];
-export const uploadBannerImages = async (req,res)=>{
+// export const uploadBannerImages = async (req,res)=>{
 
-try {
-//uploadimages
-bannerImages = [];
-const image = req.files;
-if (!image){
-  return res.status(401).json({
-    error:true,
-    message :"image is not find"
-  })
-}
-const options ={
+// try {
+// //uploadimages
+// bannerImages = [];
+// const image = req.files;
+// if (!image){
+//   return res.status(401).json({
+//     error:true,
+//     message :"image is not find"
+//   })
+// }
+// const options ={
 
-use_filename:true,
-unique_filename:false,
-overwrite:false,
+// use_filename:true,
+// unique_filename:false,
+// overwrite:false,
 
-};
+// };
 
-const uploadPromises = image.map(async (img) => {
-      const result = await cloudinary.uploader.upload(img.path, options);
-      fs.unlinkSync(`uploads/${img.filename}`); // delete local file
-      return result.secure_url;
-    });
+// const uploadPromises = image.map(async (img) => {
+//       const result = await cloudinary.uploader.upload(img.path, options);
+//       fs.unlinkSync(`uploads/${img.filename}`); // delete local file
+//       return result.secure_url;
+//     });
 
-  const uploadedImages =  await Promise.all(uploadPromises);
+//   const uploadedImages =  await Promise.all(uploadPromises);
 
-return res.status(200).json({
-bannerImages:uploadedImages,
+// return res.status(200).json({
+// bannerImages:uploadedImages,
 
-// images:imagesArr,
-message : "images upload successfully",
+// // images:imagesArr,
+// message : "images upload successfully",
 
-});
+// });
 
-} catch (error) {
-console.error('image not upload :', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during upload category images  Verification.',
-error: true,
-success: false,
-});
-}
-}
+// } catch (error) {
+// console.error('image not upload :', error);
+// return res.status(500).json({
+// message: error.message || 'An unexpected error occurred during upload category images  Verification.',
+// error: true,
+// success: false,
+// });
+// }
+// }
 //create product
 // export const createProduct = async (req,res) => {
 //     try {
@@ -172,89 +173,91 @@ success: false,
 //     });
 //     }
 // }
-export const createProduct = async (req, res) => {
-  try {
-    const {
-      name,
-      description,
-      images,
-      brand,
-      price,
-      oldPrice,
-      catName,
-      catId,
-      subCatId,
-      subCat,
-      thirdSubCat,
-      thirdSubCatId,
-      countInStock,
-      rating,
-      isFeatured,
-      discount, // optional if manually entered
-      proCatRam,
-      size,
-      isFeaturedBanner,
-      productWeight,
-      category,
-      bannerImages,
-      bannerTitle
-    } = req.body;
+
+
+// export const createProduct = async (req, res) => {
+//   try {
+//     const {
+//       name,
+//       description,
+//       images,
+//       brand,
+//       price,
+//       oldPrice,
+//       catName,
+//       catId,
+//       subCatId,
+//       subCat,
+//       thirdSubCat,
+//       thirdSubCatId,
+//       countInStock,
+//       rating,
+//       isFeatured,
+//       discount, // optional if manually entered
+//       proCatRam,
+//       size,
+//       isFeaturedBanner,
+//       productWeight,
+//       category,
+//       bannerImages,
+//       bannerTitle
+//     } = req.body;
 
      
-    let finalDiscount = discount;
-    if (oldPrice && price && oldPrice > 0) {
-      const calculated = ((oldPrice - price) / oldPrice) * 100;
-      finalDiscount = Math.round(calculated);  
-    }
+//     let finalDiscount = discount;
+//     if (oldPrice && price && oldPrice > 0) {
+//       const calculated = ((oldPrice - price) / oldPrice) * 100;
+//       finalDiscount = Math.round(calculated);  
+//     }
 
-    const product = new productModel({
-      name,
-      description,
-      images,
-      brand,
-      price,
-      oldPrice,
-      category,
-      catName,
-      catId,
-      subCatId,
-      subCat,
-      thirdSubCat,
-      thirdSubCatId,
-      countInStock,
-      rating,
-      isFeatured,
-      discount: finalDiscount || 0,  
-      proCatRam,
-      size,
-      isFeaturedBanner,
-      productWeight,
-      bannerImages,
-      bannerTitle
-    });
+//     const product = new productModel({
+//       name,
+//       description,
+//       images,
+//       brand,
+//       price,
+//       oldPrice,
+//       category,
+//       catName,
+//       catId,
+//       subCatId,
+//       subCat,
+//       thirdSubCat,
+//       thirdSubCatId,
+//       countInStock,
+//       rating,
+//       isFeatured,
+//       discount: finalDiscount || 0,  
+//       proCatRam,
+//       size,
+//       isFeaturedBanner,
+//       productWeight,
+//       bannerImages,
+//       bannerTitle
+//     });
 
-    await product.save();
+//     await product.save();
 
-    if (!product) {
-      return res.status(400).json({
-        message: "Product could not be created.",
-        error: true
-      });
-    }
+//     if (!product) {
+//       return res.status(400).json({
+//         message: "Product could not be created.",
+//         error: true
+//       });
+//     }
 
-    res.status(200).json({
-      message: "  Product created successfully",
-      error: false,
-      product
-    });
-  } catch (error) {
-    console.error("Error creating product:", error);
-    res.status(500).json({
-      message: "An internal server error occurred while creating the product.",
-      error: error.message
-    });
-  }
-};
+//     res.status(200).json({
+//       message: "  Product created successfully",
+//       error: false,
+//       product
+//     });
+//   } catch (error) {
+//     console.error("Error creating product:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while creating the product.",
+//       error: error.message
+//     });
+//   }
+// };
 
 //get all product
 export const getAllProduct = async (req,res) => {
@@ -826,102 +829,103 @@ return res.status(200).json({
 }
 }
 //remove image
-export const removeImageFromCloudnairy = async (req, res) => {
-  try {
-    const imageUrl = req.query.img;
+// export const removeImageFromCloudnairy = async (req, res) => {
+//   try {
+//     const imageUrl = req.query.img;
 
-    // Check if imageUrl is provided
-    if (!imageUrl) {
-      return res.status(400).json({ message: "Image URL is missing." });
-    }
+//     // Check if imageUrl is provided
+//     if (!imageUrl) {
+//       return res.status(400).json({ message: "Image URL is missing." });
+//     }
 
-    // Extract the image public ID from the URL
-    // The public ID is the last part of the URL before the file extension
-    const urlParts = imageUrl.split('/');
-    const publicIdWithExtension = urlParts[urlParts.length - 1];
-    const publicId = publicIdWithExtension.split('.')[0];
+//     // Extract the image public ID from the URL
+//     // The public ID is the last part of the URL before the file extension
+//     const urlParts = imageUrl.split('/');
+//     const publicIdWithExtension = urlParts[urlParts.length - 1];
+//     const publicId = publicIdWithExtension.split('.')[0];
     
-    // Use the public ID to delete the image from Cloudinary
-    const response = await cloudinary.uploader.destroy(publicId);
+//     // Use the public ID to delete the image from Cloudinary
+//     const response = await cloudinary.uploader.destroy(publicId);
 
-    if (response.result === 'ok') {
-      return res.status(200).json({
-        message: 'Image successfully deleted from Cloudinary.',
-        result: response,
-      });
-    } else {
-      return res.status(404).json({
-        message: 'Image not found on Cloudinary.',
-        result: response,
-      });
-    }
+//     if (response.result === 'ok') {
+//       return res.status(200).json({
+//         message: 'Image successfully deleted from Cloudinary.',
+//         result: response,
+//       });
+//     } else {
+//       return res.status(404).json({
+//         message: 'Image not found on Cloudinary.',
+//         result: response,
+//       });
+//     }
 
-  } catch (error) {
-    console.error('Error deleting image from Cloudinary:', error);
-    return res.status(500).json({
-      message: 'An internal server error occurred while deleting the image.',
-      error: error.message,
-    });
-  }
-};
+//   } catch (error) {
+//     console.error('Error deleting image from Cloudinary:', error);
+//     return res.status(500).json({
+//       message: 'An internal server error occurred while deleting the image.',
+//       error: error.message,
+//     });
+//   }
+// };
+
 //updateProduct
-export const updateProduct = async (req,res) => {
-  try {
-     const {name,description, images, brand, price,
-         oldPrice, catName, catId, subCatId, subCat,
-         thirdSubCat, thirdSubCatId, countInStock, rating 
-         ,isFeatured, isFeaturedBanner, discount, proCatRam, size, productWeight, bannerImages, bannerTitle 
-          } = req.body
-    const product = await productModel.findByIdAndUpdate(
-      req.params.id,
-      {
-       name: name,
-       description: description,
-        images:imagesArr.length>0 ? imagesArr[0]: images,
-        bannerImages: bannerImages,
-        bannerTitle:bannerTitle,
-        isFeaturedBanner:isFeaturedBanner,
-        brand: brand,
-        price: price,
-        oldPrice: oldPrice,
-        catName:catName, 
-        catId: catId,
-        subCatId:subCatId,
-        subCat,
-        thirdSubCat,
-        thirdSubCatId,
-        countInStock,
-        rating ,
-        isFeatured, 
-        discount,
-        proCatRam,
-        size,
-        productWeight 
-      },
-      {new: true}
-    )
-    if(!product){
-      return res.status(400).json({
-        message:"product update faied",
-        error:true
-      })
-    }
-     imagesArr = [];
+// export const updateProduct = async (req,res) => {
+//   try {
+//      const {name,description, images, brand, price,
+//          oldPrice, catName, catId, subCatId, subCat,
+//          thirdSubCat, thirdSubCatId, countInStock, rating 
+//          ,isFeatured, isFeaturedBanner, discount, proCatRam, size, productWeight, bannerImages, bannerTitle 
+//           } = req.body
+//     const product = await productModel.findByIdAndUpdate(
+//       req.params.id,
+//       {
+//        name: name,
+//        description: description,
+//         images:imagesArr.length>0 ? imagesArr[0]: images,
+//         bannerImages: bannerImages,
+//         bannerTitle:bannerTitle,
+//         isFeaturedBanner:isFeaturedBanner,
+//         brand: brand,
+//         price: price,
+//         oldPrice: oldPrice,
+//         catName:catName, 
+//         catId: catId,
+//         subCatId:subCatId,
+//         subCat,
+//         thirdSubCat,
+//         thirdSubCatId,
+//         countInStock,
+//         rating ,
+//         isFeatured, 
+//         discount,
+//         proCatRam,
+//         size,
+//         productWeight 
+//       },
+//       {new: true}
+//     )
+//     if(!product){
+//       return res.status(400).json({
+//         message:"product update faied",
+//         error:true
+//       })
+//     }
+//      imagesArr = [];
 
-     return res.status(200).json({
-        message:"product updated",
-        error:false,
-        success:true,
-        product:product
-      })
-  } catch (error) {
-     console.error("Error get in update Product:", error);
-    res.status(500).json({
-      message: "An internal server error occurred while update Product.",
-      error: error.message,
-    });
-  }
-}
+//      return res.status(200).json({
+//         message:"product updated",
+//         error:false,
+//         success:true,
+//         product:product
+//       })
+//   } catch (error) {
+//      console.error("Error get in update Product:", error);
+//     res.status(500).json({
+//       message: "An internal server error occurred while update Product.",
+//       error: error.message,
+//     });
+//   }
+// }
 export const filterProduct = async (req,res) => {
    
        const { minPrice, maxPrice, 
@@ -1438,3 +1442,409 @@ if (!productWeight){
   }
 }
 
+
+
+// test api
+export const uploadProductImages = async (req, res) => {
+  try {
+    const files = req.files;
+
+    if (!files || files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "No image files found.",
+      });
+    }
+
+    const uploadOptions = {
+      folder: "products",
+      use_filename: true,
+      unique_filename: true, // ensures each image gets a unique name
+      overwrite: false,
+    };
+
+    // ✅ Local variable for this request only
+    const uploadedImages = await Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              uploadOptions,
+              (err, result) => {
+                if (err) return reject(err);
+                resolve(result.secure_url);
+              }
+            );
+            streamifier.createReadStream(file.buffer).pipe(uploadStream);
+          })
+      )
+    );
+
+    return res.status(200).json({
+      success: true,
+      error: false,
+      images: uploadedImages,
+      message: "Images uploaded successfully.",
+    });
+  } catch (error) {
+    console.error("Image upload error:", error);
+    return res.status(500).json({
+      success: false,
+      error: true,
+      message:
+        error.message ||
+        "An unexpected error occurred during uploadProductImages.",
+    });
+  }
+};
+
+export const uploadBannerImages = async (req, res) => {
+  try {
+    const files = req.files;
+
+    if (!files || files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "No image files found.",
+      });
+    }
+
+    const uploadOptions = {
+      folder: "productBanner",
+      use_filename: true,
+      unique_filename: true, // ensures each image gets a unique name
+      overwrite: false,
+    };
+
+    // ✅ Local variable for this request only
+    const uploadedImages = await Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              uploadOptions,
+              (err, result) => {
+                if (err) return reject(err);
+                resolve(result.secure_url);
+              }
+            );
+            streamifier.createReadStream(file.buffer).pipe(uploadStream);
+          })
+      )
+    );
+
+    return res.status(200).json({
+      success: true,
+      error: false,
+      images: uploadedImages,
+      message: "Images uploaded successfully.",
+    });
+  } catch (error) {
+    console.error("Image upload error:", error);
+    return res.status(500).json({
+      success: false,
+      error: true,
+      message:
+        error.message ||
+        "An unexpected error occurred during uploadProductBannerImages.",
+    });
+  }
+};
+
+export const removeImageFromCloudnairy = async (req, res) => {
+  try {
+    const imageUrl = req.query.img;
+
+    if (!imageUrl) {
+      return res.status(400).json({
+        message: "Image URL is missing.",
+        success: false,
+      });
+    }
+
+    // Example URL:
+    // https://res.cloudinary.com/demo/image/upload/v1731341234/homeSlides/abc123.jpg
+    const urlParts = imageUrl.split("/");
+
+    const fileWithExt = urlParts[urlParts.length - 1]; // abc123.jpg
+    const folderName = urlParts[urlParts.length - 2]; // homeSlides
+
+    // ✅ Combine folder + filename (without extension)
+    const publicId = `${folderName}/${fileWithExt.split(".")[0]}`; // homeSlides/abc123
+
+    const response = await cloudinary.uploader.destroy(publicId);
+
+    if (response.result === "ok") {
+      return res.status(200).json({
+        success: true,
+        message: "Image successfully deleted from Cloudinary.",
+        result: response,
+      });
+    } else {
+      return res.status(404).json({
+        success: false,
+        message: "Image not found on Cloudinary.",
+        result: response,
+      });
+    }
+  } catch (error) {
+    console.error("Error deleting image from Cloudinary:", error);
+    return res.status(500).json({
+      success: false,
+      message:
+        "An internal server error occurred while deleting the image.",
+      error: error.message,
+    });
+  }
+};
+
+export const createProduct = async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      brand,
+      price,
+      oldPrice,
+      catName,
+      catId,
+      subCatId,
+      subCat,
+      thirdSubCat,
+      thirdSubCatId,
+      countInStock,
+      rating,
+      isFeatured,
+      discount, // optional if manually entered
+      proCatRam,
+      size,
+      isFeaturedBanner,
+      productWeight,
+      category,
+      bannerTitle
+    } = req.body;
+
+    // Handle image uploads from req.files (if provided)
+    let images = [];
+    let bannerImages = [];
+
+    if (req.files && req.files.length > 0) {
+      const imageFiles = req.files.filter(f => f.fieldname === "images");
+      const bannerFiles = req.files.filter(f => f.fieldname === "bannerImages");
+
+      if (imageFiles.length > 0) {
+        images = await Promise.all(
+          imageFiles.map(
+            file =>
+              new Promise((resolve, reject) => {
+                const uploadStream = cloudinary.uploader.upload_stream(
+                  { use_filename: true, unique_filename: true, overwrite: false },
+                  (err, result) => {
+                    if (err) return reject(err);
+                    resolve(result.secure_url);
+                  }
+                );
+                streamifier.createReadStream(file.buffer).pipe(uploadStream);
+              })
+          )
+        );
+      }
+
+      if (bannerFiles.length > 0) {
+        bannerImages = await Promise.all(
+          bannerFiles.map(
+            file =>
+              new Promise((resolve, reject) => {
+                const uploadStream = cloudinary.uploader.upload_stream(
+                  { folder: "productBanners", use_filename: true, unique_filename: true, overwrite: false },
+                  (err, result) => {
+                    if (err) return reject(err);
+                    resolve(result.secure_url);
+                  }
+                );
+                streamifier.createReadStream(file.buffer).pipe(uploadStream);
+              })
+          )
+        );
+      }
+    }
+
+    // Calculate discount if oldPrice and price are provided
+    let finalDiscount = discount;
+    if (oldPrice && price && oldPrice > 0) {
+      finalDiscount = Math.round(((oldPrice - price) / oldPrice) * 100);
+    }
+
+    const product = new productModel({
+      name,
+      description,
+      images,
+      brand,
+      price,
+      oldPrice,
+      category,
+      catName,
+      catId,
+      subCatId,
+      subCat,
+      thirdSubCat,
+      thirdSubCatId,
+      countInStock,
+      rating,
+      isFeatured,
+      discount: finalDiscount || 0,
+      proCatRam,
+      size,
+      isFeaturedBanner,
+      productWeight,
+      bannerImages,
+      bannerTitle
+    });
+
+    await product.save();
+
+    res.status(200).json({
+      message: "Product created successfully",
+      error: false,
+      product
+    });
+  } catch (error) {
+    console.error("Error creating product:", error);
+    res.status(500).json({
+      message: "An internal server error occurred while creating the product.",
+      error: error.message
+    });
+  }
+};
+
+export const updateProduct = async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      brand,
+      price,
+      oldPrice,
+      catName,
+      catId,
+      subCatId,
+      subCat,
+      thirdSubCat,
+      thirdSubCatId,
+      countInStock,
+      rating,
+      isFeatured,
+      discount, // optional if manually entered
+      proCatRam,
+      size,
+      isFeaturedBanner,
+      productWeight,
+      category,
+      bannerTitle
+    } = req.body;
+
+    const product = await productModel.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+        success: false,
+      });
+    }
+
+    // Handle new image uploads (if any)
+    let newImages = [];
+    let newBannerImages = [];
+
+    if (req.files && req.files.length > 0) {
+      const imageFiles = req.files.filter(f => f.fieldname === "images");
+      const bannerFiles = req.files.filter(f => f.fieldname === "bannerImages");
+
+      if (imageFiles.length > 0) {
+        newImages = await Promise.all(
+          imageFiles.map(
+            file =>
+              new Promise((resolve, reject) => {
+                const uploadStream = cloudinary.uploader.upload_stream(
+                  { use_filename: true, unique_filename: true, overwrite: false },
+                  (err, result) => {
+                    if (err) return reject(err);
+                    resolve(result.secure_url);
+                  }
+                );
+                streamifier.createReadStream(file.buffer).pipe(uploadStream);
+              })
+          )
+        );
+      }
+
+      if (bannerFiles.length > 0) {
+        newBannerImages = await Promise.all(
+          bannerFiles.map(
+            file =>
+              new Promise((resolve, reject) => {
+                const uploadStream = cloudinary.uploader.upload_stream(
+                  { folder: "productBanners", use_filename: true, unique_filename: true, overwrite: false },
+                  (err, result) => {
+                    if (err) return reject(err);
+                    resolve(result.secure_url);
+                  }
+                );
+                streamifier.createReadStream(file.buffer).pipe(uploadStream);
+              })
+          )
+        );
+      }
+    }
+
+    // Merge old and new images (if any)
+    const updatedImages = newImages.length > 0 ? [...product.images, ...newImages] : product.images;
+    const updatedBannerImages = newBannerImages.length > 0 ? [...product.bannerImages, ...newBannerImages] : product.bannerImages;
+
+    // Calculate discount
+    let finalDiscount = discount;
+    if (oldPrice && price && oldPrice > 0) {
+      finalDiscount = Math.round(((oldPrice - price) / oldPrice) * 100);
+    }
+
+    // Update product
+    product.name = name || product.name;
+    product.description = description || product.description;
+    product.brand = brand || product.brand;
+    product.price = price || product.price;
+    product.oldPrice = oldPrice || product.oldPrice;
+    product.catName = catName || product.catName;
+    product.catId = catId || product.catId;
+    product.subCatId = subCatId || product.subCatId;
+    product.subCat = subCat || product.subCat;
+    product.thirdSubCat = thirdSubCat || product.thirdSubCat;
+    product.thirdSubCatId = thirdSubCatId || product.thirdSubCatId;
+    product.countInStock = countInStock || product.countInStock;
+    product.rating = rating || product.rating;
+    product.isFeatured = isFeatured ?? product.isFeatured;
+    product.discount = finalDiscount ?? product.discount;
+    product.proCatRam = proCatRam || product.proCatRam;
+    product.size = size || product.size;
+    product.isFeaturedBanner = isFeaturedBanner ?? product.isFeaturedBanner;
+    product.productWeight = productWeight || product.productWeight;
+    product.category = category || product.category;
+    product.bannerTitle = bannerTitle || product.bannerTitle;
+    product.images = updatedImages;
+    product.bannerImages = updatedBannerImages;
+
+    await product.save();
+
+    return res.status(200).json({
+      message: "Product updated successfully",
+      error: false,
+      product,
+    });
+  } catch (error) {
+    console.error("Error updating product:", error);
+    return res.status(500).json({
+      message: "An internal server error occurred while updating the product.",
+      error: error.message,
+    });
+  }
+};
