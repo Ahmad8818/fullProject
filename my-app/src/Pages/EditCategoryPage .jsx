@@ -49,52 +49,41 @@ const EditCategoryPage = ({ onBackClick }) => {
     }));
   };
 
-  const onChangeFile = async (e, apiEndPoint) => {
-    try {
-      const files = e.target.files;
-      if (!files.length) return;
-      setUploading(true);
+  // const onChangeFile = async (e, apiEndPoint) => {
+  //   try {
+  //     const files = e.target.files;
+  //     if (!files.length) return;
+  //     setUploading(true);
 
-      const formData1 = new FormData();
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (
-          file &&
-          ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
-            file.type
-          )
-        ) {
-          formData1.append("images", file);
-        } else {
-          alertBox("error", "Please select a valid JPG, PNG, or WEBP file");
-          setUploading(false);
-          return;
-        }
-      }
+  //     const formData1 = new FormData();
+  //     for (let i = 0; i < files.length; i++) {
+  //       const file = files[i];
+  //       if (
+  //         file &&
+  //         ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+  //           file.type
+  //         )
+  //       ) {
+  //         formData1.append("images", file);
+  //       } else {
+  //         alertBox("error", "Please select a valid JPG, PNG, or WEBP file");
+  //         setUploading(false);
+  //         return;
+  //       }
+  //     }
 
-      // const res = await postImages(apiEndPoint, formData1);
-      // setUploading(false);
+  //     // const res = await postImages(apiEndPoint, formData1);
+  //     // setUploading(false);
 
-      // if (res?.data?.images?.length > 0) {
-      //   updatePreview((prev) => [...prev, ...res.data.images]);
-      // }
-            postImages(apiEndPoint, formData1).then((res) => {
-        setUploading(false);
-        if (res?.data?.images?.length > 0) {
-          setPreview((prev) => [...prev, ...res.data.images]);
-      
-          // ✅ Also update formData.images
-          setFormData((prev) => ({
-            ...prev,
-            images: [...prev.images, ...res.data.images],
-          }));
-        }
-      });
-    } catch (error) {
-      console.log("Image upload error:", error);
-      setUploading(false);
-    }
-  };
+  //     // if (res?.data?.images?.length > 0) {
+  //     //   updatePreview((prev) => [...prev, ...res.data.images]);
+  //     // }
+
+  //   } catch (error) {
+  //     console.log("Image upload error:", error);
+  //     setUploading(false);
+  //   }
+  // };
 
   const onChangeInput = (e) => {
     const { name, value } = e.target;
@@ -104,6 +93,49 @@ const EditCategoryPage = ({ onBackClick }) => {
       images: preview, 
     }));
   };
+const onChangeFile = async (e, apiEndPoint) => {
+  try {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploading(true);
+
+    const formData1 = new FormData();
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (
+        file &&
+        ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+          file.type
+        )
+      ) {
+        formData1.append("images", file);
+      } else {
+        alertBox("error", "Please select a valid JPG, PNG, or WEBP file");
+        setUploading(false);
+        return;
+      }
+    }
+
+    // ✅ Upload images to backend
+    const res = await postImages(apiEndPoint, formData1);
+    setUploading(false);
+
+    if (res?.data?.images?.length > 0) {
+      // ✅ Append new images to preview
+      const updatedPreview = [...preview, ...res.data.images];
+      setPreview(updatedPreview);
+
+      // ✅ Update formData.images so it gets sent to backend
+      setFormData((prev) => ({
+        ...prev,
+        images: updatedPreview,
+      }));
+    }
+  } catch (error) {
+    console.log("Image upload error:", error);
+    setUploading(false);
+  }
+};
 
   const removeImage = async (image, index) => {
     try {

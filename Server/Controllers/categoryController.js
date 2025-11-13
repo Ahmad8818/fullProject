@@ -750,77 +750,77 @@ export const removeImageFromCloudnairy = async (req, res) => {
 };
 
   
-export const updateCategory = async (req, res) => {
-  try {
-    const { name, parentId, parentCatName } = req.body;
-    const files = req.files || [];
+// export const updateCategory = async (req, res) => {
+//   try {
+//     const { name, parentId, parentCatName } = req.body;
+//     const files = req.files || [];
 
-    // ✅ Upload new images if any are provided
-    let uploadedImages = [];
+//     // ✅ Upload new images if any are provided
+//     let uploadedImages = [];
 
-    if (files.length > 0) {
-      const uploadOptions = {
-        folder: "categories", // 👈 Folder created automatically if not exists
-        use_filename: true,
-        unique_filename: true,
-        overwrite: false,
-      };
+//     if (files.length > 0) {
+//       const uploadOptions = {
+//         folder: "categories", // 👈 Folder created automatically if not exists
+//         use_filename: true,
+//         unique_filename: true,
+//         overwrite: false,
+//       };
 
-      const uploadPromises = files.map(
-        (file) =>
-          new Promise((resolve, reject) => {
-            const uploadStream = cloudinary.uploader.upload_stream(
-              uploadOptions,
-              (err, result) => {
-                if (err) return reject(err);
-                resolve(result.secure_url);
-              }
-            );
-            streamifier.createReadStream(file.buffer).pipe(uploadStream);
-          })
-      );
+//       const uploadPromises = files.map(
+//         (file) =>
+//           new Promise((resolve, reject) => {
+//             const uploadStream = cloudinary.uploader.upload_stream(
+//               uploadOptions,
+//               (err, result) => {
+//                 if (err) return reject(err);
+//                 resolve(result.secure_url);
+//               }
+//             );
+//             streamifier.createReadStream(file.buffer).pipe(uploadStream);
+//           })
+//       );
 
-      uploadedImages = await Promise.all(uploadPromises);
-    }
+//       uploadedImages = await Promise.all(uploadPromises);
+//     }
 
-    // ✅ Update Category document
-    const updateData = {
-      name,
-      parentId,
-      parentCatName,
-    };
+//     // ✅ Update Category document
+//     const updateData = {
+//       name,
+//       parentId,
+//       parentCatName,
+//     };
 
-    if (uploadedImages.length > 0) {
-      updateData.images = uploadedImages;
-    }
+//     if (uploadedImages.length > 0) {
+//       updateData.images = uploadedImages;
+//     }
 
-    const updatedCategory = await categoryModel.findByIdAndUpdate(
-      req.params.id,
-      updateData,
-      { new: true }
-    );
+//     const updatedCategory = await categoryModel.findByIdAndUpdate(
+//       req.params.id,
+//       updateData,
+//       { new: true }
+//     );
 
-    if (!updatedCategory) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Category not found" });
-    }
+//     if (!updatedCategory) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Category not found" });
+//     }
 
-    return res.status(200).json({
-      success: true,
-      message: "Category updated successfully.",
-      category: updatedCategory,
-    });
-  } catch (error) {
-    console.error("updateCategory error:", error);
-    return res.status(500).json({
-      success: false,
-      message:
-        error.message ||
-        "An unexpected error occurred during category update.",
-    });
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       message: "Category updated successfully.",
+//       category: updatedCategory,
+//     });
+//   } catch (error) {
+//     console.error("updateCategory error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message:
+//         error.message ||
+//         "An unexpected error occurred during category update.",
+//     });
+//   }
+// };
 
 export const deleteCategory = async (req, res) => {
   try {
@@ -1094,6 +1094,68 @@ export const createCategory = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to create category",
+    });
+  }
+};
+
+export const updateCategory = async (req, res) => {
+  try {
+    const { name, parentId, parentCatName } = req.body;
+    const files = req.files || [];
+
+    // Fetch current category first
+    const category = await categoryModel.findById(req.params.id);
+    if (!category)
+      return res.status(404).json({ success: false, message: "Category not found" });
+
+    // Upload new images if provided
+    let uploadedImages = [];
+    if (files.length > 0) {
+      const uploadOptions = {
+        folder: "categories",
+        use_filename: true,
+        unique_filename: true,
+        overwrite: false,
+      };
+
+      uploadedImages = await Promise.all(
+        files.map(
+          (file) =>
+            new Promise((resolve, reject) => {
+              const uploadStream = cloudinary.uploader.upload_stream(
+                uploadOptions,
+                (err, result) => {
+                  if (err) return reject(err);
+                  resolve(result.secure_url);
+                }
+              );
+              streamifier.createReadStream(file.buffer).pipe(uploadStream);
+            })
+        )
+      );
+    }
+
+    // Merge old images with new ones
+    const images = [...(category.images || []), ...uploadedImages];
+
+    // Update category
+    category.name = name || category.name;
+    category.parentId = parentId || null;
+    category.parentCatName = parentCatName || null;
+    category.images = images;
+
+    const updatedCategory = await category.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Category updated successfully.",
+      category: updatedCategory,
+    });
+  } catch (error) {
+    console.error("updateCategory error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "An unexpected error occurred during category update.",
     });
   }
 };
