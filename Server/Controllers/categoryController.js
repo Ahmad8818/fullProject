@@ -435,37 +435,37 @@ export const createCategory = async (req, res) => {
 /**
  * Get all categories in tree structure
  */
-export const getCategory = async (req, res) => {
-  try {
-    const categories = await categoryModel.find();
+// export const getCategory = async (req, res) => {
+//   try {
+//     const categories = await categoryModel.find();
 
-    const categoryMap = {};
-    categories.forEach(cat => {
-      categoryMap[cat._id] = { ...cat._doc, children: [] };
-    });
+//     const categoryMap = {};
+//     categories.forEach(cat => {
+//       categoryMap[cat._id] = { ...cat._doc, children: [] };
+//     });
 
-    const rootCategories = [];
-    categories.forEach(cat => {
-      if (cat.parentId) {
-        categoryMap[cat.parentId]?.children.push(categoryMap[cat._id]);
-      } else {
-        rootCategories.push(categoryMap[cat._id]);
-      }
-    });
+//     const rootCategories = [];
+//     categories.forEach(cat => {
+//       if (cat.parentId) {
+//         categoryMap[cat.parentId]?.children.push(categoryMap[cat._id]);
+//       } else {
+//         rootCategories.push(categoryMap[cat._id]);
+//       }
+//     });
 
-    return res.status(200).json({
-      success: true,
-      data: rootCategories,
-      message: "Categories fetched successfully"
-    });
-  } catch (error) {
-    console.error("getCategory error:", error);
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Failed to fetch categories"
-    });
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       data: rootCategories,
+//       message: "Categories fetched successfully"
+//     });
+//   } catch (error) {
+//     console.error("getCategory error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message || "Failed to fetch categories"
+//     });
+//   }
+// };
 
 /**
  * Get category count
@@ -502,17 +502,17 @@ export const getSubCategoryCount = async (req, res) => {
 /**
  * Get single category by ID
  */
-export const getCatById = async (req, res) => {
-  try {
-    const category = await categoryModel.findById(req.params.id);
-    if (!category) return res.status(404).json({ success: false, message: "Category not found" });
+// export const getCatById = async (req, res) => {
+//   try {
+//     const category = await categoryModel.findById(req.params.id);
+//     if (!category) return res.status(404).json({ success: false, message: "Category not found" });
 
-    return res.status(200).json({ success: true, data: category });
-  } catch (error) {
-    console.error("getCatById error:", error);
-    return res.status(500).json({ success: false, message: error.message });
-  }
-};
+//     return res.status(200).json({ success: true, data: category });
+//   } catch (error) {
+//     console.error("getCatById error:", error);
+//     return res.status(500).json({ success: false, message: error.message });
+//   }
+// };
 
 /**
  * Remove image from Cloudinary
@@ -841,4 +841,106 @@ export const deleteCategory = async (req, res) => {
   }
 };
 
+export const getCategory = async (req, res) => {
+  try {
+    // ✅ Fetch all categories, sorted alphabetically
+    const categories = await categoryModel.find().sort({ name: 1 }).lean();
 
+    if (!categories || categories.length === 0) {
+      return res.status(200).json({
+        success: true,
+        data: { tree: [], flat: [] },
+        message: "No categories found",
+      });
+    }
+
+    // ✅ Build category map
+    const categoryMap = {};
+    for (const cat of categories) {
+      categoryMap[cat._id] = { ...cat, children: [] };
+    }
+
+    // ✅ Build nested tree
+    const rootCategories = [];
+    for (const cat of categories) {
+      if (cat.parentId) {
+        const parent = categoryMap[cat.parentId];
+        if (parent) {
+          parent.children.push(categoryMap[cat._id]);
+        }
+      } else {
+        rootCategories.push(categoryMap[cat._id]);
+      }
+    }
+
+    // ✅ Build flat array (with parent info)
+    const flatList = categories.map((cat) => ({
+      _id: cat._id,
+      name: cat.name,
+      parentId: cat.parentId || null,
+      parentCatName: cat.parentCatName || null,
+      level: cat.parentId ? (categoryMap[cat.parentId]?.parentId ? 3 : 2) : 1,
+      images: cat.images || [],
+      createdAt: cat.createdAt,
+      updatedAt: cat.updatedAt,
+    }));
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        tree: rootCategories, // 🌳 Nested structure
+        flat: flatList,       // 📄 Flat structure
+      },
+      message: "Categories fetched successfully",
+    });
+  } catch (error) {
+    console.error("getCategory error:", error);
+    return res.status(500).json({
+      success: false,
+      message:
+        error.message ||
+        "An unexpected error occurred while fetching categories.",
+    });
+  }
+};
+export const getCatById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // ✅ Validate ID format
+    if (!id || id.length !== 24) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category ID format",
+      });
+    }
+
+    // ✅ Fetch category
+    const category = await categoryModel.findById(id).lean();
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found",
+      });
+    }
+
+    // ✅ Optional: include subcategories if needed
+    const subCategories = await categoryModel.find({ parentId: id }).lean();
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        ...category,
+        subCategories: subCategories || [],
+      },
+      message: "Category fetched successfully",
+    });
+  } catch (error) {
+    console.error("getCatById error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to fetch category",
+    });
+  }
+};
