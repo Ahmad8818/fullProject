@@ -1538,7 +1538,7 @@ export const uploadBannerImages = async (req, res) => {
     return res.status(200).json({
       success: true,
       error: false,
-      images: uploadedImages,
+      bannerImages: uploadedImages,
       message: "Images uploaded successfully.",
     });
   } catch (error) {
@@ -2004,7 +2004,7 @@ export const createProduct = async (req, res) => {
     }
 
     // ------------------- Filter Images -------------------
-    const validImages = images.filter(img => typeof img === "string" && img.startsWith("http"));
+    const validImages = images?.filter(img => typeof img === "string" && img.startsWith("http"));
     const validBannerImages = Array.isArray(bannerImages)
       ? bannerImages.filter(img => typeof img === "string" && img.startsWith("http"))
       : [];

@@ -372,13 +372,14 @@ const onChangeFile2 = async (e, apiEndPoint) => {
     }
 
     const res = await postImages(apiEndPoint, formData1);
+    console.log("bannerPreview",res)
     setUploading(false);
 
     if (res?.data?.bannerImages?.length > 0) {
-      setBannerPreview((prev) => [...prev, ...res.data.bannerImages]);
+      setBannerPreview((prev) => [...prev, ...res?.data?.bannerImages]);
       setFormData((prev) => ({
         ...prev,
-        bannerImages: [...(prev.bannerImages || []), ...res.data.bannerImages],
+        bannerImages: [...(prev.bannerImages || []), ...res?.data?.bannerImages],
       }));
     }
   } catch (error) {
@@ -826,7 +827,6 @@ if(formData?.price > formData?.oldPrice){
           </div> */}
                  
 <div className="flex flex-col md:flex-row p-4 items-center justify-center gap-4 w-full rounded-lg bg-gray-100">
-  {/* Upload Section */}
   <div className="flex items-center justify-center w-full md:w-[20%] h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
     <label
       htmlFor="banner-image-upload"
@@ -842,12 +842,11 @@ if(formData?.price > formData?.oldPrice){
       className="hidden"
       onChange={(e) => onChangeFile2(e, '/api/product/uploadBannerImages')}
       multiple
-      name="bannerImage"
+      name="bannerImages"
       setBannerPreview={setBannerPreview}
     />
   </div>
-
-  {/* Preview Section */}
+ 
   <div className="w-full md:w-[80%] h-48 rounded-lg p-2 flex gap-3 overflow-x-auto overflow-y-hidden">
     {bannerPreview?.length > 0 &&
       bannerPreview.map((image, index) => (
