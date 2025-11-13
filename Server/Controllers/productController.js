@@ -2210,21 +2210,34 @@ export const deleteProduct = async (req, res) => {
     }
 
     // ✅ Helper: safely delete Cloudinary images
-    const deleteCloudinaryImages = async (images = []) => {
+    // const deleteCloudinaryImages = async (images = []) => {
+    //   for (const img of images) {
+    //     try {
+    //       // Extract everything after /upload/ and remove extension
+    //       const parts = img.split("/upload/")[1];
+    //       const publicId = parts.split(".")[0];
+    //       if (publicId) {
+    //         await cloudinary.uploader.destroy(publicId);
+    //       }
+    //     } catch (err) {
+    //       console.warn("Failed to delete image:", img, err.message);
+    //     }
+    //   }
+    // };
+const deleteCloudinaryImages = async (images = []) => {
       for (const img of images) {
         try {
-          // Extract everything after /upload/ and remove extension
-          const parts = img.split("/upload/")[1];
-          const publicId = parts.split(".")[0];
-          if (publicId) {
-            await cloudinary.uploader.destroy(publicId);
-          }
+          // Extract Cloudinary public ID
+          const parts = img.split("/");
+          const fileWithExt = parts.pop();
+          const folder = parts.slice(-1)[0]; // optional, just for clarity
+          const publicId = `${folder}/${fileWithExt.split(".")[0]}`;
+          await cloudinary.uploader.destroy(publicId);
         } catch (err) {
           console.warn("Failed to delete image:", img, err.message);
         }
       }
     };
-
     // 🧹 Delete product images and banners
     if (product.images?.length > 0) {
       await deleteCloudinaryImages(product.images);
