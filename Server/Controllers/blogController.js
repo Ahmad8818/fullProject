@@ -552,45 +552,91 @@ export const getAllBlog = async (req, res) => {
 //     });
 //   }
 // };
-export const deleteBlog = async (req, res) => {
+// export const deleteBlog = async (req, res) => {
+//   try {
+//     const blog = await blogModel.findById(req.params.id);
+//     if (!blog) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Blog not found",
+//       });
+//     }
+
+//     // Delete images from Cloudinary
+//     if (Array.isArray(blog.images) && blog.images.length > 0) {
+//       for (const imgUrl of blog.images) {
+//         try {
+//           // Extract public_id from the URL
+//           // Handles folders automatically
+//           const publicId = imgUrl
+//             .split("/upload/")[1]    // get everything after 'upload/'
+//             .split(".")[0];          // remove file extension
+          
+//           await cloudinary.uploader.destroy(publicId);
+//         } catch (err) {
+//           console.warn("Cloudinary destroy warning:", err.message || err);
+//         }
+//       }
+//     }
+
+//     // Delete blog document from MongoDB
+//     await blogModel.findByIdAndDelete(req.params.id);
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Blog deleted successfully",
+//     });
+//   } catch (err) {
+//     console.error("deleteBlog error:", err);
+//     return res.status(500).json({
+//       success: false,
+//       message: err.message || "Failed to delete blog",
+//     });
+//   }
+// };
+ export const deleteBlog = async (req, res) => {
   try {
-    const blog = await blogModel.findById(req.params.id);
-    if (!blog) {
+    const banner = await blogModel.findById(req.params.id);
+    if (!banner) {
       return res.status(404).json({
         success: false,
-        message: "Blog not found",
+        message: "Banner not found",
       });
     }
 
-    // Delete images from Cloudinary
-    if (Array.isArray(blog.images) && blog.images.length > 0) {
-      for (const imgUrl of blog.images) {
+
+    // ✅ Delete images from Cloudinary safely (handles folder paths)
+    if (banner.images && banner.images.length > 0) {
+      for (const imgUrl of banner.images) {
+        // Example URL: https://res.cloudinary.com/demo/image/upload/v1731341234/homeSlides/abc123.jpg
+        const urlParts = imgUrl.split("/");
+        const fileWithExtension = urlParts[urlParts.length - 1]; // abc123.jpg
+        const folderName = urlParts[urlParts.length - 2]; // homeSlides
+
+        const publicId = `${folderName}/${fileWithExtension.split(".")[0]}`; // ✅ homeSlides/abc123
+
         try {
-          // Extract public_id from the URL
-          // Handles folders automatically
-          const publicId = imgUrl
-            .split("/upload/")[1]    // get everything after 'upload/'
-            .split(".")[0];          // remove file extension
-          
-          await cloudinary.uploader.destroy(publicId);
+          const result = await cloudinary.uploader.destroy(publicId);
+          console.log(`Deleted from Cloudinary: ${publicId}`, result);
         } catch (err) {
-          console.warn("Cloudinary destroy warning:", err.message || err);
+          console.error(`Failed to delete ${publicId} from Cloudinary:`, err);
         }
       }
     }
 
-    // Delete blog document from MongoDB
+    // ✅ Delete from MongoDB
     await blogModel.findByIdAndDelete(req.params.id);
 
     return res.status(200).json({
       success: true,
-      message: "Blog deleted successfully",
+      message: "Home banner and its images deleted successfully",
     });
-  } catch (err) {
-    console.error("deleteBlog error:", err);
-    return res.status(500).json({
-      success: false,
-      message: err.message || "Failed to delete blog",
+  } catch (error) {
+    console.error("Error deleting banner:", error);
+    res.status(500).json({
+      message:
+        "An internal server error occurred while deleting the banner.",
+      error: error.message,
     });
   }
 };
