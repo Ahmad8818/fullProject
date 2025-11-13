@@ -72,12 +72,24 @@ const EditCategoryPage = ({ onBackClick }) => {
         }
       }
 
-      const res = await postImages(apiEndPoint, formData1);
-      setUploading(false);
+      // const res = await postImages(apiEndPoint, formData1);
+      // setUploading(false);
 
-      if (res?.data?.images?.length > 0) {
-        updatePreview((prev) => [...prev, ...res.data.images]);
-      }
+      // if (res?.data?.images?.length > 0) {
+      //   updatePreview((prev) => [...prev, ...res.data.images]);
+      // }
+            postImages(apiEndPoint, formData1).then((res) => {
+        setUploading(false);
+        if (res?.data?.images?.length > 0) {
+          setPreview((prev) => [...prev, ...res.data.images]);
+      
+          // ✅ Also update formData.images
+          setFormData((prev) => ({
+            ...prev,
+            images: [...prev.images, ...res.data.images],
+          }));
+        }
+      });
     } catch (error) {
       console.log("Image upload error:", error);
       setUploading(false);

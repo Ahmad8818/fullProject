@@ -760,7 +760,7 @@ export const updateCategory = async (req, res) => {
 
     if (files.length > 0) {
       const uploadOptions = {
-        folder: "categoryImages", // 👈 Folder created automatically if not exists
+        folder: "categories", // 👈 Folder created automatically if not exists
         use_filename: true,
         unique_filename: true,
         overwrite: false,
