@@ -595,112 +595,112 @@ export const getCatById = async (req, res) => {
 
  
 
-export const createCategory = async (req, res) => {
-  try {
-    const { name, parentId, parentCatName, images = [] } = req.body;
+// export const createCategory = async (req, res) => {
+//   try {
+//     const { name, parentId, parentCatName, images = [] } = req.body;
 
-    // 🧩 Basic validation
-    if (!name || name.trim() === "") {
-      return res.status(400).json({
-        success: false,
-        message: "Category name is required.",
-      });
-    }
+//     // 🧩 Basic validation
+//     if (!name || name.trim() === "") {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Category name is required.",
+//       });
+//     }
 
-    // 🧠 Prevent duplicate category names (optional)
-    const existing = await categoryModel.findOne({ name: name.trim() });
-    if (existing) {
-      return res.status(400).json({
-        success: false,
-        message: "A category with this name already exists.",
-      });
-    }
+//     // 🧠 Prevent duplicate category names (optional)
+//     const existing = await categoryModel.findOne({ name: name.trim() });
+//     if (existing) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "A category with this name already exists.",
+//       });
+//     }
 
-    // 🏞️ Validate image array (if coming from Cloudinary URLs)
-    const validImages = Array.isArray(images)
-      ? images.filter((img) => typeof img === "string" && img.startsWith("http"))
-      : [];
+//     // 🏞️ Validate image array (if coming from Cloudinary URLs)
+//     const validImages = Array.isArray(images)
+//       ? images.filter((img) => typeof img === "string" && img.startsWith("http"))
+//       : [];
 
-    // 🆕 Create and save category
-    const category = new categoryModel({
-      name: name.trim(),
-      images: validImages,
-      parentId: parentId || null,
-      parentCatName: parentCatName || null,
-    });
+//     // 🆕 Create and save category
+//     const category = new categoryModel({
+//       name: name.trim(),
+//       images: validImages,
+//       parentId: parentId || null,
+//       parentCatName: parentCatName || null,
+//     });
 
-    const savedCategory = await category.save();
+//     const savedCategory = await category.save();
 
-    return res.status(201).json({
-      success: true,
-      category: savedCategory,
-      message: "Category created successfully.",
-    });
-  } catch (error) {
-    console.error("❌ createCategory error:", error);
+//     return res.status(201).json({
+//       success: true,
+//       category: savedCategory,
+//       message: "Category created successfully.",
+//     });
+//   } catch (error) {
+//     console.error("❌ createCategory error:", error);
 
-    return res.status(500).json({
-      success: false,
-      message:
-        error.message || "An unexpected error occurred while creating category.",
-    });
-  }
-};
+//     return res.status(500).json({
+//       success: false,
+//       message:
+//         error.message || "An unexpected error occurred while creating category.",
+//     });
+//   }
+// };
 
 
-export const uploadCategoryImages = async (req, res) => {
-  try {
-    const files = req.files;
+// export const uploadCategoryImages = async (req, res) => {
+//   try {
+//     const files = req.files;
 
-    if (!files || files.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: true,
-        message: "No image files found.",
-      });
-    }
+//     if (!files || files.length === 0) {
+//       return res.status(400).json({
+//         success: false,
+//         error: true,
+//         message: "No image files found.",
+//       });
+//     }
 
-    const uploadOptions = {
-      folder: "categoryImages",
-      use_filename: true,
-      unique_filename: true, // ensures each image gets a unique name
-      overwrite: false,
-    };
+//     const uploadOptions = {
+//       folder: "categoryImages",
+//       use_filename: true,
+//       unique_filename: true, // ensures each image gets a unique name
+//       overwrite: false,
+//     };
 
-    // ✅ Local variable for this request only
-    const uploadedImages = await Promise.all(
-      files.map(
-        (file) =>
-          new Promise((resolve, reject) => {
-            const uploadStream = cloudinary.uploader.upload_stream(
-              uploadOptions,
-              (err, result) => {
-                if (err) return reject(err);
-                resolve(result.secure_url);
-              }
-            );
-            streamifier.createReadStream(file.buffer).pipe(uploadStream);
-          })
-      )
-    );
+//     // ✅ Local variable for this request only
+//     const uploadedImages = await Promise.all(
+//       files.map(
+//         (file) =>
+//           new Promise((resolve, reject) => {
+//             const uploadStream = cloudinary.uploader.upload_stream(
+//               uploadOptions,
+//               (err, result) => {
+//                 if (err) return reject(err);
+//                 resolve(result.secure_url);
+//               }
+//             );
+//             streamifier.createReadStream(file.buffer).pipe(uploadStream);
+//           })
+//       )
+//     );
 
-    return res.status(200).json({
-      success: true,
-      error: false,
-      images: uploadedImages,
-      message: "Images uploaded successfully.",
-    });
-  } catch (error) {
-    console.error("Image upload error:", error);
-    return res.status(500).json({
-      success: false,
-      error: true,
-      message:
-        error.message ||
-        "An unexpected error occurred during uploadCategoryImages.",
-    });
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       error: false,
+//       images: uploadedImages,
+//       message: "Images uploaded successfully.",
+//     });
+//   } catch (error) {
+//     console.error("Image upload error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       error: true,
+//       message:
+//         error.message ||
+//         "An unexpected error occurred during uploadCategoryImages.",
+//     });
+//   }
+// };
 
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
@@ -997,3 +997,103 @@ export const deleteCategory = async (req, res) => {
 //     });
 //   }
 // };
+export const uploadCategoryImages = async (req, res) => {
+  try {
+    const files = req.files;
+
+    // ❌ No files uploaded
+    if (!files || files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No images found",
+      });
+    }
+
+    // ⚙️ Upload options
+    const uploadOptions = {
+      folder: "categories",
+      use_filename: true,
+      unique_filename: false, // keep filenames if needed
+      overwrite: false,
+    };
+
+    // ✅ Upload all images concurrently
+    const uploadedImages = await Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              uploadOptions,
+              (err, result) => {
+                if (err) return reject(err);
+                resolve(result.secure_url); // return Cloudinary URL
+              }
+            );
+            streamifier.createReadStream(file.buffer).pipe(uploadStream);
+          })
+      )
+    );
+
+    return res.status(200).json({
+      success: true,
+      images: uploadedImages,
+      message: "Images uploaded successfully",
+    });
+  } catch (error) {
+    console.error("uploadCategoryImages error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to upload images",
+    });
+  }
+};
+
+export const createCategory = async (req, res) => {
+  try {
+    const { name, parentId, parentCatName, images = [] } = req.body;
+
+    // ❌ Basic validation
+    if (!name || name.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Category name is required",
+      });
+    }
+
+    // ⚠️ Optional: prevent duplicates
+    const existing = await categoryModel.findOne({ name: name.trim() });
+    if (existing) {
+      return res.status(400).json({
+        success: false,
+        message: "Category with this name already exists",
+      });
+    }
+
+    // ✅ Ensure valid image URLs
+    const validImages = Array.isArray(images)
+      ? images.filter((img) => typeof img === "string" && img.startsWith("http"))
+      : [];
+
+    // 🆕 Create and save category
+    const category = new categoryModel({
+      name: name.trim(),
+      images: validImages,
+      parentId: parentId || null,
+      parentCatName: parentCatName || null,
+    });
+
+    const savedCategory = await category.save();
+
+    return res.status(201).json({
+      success: true,
+      category: savedCategory,
+      message: "Category created successfully",
+    });
+  } catch (error) {
+    console.error("createCategory error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to create category",
+    });
+  }
+};
