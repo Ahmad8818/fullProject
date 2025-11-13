@@ -1013,7 +1013,7 @@ export const uploadCategoryImages = async (req, res) => {
     const uploadOptions = {
       folder: "categories",
       use_filename: true,
-      unique_filename: false, // keep filenames if needed
+      unique_filename: true, // keep filenames if needed
       overwrite: false,
     };
 

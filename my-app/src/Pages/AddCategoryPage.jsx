@@ -48,14 +48,26 @@ for(var i = 0 ; i < files.length; i++){
       selectedImages.push(file)
       formData1.append('images', file)
       
-      postImages(apiEndPoint, formData1).then((res)=>{
-        setuploading(false)
-        // setPreview(res?.data?.images)
-        if (res?.data?.images?.length > 0) {
-              setPreview((prev) => [...prev, ...res.data.images]);
-            }
+      // postImages(apiEndPoint, formData1).then((res)=>{
+      //   setuploading(false)
+      //   // setPreview(res?.data?.images)
+      //   if (res?.data?.images?.length > 0) {
+      //         setPreview((prev) => [...prev, ...res.data.images]);
+      //       }
         
-      })
+      // })
+      postImages(apiEndPoint, formData1).then((res) => {
+  setuploading(false);
+  if (res?.data?.images?.length > 0) {
+    setPreview((prev) => [...prev, ...res.data.images]);
+
+    // ✅ Also update formData.images
+    setFormData((prev) => ({
+      ...prev,
+      images: [...prev.images, ...res.data.images],
+    }));
+  }
+});
       
     }else{
       alertBox("error","please select a valid jpg & png image file ")
