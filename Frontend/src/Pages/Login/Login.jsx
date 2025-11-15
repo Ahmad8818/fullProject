@@ -120,61 +120,94 @@ const passwordInputRef = useRef(null);
     };
 
     // Handle Google Sign-up/Login
-    const handleGoogleLogin = () => {
-        signInWithPopup(auth, googleProvider)
-      .then((result) => {
-        // This gives you a Google Access Token. You can use it to access the Google API.
-        const credential = GoogleAuthProvider.credentialFromResult(result);
-        const token = credential.accessToken;
-        // The signed-in user info.
-        const user = result.user;
-        const field={
-            name: user.providerData[0].displayName,
-            email: user.providerData[0].email,
-            password:null,
-            avatar:user.providerData[0].photoURL,
-            mobile:user.providerData[0].phoneNumber,
-            // signUpWithGoogle:true,
-        }
+    // const handleGoogleLogin = () => {
+    //     signInWithPopup(auth, googleProvider)
+    //   .then((result) => {
+    //     // This gives you a Google Access Token. You can use it to access the Google API.
+    //     const credential = GoogleAuthProvider.credentialFromResult(result);
+    //     const token = credential.accessToken;
+    //     // The signed-in user info.
+    //     const user = result.user;
+    //     const field={
+    //         name: user.providerData[0].displayName,
+    //         email: user.providerData[0].email,
+    //         password:null,
+    //         avatar:user.providerData[0].photoURL,
+    //         mobile:user.providerData[0].phoneNumber,
+    //         // signUpWithGoogle:true,
+    //     }
     
-          postData("/api/user/authWithGoogle",field).then((res)=>{
+    //       postData("/api/user/authWithGoogle",field).then((res)=>{
     
-                console.log(res)
-                if(res?.error !== true){
-                setIsLoding(false)
-                context.alertBox("success", res?.message);
-                localStorage.setItem("userEmail",field.email)
-                localStorage.setItem("userName",field.name)
-                localStorage.setItem("accessToken",res?.data?.accessToken)
-                localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
-                context?.setIsLogin(true)
+    //             console.log(res)
+    //             if(res?.error !== true){
+    //             setIsLoding(false)
+    //             context.alertBox("success", res?.message);
+    //             localStorage.setItem("userEmail",field.email)
+    //             localStorage.setItem("userName",field.name)
+    //             localStorage.setItem("accessToken",res?.data?.accessToken)
+    //             localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
+    //             context?.setIsLogin(true)
     
     
                 
-                navigate("/")
-                }else{
-                    context.alertBox("error", res?.message);
-                    setIsLoding(false)
-                }
+    //             navigate("/")
+    //             }else{
+    //                 context.alertBox("error", res?.message);
+    //                 setIsLoding(false)
+    //             }
                 
-            })
-        console.log(user)
-        // IdP data available using getAdditionalUserInfo(result)
-        // ...
-      }).catch((error) => {
-        // Handle Errors here.
-        const errorCode = error.code;
-        const errorMessage = error.message;
-        // The email of the user's account used.
-        const email = error.customData.email;
-        // The AuthCredential type that was used.
-        const credential = GoogleAuthProvider.credentialFromError(error);
-        // ...
-      });    
+    //         })
+    //     console.log(user)
+    //     // IdP data available using getAdditionalUserInfo(result)
+    //     // ...
+    //   }).catch((error) => {
+    //     // Handle Errors here.
+    //     const errorCode = error.code;
+    //     const errorMessage = error.message;
+    //     // The email of the user's account used.
+    //     const email = error.customData.email;
+    //     // The AuthCredential type that was used.
+    //     const credential = GoogleAuthProvider.credentialFromError(error);
+    //     // ...
+    //   });    
         
-            console.log('Google Sign-up/Login clicked!');
+    //         console.log('Google Sign-up/Login clicked!');
             
-        };
+    //     };
+const handleGoogleLogin = () => {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" }); // force account chooser
+
+  signInWithPopup(auth, provider)
+    .then((result) => {
+      const user = result.user;
+      const field = {
+        name: user.providerData[0].displayName,
+        email: user.providerData[0].email,
+        password: null,
+        avatar: user.providerData[0].photoURL,
+        mobile: user.providerData[0].phoneNumber,
+        role: "User",
+      };
+
+      postData("/api/user/authWithGoogle", field)
+        .then((res) => {
+          if (!res?.error) {
+            context.alertBox("success", res?.massage);
+            localStorage.setItem("userEmail", field.email);
+            localStorage.setItem("userName", field.name);
+            localStorage.setItem("accessToken", res.data.accessToken);
+            localStorage.setItem("refreshToken", res.data.refreshToken);
+            context.setIsLogin(true);
+            navigate("/");
+          } else {
+            context.alertBox("error", res?.massage);
+          }
+        });
+    })
+    .catch((error) => console.error("Google login error:", error));
+};
 
 
      const forgotPassword = ()=>
