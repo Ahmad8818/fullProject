@@ -19,6 +19,7 @@ import ProductLoading from '../../Components/ProductLoading'
 import ProductGridLoading from '../../Components/ProductLoading/productGridLoading'
 import HomeBannerLoading from '../../Components/BannerLoading/homeBannerLoading'
 import MobileSwiperCard from '../../Components/MobileSwiperCard/MobileSwiperCard'
+ 
 const home = () => {
   
  const context = useContext(myContext)
@@ -119,6 +120,7 @@ useEffect(()=>{
 <section className='py-5 pt-0 !pb-8 bg-white blogSection '>
 <div className="container">
   <BlogItem/>
+
 </div>
 </section>
 </>
