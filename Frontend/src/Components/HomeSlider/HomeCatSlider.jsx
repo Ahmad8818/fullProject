@@ -6,16 +6,21 @@ import 'swiper/css/pagination';
 import { FreeMode, Navigation } from 'swiper/modules';
 import { getData } from '../../utils/api';
 import { myContext } from '../../App';
+import HomeCatSliderSkeleton from '../../Pages/Skeleton/HomeCatSliderSkeleton';
 
 
 
 const HomeCatSlider = () => {
 const context = useContext(myContext)
 const [catData , setCatData] = useState([])
+const [isLoading, setIsLoading] = useState(true);  
+
 const getCategory =  async () => {
-const res = await getData(`/api/category/`).then((res)=>{
-      setCatData(res?.data)
-    })
+  setIsLoading(true);
+const res = await getData(`/api/category/`)
+.then((res)=>{setCatData(res?.data)})
+.finally(() => setIsLoading(false));  
+
   }
   useEffect(()=>{
     getCategory();
@@ -23,13 +28,14 @@ const res = await getData(`/api/category/`).then((res)=>{
 
 
   return (
-  
    
-  
-
-    
     <div className='homeCatSlider !py-10 sm:!py-12 !px-4 md:!px-6 lg:!px-10 '>
-        <div className="container !mx-auto  !overflow-visible">
+      
+  <>
+    {isLoading ? (
+      <HomeCatSliderSkeleton />
+    ) : (
+      <div className="container !mx-auto  !overflow-visible">
 <Swiper
         slidesPerView={8}
         spaceBetween={10}
@@ -91,6 +97,11 @@ const res = await getData(`/api/category/`).then((res)=>{
 
  </Swiper>
         </div>
+    )}
+  </>
+ 
+
+        
     </div>
   )
 

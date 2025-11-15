@@ -26,6 +26,7 @@ const BannerBoxV2 = ({data}) => {
 //   )
 
  return (
+  
   <div className="bannerBoxV2 w-full overflow-hidden rounded-md group relative">
     {/* ✅ Banner Image */}
     <img

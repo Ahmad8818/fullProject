@@ -211,7 +211,7 @@ export const authWithGoogleController = async (req ,res)=>{
         password:"null",
         avatar:avatar,
         signUpWithGoogle:true,
-        role:"USER",
+        role:"User",
         verify_email:true
         
       });

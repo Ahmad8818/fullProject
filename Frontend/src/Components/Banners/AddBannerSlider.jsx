@@ -10,14 +10,19 @@ import { getData } from '../../utils/api';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { myContext } from '../../App';
+import AddBannerSliderSkeleton from '../../Pages/Skeleton/AddBannerSliderSkeleton';
  const images = import.meta.glob('../../assets/banner/*.{png,jpg,jpeg,svg}', { eager: true });
 const imageArray = Object.values(images);
 const AddBannerSlider = (props) => {
 const [getBanners , setBanners] = useState([])
+const [isLoading, setIsLoading] = useState(true);  
+
 const getBanner = async () => {
-   const res = await  getData("/api/banner/").then((res)=>{
-        setBanners(res?.data)
-    })
+  setIsLoading(true)
+   const res = await  getData("/api/banner/")
+   .then((res)=>{setBanners(res?.data)})
+   .finally(() => setIsLoading(false));  
+
 }
 useEffect(()=>{
     getBanner()
@@ -25,7 +30,11 @@ useEffect(()=>{
 const context = useContext(myContext)
 
   return (
-    <div className=' !m-2 !pt-1 !pb-0 w-full   '>
+    <>
+      {isLoading ? (
+  <AddBannerSliderSkeleton items={4} />
+) : (
+  <div className=' !m-2 !pt-1 !pb-0 w-full   '>
         <Swiper
             slidesPerView={props.items}
             spaceBetween={10}
@@ -71,6 +80,9 @@ const context = useContext(myContext)
 
           </Swiper>
     </div>
+)}
+    </>
+    
   )
 
 

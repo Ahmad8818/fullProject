@@ -56,6 +56,7 @@ useEffect(()=>{
 <>
 
 <HomeSlider/>
+
 <HomeCatSlider/>
 {/* popular Product */}
 <div className="bg-[white] !py-5 !mb-5">
@@ -118,11 +119,8 @@ useEffect(()=>{
 <section className='py-5 pt-0 !pb-8 bg-white blogSection '>
 <div className="container">
   <BlogItem/>
-  {/* <HomeBannerLoading/> */}
-
 </div>
 </section>
-
 </>
   )
 }

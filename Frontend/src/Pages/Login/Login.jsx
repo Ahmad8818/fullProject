@@ -171,11 +171,7 @@ const passwordInputRef = useRef(null);
         const credential = GoogleAuthProvider.credentialFromError(error);
         // ...
       });    
-    
-    
-    
-    
-    
+        
             console.log('Google Sign-up/Login clicked!');
             
         };

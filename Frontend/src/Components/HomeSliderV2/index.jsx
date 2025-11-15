@@ -3,6 +3,7 @@ import HomeSliderV2 from './HomeSliderV2'
 import BannerBoxV2 from '../Banners/BannerBoxV2'
 import { getData } from '../../utils/api';
 import { myContext } from '../../App';
+import HomeSliderV2Skeleton from '../../Pages/Skeleton/HomeSliderV2Skeleton';
 
  const images = import.meta.glob('../../assets/bannerV2/*.{png,jpg,jpeg,svg}', { eager: true });
 
@@ -11,19 +12,27 @@ const imageArray = Object.values(images);
 const index = (props) => {
   const [getBanners , setBanners] = useState([])
   const context = useContext(myContext)
+  const [isLoading, setIsLoading] = useState(true);  
+  
   const getBanner = async () => {
-     const res = await  getData("/api/bannerV1/").then((res)=>{
-         console.log( "bannersDataV2" ,res.data)
-          setBanners(res?.data)
-      })
+  setIsLoading(true);
+    const res = await  getData("/api/bannerV1/")
+    .then((res)=>{setBanners(res?.data)})
+    .finally(() => setIsLoading(false));  
+
   }
   useEffect(()=>{
       getBanner()
   },[])
   return (
     <>
+
     <section className='lg:!py-6 '>
-    <div className="container flex gap-1 lg:gap-5 lg:h-[72vh]  ">
+{isLoading 
+  ?
+   <HomeSliderV2Skeleton />
+    : 
+     <div className="container flex gap-1 lg:gap-5 lg:h-[72vh]  ">
         <div className={`part1 ${context?.windowWidth < 992 ? 'w-[100%]' : 'w-[70%]'}  bg-white`}>
        <HomeSliderV2/>
         </div>
@@ -46,6 +55,9 @@ const index = (props) => {
         }
        
     </div>
+}
+
+   
     </section>
    
     </>

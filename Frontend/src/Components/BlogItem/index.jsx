@@ -5,6 +5,7 @@ import BlogSlider from './BlogSlider'
 const index = () => {
   return (
     <>
+ 
     <BlogSlider items={4} />
     
     </>

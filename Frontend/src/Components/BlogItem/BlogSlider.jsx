@@ -9,18 +9,26 @@ import { useEffect } from 'react';
 import { getData } from '../../utils/api';
 import { useState } from 'react';
 import { myContext } from '../../App';
+import BlogSliderSkeleton from '../../Pages/Skeleton/BlogSliderSkeleton';
 const BlogSlider = (props) => {
     const context = useContext(myContext)
     const [getBlog, setBlog]= useState([])
+    const [isLoading, setIsLoading] = useState(true);  
+    
 useEffect(()=>{
-    getData(`/api/blog/`).then((res)=>{
-setBlog(res?.data)
-    })
+  setIsLoading(true);
+    getData(`/api/blog/`)
+    .then((res)=>{setBlog(res?.data)})
+    .finally(() => setIsLoading(false));  
+
 },[])
 
   return (
     <>
-    <div className="blogSlider !border-none ">
+    {isLoading ? (
+  <BlogSliderSkeleton items={4} />
+) : (
+   <div className="blogSlider !border-none ">
         <h2 className='  text-[22px] font-[600]  !mb-4 text-[#000000d0] ' >From the Blog</h2> 
        
 <Swiper
@@ -71,6 +79,9 @@ getBlog !==0 && getBlog.map((item,ind)=>{
 
 </Swiper>
         </div>
+)}
+  
+    
     
     </>
   )
