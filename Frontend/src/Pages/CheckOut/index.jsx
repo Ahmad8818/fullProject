@@ -99,7 +99,6 @@ useEffect(() => {
     const { name, value } = e.target;
     setNewAddress((prev) => ({ ...prev, [name]: value }));
   };
-console.log("deliveryAddress : ",selectedAddress)
   //  Add Address
   const handleAddAddress = () => {
     if (
@@ -661,11 +660,16 @@ const user = context?.userData;
               </div>
             {/* Payment Buttons */}
             <div className="!space-y-4 !mt-8"> 
+               
               <button 
               type='submit'
-              className="w-full bg-red-500 hover:bg-red-600 text-white font-bold !py-3 !px-4 rounded-lg shadow-md transition duration-300 ease-in-out flex items-center justify-center transform hover:scale-105">
+              className="w-full text-white font-bold !py-3 !px-4 rounded-lg shadow-md transition duration-300 ease-in-out flex items-center justify-center transform hover:scale-105"
+              style={{
+              backgroundColor: "#646ede",
+              hover: "#5455c0" // optional darker shade for hover
+                    }}>
 
-                CHECKOUT
+                PAY WITH STRIPE
               </button>
               <button 
               onClick={cashOnDelivery}
@@ -675,19 +679,18 @@ const user = context?.userData;
                 Cash On Delivery
               </button>
 
-              <button className="w-full bg-yellow-400 hover:bg-yellow-500 text-blue-900 font-bold !py-3 !px-4 rounded-lg
+              {/* <button className="w-full bg-yellow-400 hover:bg-yellow-500 text-blue-900 font-bold !py-3 !px-4 rounded-lg
                shadow-md transition duration-300 ease-in-out flex items-center justify-center transform hover:scale-102">
-                {/* Corrected and simplified PayPal icon SVG */}
-                {/* <svg
+                <svg
                   className="w-6 h-6 !mr-2" 
                   viewBox="0 0 24 24"
                   fill="currentColor"
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path d="M7.6 2.5h2.4C12.3 2.5 14 3.9 14 6.2c0 1.6-.8 2.8-2.3 3.5-.9.4-1.6.7-2.1.8-.5.1-.9.2-1.2.2H7.6V2.5zm1.5 13.9c-1.3 0-2.3-.5-2.8-1.5-.5-1-.5-2.2 0-3.2.5-1 1.5-1.5 2.8-1.5h.3c1.3 0 2.3.5 2.8 1.5.5 1 .5 2.2 0 3.2-.5 1-1.5 1.5-2.8 1.5h-.3zm12.3-7.2c-.1-.5-.3-.9-.6-1.3-.3-.4-.7-.7-1.1-.9-.4-.2-.9-.3-1.4-.3h-3.3c-.4 0-.7.1-1.1.3-.3.2-.6.4-.8.7-.2.3-.3.6-.3.9-.1.3-.1.6 0 .9.1.3.2.6.4.8.2.3.5.5.8.7.3.2.7.3 1.1.3h3.3c.5 0 .9-.1 1.4-.3.4-.2.8-.5 1.1-.9.3-.4.5-.8.6-1.3.1-.5.1-1 0-1.5zM12 0H1.9C.8 0 0 .8 0 1.9v16.2c0 1.1.8 1.9 1.9 1.9h20.2c1.1 0 1.9-.8 1.9-1.9V1.9C24 .8 23.2 0 22.1 0H12z" />
-                </svg> */}
+                </svg>
                 PAY WITH PAYPAL
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
