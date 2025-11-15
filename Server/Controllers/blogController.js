@@ -332,59 +332,8 @@ cloudinary.config({
   secure: true,
 });
 
-/**
- * Upload blog images (memory -> Cloudinary)
- * - Expects multer middleware to populate req.files (memory storage)
- * - Returns { images: [secure_url, ...] }
- */
-// export const uploadBlogImages = async (req, res) => {
-//   try {
-//     const files = req.files;
-//     if (!files || files.length === 0) {
-//       return res.status(400).json({
-//         error: true,
-//         success: false,
-//         message: "No files provided. Please upload at least one image.",
-//       });
-//     }
-
-//     // stream each buffer to Cloudinary
-//     const uploadPromises = files.map((file) => {
-//       return new Promise((resolve, reject) => {
-//         const uploadStream = cloudinary.uploader.upload_stream(
-//           {
-//             folder: "blogs", // change folder if you want
-//             use_filename: true,
-//             unique_filename: true,
-//             overwrite: false,
-//           },
-//           (error, result) => {
-//             if (error) return reject(error);
-//             return resolve(result.secure_url);
-//           }
-//         );
-
-//         streamifier.createReadStream(file.buffer).pipe(uploadStream);
-//       });
-//     });
-
-//     const uploadedImages = await Promise.all(uploadPromises);
-
-//     return res.status(200).json({
-//       success: true,
-//       error: false,
-//       images: uploadedImages,
-//       message: "Images uploaded successfully",
-//     });
-//   } catch (err) {
-//     console.error("uploadBlogImages error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       error: true,
-//       message: err.message || "Failed to upload images",
-//     });
-//   }
-// };
+ 
+ 
 export const uploadBlogImages = async (req, res) => {
   try {
     const files = req.files;
@@ -438,10 +387,7 @@ export const uploadBlogImages = async (req, res) => {
     });
   }
 };
-/**
- * Create blog
- * - Client should send `images` array (URLs returned from uploadBlogImages) in the request body
- */
+ 
 export const createBlog = async (req, res) => {
   try {
     const { description, images = [], title } = req.body;
@@ -470,10 +416,6 @@ export const createBlog = async (req, res) => {
   }
 };
 
-/**
- * Get all blogs (pagination)
- * query params: page (default 1), perPage (default 10)
- */
 export const getAllBlog = async (req, res) => {
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1);
@@ -512,88 +454,6 @@ export const getAllBlog = async (req, res) => {
   }
 };
 
-/**
- * Delete single blog + its Cloudinary images
- */
-// export const deleteBlog = async (req, res) => {
-//   try {
-//     const blog = await blogModel.findById(req.params.id);
-//     if (!blog) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Blog not found",
-//       });
-//     }
-
-//     // delete images from Cloudinary (if any)
-//     if (Array.isArray(blog.images)) {
-//       for (const imgUrl of blog.images) {
-//         try {
-//           const publicId = imgUrl.split("/").pop().split(".")[0];
-//           await cloudinary.uploader.destroy(publicId);
-//         } catch (e) {
-//           // log and continue - don't block deletion if one image fails
-//           console.warn("Cloudinary destroy warning:", e.message || e);
-//         }
-//       }
-//     }
-
-//     await blogModel.findByIdAndDelete(req.params.id);
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Blog deleted successfully",
-//     });
-//   } catch (err) {
-//     console.error("deleteBlog error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       error: err.message,
-//     });
-//   }
-// };
-// export const deleteBlog = async (req, res) => {
-//   try {
-//     const blog = await blogModel.findById(req.params.id);
-//     if (!blog) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Blog not found",
-//       });
-//     }
-
-//     // Delete images from Cloudinary
-//     if (Array.isArray(blog.images) && blog.images.length > 0) {
-//       for (const imgUrl of blog.images) {
-//         try {
-//           // Extract public_id from the URL
-//           // Handles folders automatically
-//           const publicId = imgUrl
-//             .split("/upload/")[1]    // get everything after 'upload/'
-//             .split(".")[0];          // remove file extension
-          
-//           await cloudinary.uploader.destroy(publicId);
-//         } catch (err) {
-//           console.warn("Cloudinary destroy warning:", err.message || err);
-//         }
-//       }
-//     }
-
-//     // Delete blog document from MongoDB
-//     await blogModel.findByIdAndDelete(req.params.id);
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Blog deleted successfully",
-//     });
-//   } catch (err) {
-//     console.error("deleteBlog error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       message: err.message || "Failed to delete blog",
-//     });
-//   }
-// };
  export const deleteBlog = async (req, res) => {
   try {
     const banner = await blogModel.findById(req.params.id);
@@ -640,9 +500,7 @@ export const getAllBlog = async (req, res) => {
     });
   }
 };
-/**
- * Delete multiple blogs (body: { ids: [] })
- */
+ 
 export const deleteAllBlog = async (req, res) => {
   try {
     const { ids } = req.body;
@@ -683,10 +541,7 @@ export const deleteAllBlog = async (req, res) => {
     });
   }
 };
-
-/**
- * Get single blog
- */
+ 
 export const getSingleBlog = async (req, res) => {
   try {
     const blog = await blogModel.findById(req.params.id);
@@ -709,42 +564,7 @@ export const getSingleBlog = async (req, res) => {
     });
   }
 };
-
-/**
- * Remove single image from Cloudinary (query param: ?img=<full_url>)
- */
-// export const removeImageFromCloudnairy = async (req, res) => {
-//   try {
-//     const imageUrl = req.query.img;
-//     if (!imageUrl) {
-//       return res.status(400).json({ message: "Image URL is missing." });
-//     }
-
-//     const publicId = imageUrl.split("/").pop().split(".")[0];
-//     const response = await cloudinary.uploader.destroy(publicId);
-
-//     if (response.result === "ok" || response.result === "not_found") {
-//       // not_found can be ok if it was already missing
-//       return res.status(200).json({
-//         success: true,
-//         message: "Image deletion attempted",
-//         result: response,
-//       });
-//     } else {
-//       return res.status(500).json({
-//         success: false,
-//         message: "Cloudinary deletion returned unexpected result",
-//         result: response,
-//       });
-//     }
-//   } catch (err) {
-//     console.error("removeImageFromCloudnairy error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       error: err.message,
-//     });
-//   }
-// };
+ 
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;
@@ -792,10 +612,6 @@ export const removeImageFromCloudnairy = async (req, res) => {
   }
 };
 
-/**
- * Update blog
- * - Client should send images[] (URLs) if updating images
- */
 export const updateBlog = async (req, res) => {
   try {
     const { description, images = [], title } = req.body;

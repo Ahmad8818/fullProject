@@ -24,6 +24,7 @@ import Order from './Pages/MyProfile/Order.jsx'
 import BlogData from './Components/BlogItem/BlogData.jsx'
 import SuccessOrder from './Pages/CheckOut/SuccessOrder.jsx'
 import CancelOrder from './Pages/CheckOut/CancelOrder.jsx'
+import NotFound from './Pages/NotFound.jsx'
 
 const myContext = createContext();
 
@@ -289,8 +290,8 @@ useEffect(()=>{
       <Route path='/order' exact={false} element={<Order/>} ></Route>
       <Route path='/blogData' exact={false} element={<BlogData/>} ></Route>
       <Route path="/success" element={<SuccessOrder />} />
-<Route path="/cancel" element={<CancelOrder />} />
-
+       <Route path="/cancel" element={<CancelOrder />} />
+       <Route path="*" element={<NotFound />} />
 
 
 

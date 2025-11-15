@@ -17,9 +17,9 @@ import homeBannerRouter from './Routes/homeBannerRoute.js';
 import homeBannerV1Router from './Routes/homeBannerV1Route.js';
 import blogRouter from './Routes/blogRoute.js';
 import orderRouter from './Routes/orderRoute.js';
+import logoRouter from './Routes/logoRoute.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
-// app.get("/favicon.ico", (req, res) => res.status(204).end());
 const allowedOrigins = [
   'https://ecamp.vercel.app', //  frontend URL
   'https://ecamp-admin.vercel.app',//admin URL
@@ -78,6 +78,8 @@ app.use('/api/banner',homeBannerRouter)
 app.use('/api/bannerV1',homeBannerV1Router)
 app.use('/api/blog',blogRouter)
 app.use('/api/order',orderRouter)
+app.use('/api/logo',logoRouter)
+
 
 
 // connectDb().then(()=>{

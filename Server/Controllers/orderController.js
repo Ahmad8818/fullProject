@@ -523,7 +523,7 @@ export const stripePayment = async (req, res) => {
       line_items: [
         {
           price_data: {
-            currency: "pkr",
+            currency: "usd",
             product_data: {
               name: products.name,
               images: [imageUrl], // Stripe needs an array of string URLs
