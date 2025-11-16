@@ -317,7 +317,7 @@
 
 
 
-// Controllers/blogController.js
+ 
 import { v2 as cloudinary } from "cloudinary";
 import streamifier from "streamifier";
 import blogModel from "../Models/blogModel.js";
@@ -353,7 +353,7 @@ export const uploadBlogImages = async (req, res) => {
       overwrite: false,
     };
 
-    // ✅ Local variable for this request only
+    //   Local variable for this request only
     const uploadedImages = await Promise.all(
       files.map(
         (file) =>
@@ -465,7 +465,7 @@ export const getAllBlog = async (req, res) => {
     }
 
 
-    // ✅ Delete images from Cloudinary safely (handles folder paths)
+    //  Delete images from Cloudinary safely (handles folder paths)
     if (banner.images && banner.images.length > 0) {
       for (const imgUrl of banner.images) {
         // Example URL: https://res.cloudinary.com/demo/image/upload/v1731341234/homeSlides/abc123.jpg
@@ -473,7 +473,7 @@ export const getAllBlog = async (req, res) => {
         const fileWithExtension = urlParts[urlParts.length - 1]; // abc123.jpg
         const folderName = urlParts[urlParts.length - 2]; // homeSlides
 
-        const publicId = `${folderName}/${fileWithExtension.split(".")[0]}`; // ✅ homeSlides/abc123
+        const publicId = `${folderName}/${fileWithExtension.split(".")[0]}`; //   homeSlides/abc123
 
         try {
           const result = await cloudinary.uploader.destroy(publicId);
@@ -484,7 +484,7 @@ export const getAllBlog = async (req, res) => {
       }
     }
 
-    // ✅ Delete from MongoDB
+    //   Delete from MongoDB
     await blogModel.findByIdAndDelete(req.params.id);
 
     return res.status(200).json({
@@ -583,7 +583,7 @@ export const removeImageFromCloudnairy = async (req, res) => {
     const fileWithExt = urlParts[urlParts.length - 1]; // abc123.jpg
     const folderName = urlParts[urlParts.length - 2]; // homeSlides
 
-    // ✅ Combine folder + filename (without extension)
+    //   Combine folder + filename (without extension)
     const publicId = `${folderName}/${fileWithExt.split(".")[0]}`; // homeSlides/abc123
 
     const response = await cloudinary.uploader.destroy(publicId);

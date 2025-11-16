@@ -303,108 +303,239 @@ return res.json({
 }
 // image upload
 var imagesArray =[];
-export const userAvatorController = async (req,res)=>{
-  try {
-    imagesArray = [];
-const userId =req.userId;
-const image = req.files;
-const user = await userModel.findOne({_id:userId})
-if (!user){
-  return   res.status(500).json({
-    message:"user not found",
-    error:true,
-    success:false
-  })
-}
-// to find only image id 
-const imageUrl = user.avatar;
-const urlArray = imageUrl.split('/')
-const image1 = urlArray[urlArray.length - 1]; // [https://localhost:8000/image/0125481455] to find only image id eg:0125481455
-const imageName = image1.split(".")[0];
-if(imageName){
-const response = await cloudinary.uploader.destroy(
-  imageName,
-{ message : "image delete and change from cloudnairy",},
-  (err,result)=>{
-// console.log(imageName)
-  }
-)
-}
-const options ={
-    use_filename:true,
-    unique_filename:false,
-    overwrite:false,
-  };
-for(let i=0 ; i<image?.length; i++){
-//  const imageUrl = image[i].path;
+
+// export const userAvatorController = async (req,res)=>{
+//   try {
+//     imagesArray = [];
+// const userId =req.userId;
+// const image = req.files;
+// const user = await userModel.findOne({_id:userId})
+// if (!user){
+//   return   res.status(500).json({
+//     message:"user not found",
+//     error:true,
+//     success:false
+//   })
+// }
+// // to find only image id 
+// const imageUrl = user.avatar;
+// const urlArray = imageUrl.split('/')
+// const image1 = urlArray[urlArray.length - 1]; // [https://localhost:8000/image/0125481455] to find only image id eg:0125481455
+// const imageName = image1.split(".")[0];
+// if(imageName){
+// const response = await cloudinary.uploader.destroy(
+//   imageName,
+// { message : "image delete and change from cloudnairy",},
+//   (err,result)=>{
+// // console.log(imageName)
+//   }
+// )
+// }
+// const options ={
+//     use_filename:true,
+//     unique_filename:false,
+//     overwrite:false,
+//   };
+// for(let i=0 ; i<image?.length; i++){
+// //  const imageUrl = image[i].path;
 
    
-  const img = await cloudinary.uploader.upload(
-   image[i].path,
-    options,
-    function(err,result){
-      imagesArray.push(result.secure_url);
-      fs.unlinkSync(`uploads/${image[i].filename}`);
+//   const img = await cloudinary.uploader.upload(
+//    image[i].path,
+//     options,
+//     function(err,result){
+//       imagesArray.push(result.secure_url);
+//       fs.unlinkSync(`uploads/${image[i].filename}`);
+//     }
+//   )
+// }
+// user.avatar =imagesArray[0];
+// await user.save();
+// return res.status(200).json({
+//   _id:userId,
+//   avator:imagesArray[0]
+// });
+
+//   } catch (error) {
+//      console.error('image Avatar upload  :', error); 
+       
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during userAvatorController   Verification.',
+//       error: true,
+//       success: false,
+//     }); 
+//   }
+// }
+
+// remove image from cloudnairy
+// export const removeImageFromCloudnairy = async (req, res) => {
+//   try {
+//     const imageUrl = req.query.img;
+
+//     // Check if imageUrl is provided
+//     if (!imageUrl) {
+//       return res.status(400).json({ message: "Image URL is missing." });
+//     }
+
+//     // Extract the image public ID from the URL
+//     // The public ID is the last part of the URL before the file extension
+//     const urlParts = imageUrl.split('/');
+//     const publicIdWithExtension = urlParts[urlParts.length - 1];
+//     const publicId = publicIdWithExtension.split('.')[0];
+    
+//     // Use the public ID to delete the image from Cloudinary
+//     const response = await cloudinary.uploader.destroy(publicId);
+
+//     if (response.result === 'ok') {
+//       return res.status(200).json({
+//         message: 'Image successfully deleted from Cloudinary.',
+//         result: response,
+//       });
+//     } else {
+//       return res.status(404).json({
+//         message: 'Image not found on Cloudinary.',
+//         result: response,
+//       });
+//     }
+
+//   } catch (error) {
+//     console.error('Error deleting image from Cloudinary:', error);
+//     return res.status(500).json({
+//       message: 'An internal server error occurred while deleting the image.',
+//       error: error.message,
+//     });
+//   }
+// };
+export const userAvatorController = async (req, res) => {
+  try {
+    const files = req.files; // avatar image
+    const userId = req.userId;
+
+    if (!files || files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "No avatar image found.",
+      });
     }
-  )
-}
-user.avatar =imagesArray[0];
-await user.save();
-return res.status(200).json({
-  _id:userId,
-  avator:imagesArray[0]
-});
+
+    // Find user
+    const user = await userModel.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: true,
+        message: "User not found.",
+      });
+    }
+
+     
+
+    if (user.avatar) {
+      // Example URL:
+      // https://res.cloudinary.com/demo/image/upload/v1731341234/userAvatar/xyz123.jpg
+      const urlParts = user.avatar.split("/");
+
+      const fileWithExt = urlParts[urlParts.length - 1]; // xyz123.jpg
+      const folderName = urlParts[urlParts.length - 2];   // userAvatar
+      const publicId = `${folderName}/${fileWithExt.split(".")[0]}`;
+
+      await cloudinary.uploader.destroy(publicId);
+    }
+
+     
+
+    const uploadOptions = {
+      folder: "userAvatar",
+      use_filename: true,
+      unique_filename: true,
+      overwrite: false,
+    };
+
+    // Expecting only 1 avatar image
+    const file = files[0];
+
+    const uploadedImage = await new Promise((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        uploadOptions,
+        (err, result) => {
+          if (err) return reject(err);
+          resolve(result.secure_url);
+        }
+      );
+
+      // Upload buffer file
+      streamifier.createReadStream(file.buffer).pipe(uploadStream);
+    });
+
+     
+    user.avatar = uploadedImage;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      error: false,
+      message: "Avatar updated successfully.",
+      avatar: uploadedImage,
+      userId,
+    });
 
   } catch (error) {
-     console.error('image Avatar upload  :', error); 
-       
+    console.error("User Avatar Upload Error:", error);
     return res.status(500).json({
-      message: error.message || 'An unexpected error occurred during userAvatorController   Verification.',
-      error: true,
       success: false,
-    }); 
+      error: true,
+      message:
+        error.message || "An unexpected error occurred in userAvatarController.",
+    });
   }
-}
-// remove image from cloudnairy
+};
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;
 
-    // Check if imageUrl is provided
     if (!imageUrl) {
-      return res.status(400).json({ message: "Image URL is missing." });
+      return res.status(400).json({
+        message: "Image URL is missing.",
+        success: false,
+      });
     }
 
-    // Extract the image public ID from the URL
-    // The public ID is the last part of the URL before the file extension
-    const urlParts = imageUrl.split('/');
-    const publicIdWithExtension = urlParts[urlParts.length - 1];
-    const publicId = publicIdWithExtension.split('.')[0];
-    
-    // Use the public ID to delete the image from Cloudinary
+    // Example URL:
+    // https://res.cloudinary.com/demo/image/upload/v1731341234/homeSlides/abc123.jpg
+    const urlParts = imageUrl.split("/");
+
+    const fileWithExt = urlParts[urlParts.length - 1]; // abc123.jpg
+    const folderName = urlParts[urlParts.length - 2]; // homeSlides
+
+    //   Combine folder + filename (without extension)
+    const publicId = `${folderName}/${fileWithExt.split(".")[0]}`; // homeSlides/abc123
+
     const response = await cloudinary.uploader.destroy(publicId);
 
-    if (response.result === 'ok') {
+    if (response.result === "ok") {
       return res.status(200).json({
-        message: 'Image successfully deleted from Cloudinary.',
+        success: true,
+        message: "Image successfully deleted from Cloudinary.",
         result: response,
       });
     } else {
       return res.status(404).json({
-        message: 'Image not found on Cloudinary.',
+        success: false,
+        message: "Image not found on Cloudinary.",
         result: response,
       });
     }
-
   } catch (error) {
-    console.error('Error deleting image from Cloudinary:', error);
+    console.error("Error deleting image from Cloudinary:", error);
     return res.status(500).json({
-      message: 'An internal server error occurred while deleting the image.',
+      success: false,
+      message:
+        "An internal server error occurred while deleting the image.",
       error: error.message,
     });
   }
 };
-
 export const updateUserDetails = async (req,res) => {
 try {
   const userId =req.userId; //auth middleware

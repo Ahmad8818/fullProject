@@ -714,96 +714,7 @@ if (!products ){
     });
   }
 }
-//delete product
-// export const deleteProduct = async (req,res) => {
-//   try {
-// const products = await productModel.findById(req.params.id).populate("category")
-// const images = products.images  
-
-// if (!products ){
-//   return res.status(400).json({
-//     message:"product not find to delete ",
-//     success:false,
-//   })
-// }
-// let img="";
-// for (img of images){
-//   const imgUrl = img;
-//   const urlArr = imgUrl.split("/");
-//   const image = urlArr[urlArr.length - 1];
-//   const imageName = image.split(".")[0];
-//   if(imageName){
-//     cloudinary.uploader.destroy(imageName, (err, result)=>{
-
-//     })
-//   }
-// }
-// const deleteProduct = await productModel.findByIdAndDelete(req.params.id);
-// if(!deleteProduct){
-//   return res.status(404).json({
-//     message:"product not deleted",
-//     error:true,
-
-//   })
-// }
-// return res.status(200).json({
-//     message:"product  deleted",
-//     error:false,
-//     success:true
-
-//   })
-// } catch (error) {
-//      console.error("Error get in delete Product:", error);
-//     res.status(500).json({
-//       message: "An internal server error occurred while delete Product.",
-//       error: error.message,
-//     });
-//   }
-// }
-//multiple Delete
-// export const deleteAllProduct = async (req,res) => {
  
-// const {ids} = req.body
-// if(!ids || !Array.isArray(ids)){
-//   return res.status(400).json({
-//     error:true,
-//     success:false,
-//     message:"delete All ProductS ids not found"
-//   })
-  
-// }
-// for(let i = 0; i < ids?.length ; i++ ){
-//   const product =  await productModel.findById(ids[i])
-//   const images = product.images;
-// let img = "" ;
-// for (img of images){
-//   const imgUrl = img;
-//   const urlArr = imgUrl.split("/");
-//   const image = urlArr[urlArr.length - 1];
-//   const imageName = image.split(".")[0];
-//   if(imageName){
-//     cloudinary.uploader.destroy(imageName, (err, result)=>{
-
-//     })
-//   }
-// }
-// }
-//  try {
-// await productModel.deleteMany({ _id: {$in : ids}})
-// return res.status(200).json({
-//   message :"All Product Delete Successfully",
-//   error:false,
-//   success:true
-// })
-
-// } catch (error) {
-//      console.error("Error get in delete Product:", error);
-//     res.status(500).json({
-//       message: "An internal server error occurred while delete All Product.",
-//       error: error.message,
-//     });
-//   }
-// }
 
 // get Single Product
 export const getSingleProduct = async (req,res) => {
@@ -828,104 +739,9 @@ return res.status(200).json({
     });
 }
 }
-//remove image
-// export const removeImageFromCloudnairy = async (req, res) => {
-//   try {
-//     const imageUrl = req.query.img;
+ 
 
-//     // Check if imageUrl is provided
-//     if (!imageUrl) {
-//       return res.status(400).json({ message: "Image URL is missing." });
-//     }
-
-//     // Extract the image public ID from the URL
-//     // The public ID is the last part of the URL before the file extension
-//     const urlParts = imageUrl.split('/');
-//     const publicIdWithExtension = urlParts[urlParts.length - 1];
-//     const publicId = publicIdWithExtension.split('.')[0];
-    
-//     // Use the public ID to delete the image from Cloudinary
-//     const response = await cloudinary.uploader.destroy(publicId);
-
-//     if (response.result === 'ok') {
-//       return res.status(200).json({
-//         message: 'Image successfully deleted from Cloudinary.',
-//         result: response,
-//       });
-//     } else {
-//       return res.status(404).json({
-//         message: 'Image not found on Cloudinary.',
-//         result: response,
-//       });
-//     }
-
-//   } catch (error) {
-//     console.error('Error deleting image from Cloudinary:', error);
-//     return res.status(500).json({
-//       message: 'An internal server error occurred while deleting the image.',
-//       error: error.message,
-//     });
-//   }
-// };
-
-//updateProduct
-// export const updateProduct = async (req,res) => {
-//   try {
-//      const {name,description, images, brand, price,
-//          oldPrice, catName, catId, subCatId, subCat,
-//          thirdSubCat, thirdSubCatId, countInStock, rating 
-//          ,isFeatured, isFeaturedBanner, discount, proCatRam, size, productWeight, bannerImages, bannerTitle 
-//           } = req.body
-//     const product = await productModel.findByIdAndUpdate(
-//       req.params.id,
-//       {
-//        name: name,
-//        description: description,
-//         images:imagesArr.length>0 ? imagesArr[0]: images,
-//         bannerImages: bannerImages,
-//         bannerTitle:bannerTitle,
-//         isFeaturedBanner:isFeaturedBanner,
-//         brand: brand,
-//         price: price,
-//         oldPrice: oldPrice,
-//         catName:catName, 
-//         catId: catId,
-//         subCatId:subCatId,
-//         subCat,
-//         thirdSubCat,
-//         thirdSubCatId,
-//         countInStock,
-//         rating ,
-//         isFeatured, 
-//         discount,
-//         proCatRam,
-//         size,
-//         productWeight 
-//       },
-//       {new: true}
-//     )
-//     if(!product){
-//       return res.status(400).json({
-//         message:"product update faied",
-//         error:true
-//       })
-//     }
-//      imagesArr = [];
-
-//      return res.status(200).json({
-//         message:"product updated",
-//         error:false,
-//         success:true,
-//         product:product
-//       })
-//   } catch (error) {
-//      console.error("Error get in update Product:", error);
-//     res.status(500).json({
-//       message: "An internal server error occurred while update Product.",
-//       error: error.message,
-//     });
-//   }
-// }
+ 
 export const filterProduct = async (req,res) => {
    
        const { minPrice, maxPrice, 
@@ -1460,11 +1276,11 @@ export const uploadProductImages = async (req, res) => {
     const uploadOptions = {
       folder: "products",
       use_filename: true,
-      unique_filename: true, // ensures each image gets a unique name
+      unique_filename: true,  
       overwrite: false,
     };
 
-    // ✅ Local variable for this request only
+    //   Local variable for this request only
     const uploadedImages = await Promise.all(
       files.map(
         (file) =>
@@ -1514,11 +1330,11 @@ export const uploadBannerImages = async (req, res) => {
     const uploadOptions = {
       folder: "productBanner",
       use_filename: true,
-      unique_filename: true, // ensures each image gets a unique name
+      unique_filename: true,  
       overwrite: false,
     };
 
-    // ✅ Local variable for this request only
+    //  Local variable for this request only
     const uploadedImages = await Promise.all(
       files.map(
         (file) =>
@@ -1571,7 +1387,7 @@ export const removeImageFromCloudnairy = async (req, res) => {
     const fileWithExt = urlParts[urlParts.length - 1]; // abc123.jpg
     const folderName = urlParts[urlParts.length - 2]; // homeSlides
 
-    // ✅ Combine folder + filename (without extension)
+    //   Combine folder + filename (without extension)
     const publicId = `${folderName}/${fileWithExt.split(".")[0]}`; // homeSlides/abc123
 
     const response = await cloudinary.uploader.destroy(publicId);
@@ -1628,7 +1444,7 @@ export const createProduct = async (req, res) => {
       images = []
     } = req.body;
 
-    // ------------------- Validation -------------------
+    //   Validation  
     if (!name || name.trim() === "") {
       return res.status(400).json({ success: false, message: "Product name is required" });
     }
@@ -1641,13 +1457,13 @@ export const createProduct = async (req, res) => {
       return res.status(400).json({ success: false, message: "Price must be a positive number" });
     }
 
-    // ------------------- Filter Images -------------------
+    //   Filter Images  
     const validImages = images?.filter(img => typeof img === "string" && img.startsWith("http"));
     const validBannerImages = Array.isArray(bannerImages)
       ? bannerImages.filter(img => typeof img === "string" && img.startsWith("http"))
       : [];
 
-    // ------------------- Create Product -------------------
+    //   Create Product  
     const product = new productModel({
       name,
       description,
@@ -1783,7 +1599,7 @@ export const deleteProduct = async (req, res) => {
   try {
     const productId = req.params.id;
 
-    // 🔍 Find the product
+    //   Find the product
     const product = await productModel.findById(productId).populate("category");
     if (!product) {
       return res.status(404).json({
@@ -1792,7 +1608,7 @@ export const deleteProduct = async (req, res) => {
       });
     }
 
-    // ✅ Helper: safely delete Cloudinary images
+    //   Helper: safely delete Cloudinary images
      
 const deleteCloudinaryImages = async (images = []) => {
       for (const img of images) {
@@ -1808,7 +1624,7 @@ const deleteCloudinaryImages = async (images = []) => {
         }
       }
     };
-    // 🧹 Delete product images and banners
+    //   Delete product images and banners
     if (product.images?.length > 0) {
       await deleteCloudinaryImages(product.images);
     }
@@ -1817,7 +1633,7 @@ const deleteCloudinaryImages = async (images = []) => {
       await deleteCloudinaryImages(product.bannerImages);
     }
 
-    // 🗑️ Delete the product document
+    //   Delete the product document
     await productModel.findByIdAndDelete(productId);
 
     return res.status(200).json({
@@ -1846,7 +1662,7 @@ export const deleteAllProduct = async (req, res) => {
       });
     }
 
-    // ✅ Helper: safely delete Cloudinary images
+    //   Helper: safely delete Cloudinary images
     const deleteCloudinaryImages = async (images = []) => {
       for (const img of images) {
         try {
@@ -1862,7 +1678,7 @@ export const deleteAllProduct = async (req, res) => {
       }
     };
 
-    // ✅ Loop through products and delete images
+    //   Loop through products and delete images
     for (const id of ids) {
       const product = await productModel.findById(id);
 
@@ -1880,7 +1696,7 @@ export const deleteAllProduct = async (req, res) => {
       }
     }
 
-    // ✅ Delete all products from DB
+    //   Delete all products from DB
     await productModel.deleteMany({ _id: { $in: ids } });
 
     return res.status(200).json({

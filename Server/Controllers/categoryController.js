@@ -358,83 +358,8 @@ cloudinary.config({
   secure: true
 });
 
-/**
- * Upload category images (memory -> Cloudinary)
- * Requires multer memory storage middleware
- */
-// export const uploadCategoryImages = async (req, res) => {
-//   try {
-//     const files = req.files;
-//     if (!files || files.length === 0) {
-//       return res.status(400).json({
-//         error: true,
-//         message: "No images found"
-//       });
-//     }
-
-//     const uploadPromises = files.map(file => {
-//       return new Promise((resolve, reject) => {
-//         const uploadStream = cloudinary.uploader.upload_stream(
-//           { folder: "categories", use_filename: true, unique_filename: false, overwrite: false },
-//           (err, result) => {
-//             if (err) return reject(err);
-//             resolve(result.secure_url);
-//           }
-//         );
-//         streamifier.createReadStream(file.buffer).pipe(uploadStream);
-//       });
-//     });
-
-//     const uploadedImages = await Promise.all(uploadPromises);
-
-//     return res.status(200).json({
-//       success: true,
-//       images: uploadedImages,
-//       message: "Images uploaded successfully"
-//     });
-//   } catch (error) {
-//     console.error("uploadCategoryImages error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Failed to upload images"
-//     });
-//   }
-// };
-
-/**
- * Create category
- * images[] must be provided in the request body (URLs from uploadCategoryImages)
- */
-// export const createCategory = async (req, res) => {
-//   try {
-//     const { name, parentId, parentCatName, images = [] } = req.body;
-
-//     const category = new categoryModel({
-//       name,
-//       images,
-//       parentId,
-//       parentCatName
-//     });
-
-//     const savedCategory = await category.save();
-
-//     return res.status(201).json({
-//       success: true,
-//       category: savedCategory,
-//       message: "Category created successfully"
-//     });
-//   } catch (error) {
-//     console.error("createCategory error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Failed to create category"
-//     });
-//   }
-// };
-
-/**
- * Get all categories in tree structure
- */
+ 
+ 
 export const getCategory = async (req, res) => {
   try {
     const categories = await categoryModel.find();
@@ -467,9 +392,7 @@ export const getCategory = async (req, res) => {
   }
 };
 
-/**
- * Get category count
- */
+ 
 export const getCategoryCount = async (req, res) => {
   try {
     const count = await categoryModel.countDocuments({ parentId: undefined });
@@ -483,9 +406,7 @@ export const getCategoryCount = async (req, res) => {
   }
 };
 
-/**
- * Get subcategory count
- */
+ 
 export const getSubCategoryCount = async (req, res) => {
   try {
     const categories = await categoryModel.find({ parentId: { $ne: undefined } });
@@ -499,9 +420,7 @@ export const getSubCategoryCount = async (req, res) => {
   }
 };
 
-/**
- * Get single category by ID
- */
+ 
 export const getCatById = async (req, res) => {
   try {
     const category = await categoryModel.findById(req.params.id);
@@ -514,144 +433,7 @@ export const getCatById = async (req, res) => {
   }
 };
 
-/**
- * Remove image from Cloudinary
- */
-// export const removeImageFromCloudnairy = async (req, res) => {
-//   try {
-//     const imageUrl = req.query.img;
-//     if (!imageUrl) return res.status(400).json({ success: false, message: "Image URL missing" });
-
-//     const publicId = imageUrl.split("/").pop().split(".")[0];
-//     const response = await cloudinary.uploader.destroy(publicId);
-
-//     return res.status(200).json({ success: true, message: "Image deleted", result: response });
-//   } catch (error) {
-//     console.error("removeImageFromCloudnairy error:", error);
-//     return res.status(500).json({ success: false, message: error.message });
-//   }
-// };
-
-/**
- * Delete category and related subcategories + images
- */
-// export const deleteCategory = async (req, res) => {
-//   try {
-//     const category = await categoryModel.findById(req.params.id);
-//     if (!category) return res.status(404).json({ success: false, message: "Category not found" });
-
-//     // Delete images from Cloudinary
-//     if (category.images?.length > 0) {
-//       for (const img of category.images) {
-//         const publicId = img.split("/").pop().split(".")[0];
-//         await cloudinary.uploader.destroy(publicId);
-//       }
-//     }
-
-//     // Delete subcategories (level 2 and 3)
-//     const subCategories = await categoryModel.find({ parentId: req.params.id });
-//     for (const subCat of subCategories) {
-//       const thirdLevel = await categoryModel.find({ parentId: subCat._id });
-//       for (const thirdCat of thirdLevel) {
-//         await categoryModel.findByIdAndDelete(thirdCat._id);
-//       }
-//       await categoryModel.findByIdAndDelete(subCat._id);
-//     }
-
-//     await categoryModel.findByIdAndDelete(req.params.id);
-
-//     return res.status(200).json({ success: true, message: "Category and subcategories deleted" });
-//   } catch (error) {
-//     console.error("deleteCategory error:", error);
-//     return res.status(500).json({ success: false, message: error.message });
-//   }
-// };
-
-/**
- * Update category
- * images[] should come from request body (URLs from uploadCategoryImages)
- */
-// export const updateCategory = async (req, res) => {
-//   try {
-//     const { name, parentId, parentCatName, images = [] } = req.body;
-
-//     const category = await categoryModel.findByIdAndUpdate(
-//       req.params.id,
-//       { name, parentId, parentCatName, images },
-//       { new: true }
-//     );
-
-//     if (!category) return res.status(404).json({ success: false, message: "Category not found" });
-
-//     return res.status(200).json({ success: true, message: "Category updated", category });
-//   } catch (error) {
-//     console.error("updateCategory error:", error);
-//     return res.status(500).json({ success: false, message: error.message });
-//   }
-// };
-
-
-
-
  
-
- 
-
-
-// export const uploadCategoryImages = async (req, res) => {
-//   try {
-//     const files = req.files;
-
-//     if (!files || files.length === 0) {
-//       return res.status(400).json({
-//         success: false,
-//         error: true,
-//         message: "No image files found.",
-//       });
-//     }
-
-//     const uploadOptions = {
-//       folder: "categoryImages",
-//       use_filename: true,
-//       unique_filename: true, // ensures each image gets a unique name
-//       overwrite: false,
-//     };
-
-//     // ✅ Local variable for this request only
-//     const uploadedImages = await Promise.all(
-//       files.map(
-//         (file) =>
-//           new Promise((resolve, reject) => {
-//             const uploadStream = cloudinary.uploader.upload_stream(
-//               uploadOptions,
-//               (err, result) => {
-//                 if (err) return reject(err);
-//                 resolve(result.secure_url);
-//               }
-//             );
-//             streamifier.createReadStream(file.buffer).pipe(uploadStream);
-//           })
-//       )
-//     );
-
-//     return res.status(200).json({
-//       success: true,
-//       error: false,
-//       images: uploadedImages,
-//       message: "Images uploaded successfully.",
-//     });
-//   } catch (error) {
-//     console.error("Image upload error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       error: true,
-//       message:
-//         error.message ||
-//         "An unexpected error occurred during uploadCategoryImages.",
-//     });
-//   }
-// };
-
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;
@@ -700,78 +482,7 @@ export const removeImageFromCloudnairy = async (req, res) => {
 };
 
   
-// export const updateCategory = async (req, res) => {
-//   try {
-//     const { name, parentId, parentCatName } = req.body;
-//     const files = req.files || [];
-
-//     // ✅ Upload new images if any are provided
-//     let uploadedImages = [];
-
-//     if (files.length > 0) {
-//       const uploadOptions = {
-//         folder: "categories", // 👈 Folder created automatically if not exists
-//         use_filename: true,
-//         unique_filename: true,
-//         overwrite: false,
-//       };
-
-//       const uploadPromises = files.map(
-//         (file) =>
-//           new Promise((resolve, reject) => {
-//             const uploadStream = cloudinary.uploader.upload_stream(
-//               uploadOptions,
-//               (err, result) => {
-//                 if (err) return reject(err);
-//                 resolve(result.secure_url);
-//               }
-//             );
-//             streamifier.createReadStream(file.buffer).pipe(uploadStream);
-//           })
-//       );
-
-//       uploadedImages = await Promise.all(uploadPromises);
-//     }
-
-//     // ✅ Update Category document
-//     const updateData = {
-//       name,
-//       parentId,
-//       parentCatName,
-//     };
-
-//     if (uploadedImages.length > 0) {
-//       updateData.images = uploadedImages;
-//     }
-
-//     const updatedCategory = await categoryModel.findByIdAndUpdate(
-//       req.params.id,
-//       updateData,
-//       { new: true }
-//     );
-
-//     if (!updatedCategory) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Category not found" });
-//     }
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Category updated successfully.",
-//       category: updatedCategory,
-//     });
-//   } catch (error) {
-//     console.error("updateCategory error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message:
-//         error.message ||
-//         "An unexpected error occurred during category update.",
-//     });
-//   }
-// };
-
+ 
 export const deleteCategory = async (req, res) => {
   try {
     const categoryId = req.params.id;
@@ -784,7 +495,7 @@ export const deleteCategory = async (req, res) => {
       });
     }
 
-    // ✅ Helper: safely delete Cloudinary images
+    //   Helper: safely delete Cloudinary images
     const deleteCloudinaryImages = async (images = []) => {
       for (const img of images) {
         try {
@@ -821,12 +532,12 @@ export const deleteCategory = async (req, res) => {
       await categoryModel.findByIdAndDelete(subCat._id);
     }
 
-    // ✅ Delete main category images
+    //   Delete main category images
     if (category.images?.length > 0) {
       await deleteCloudinaryImages(category.images);
     }
 
-    // ✅ Delete main category document
+    //  Delete main category document
     await categoryModel.findByIdAndDelete(categoryId);
 
     return res.status(200).json({
@@ -844,114 +555,13 @@ export const deleteCategory = async (req, res) => {
   }
 };
 
-// export const getCategory = async (req, res) => {
-//   try {
-//     // ✅ Fetch all categories, sorted alphabetically
-//     const categories = await categoryModel.find().sort({ name: 1 }).lean();
-
-//     if (!categories || categories.length === 0) {
-//       return res.status(200).json({
-//         success: true,
-//         data: { tree: [], flat: [] },
-//         message: "No categories found",
-//       });
-//     }
-
-//     // ✅ Build category map
-//     const categoryMap = {};
-//     for (const cat of categories) {
-//       categoryMap[cat._id] = { ...cat, children: [] };
-//     }
-
-//     // ✅ Build nested tree
-//     const rootCategories = [];
-//     for (const cat of categories) {
-//       if (cat.parentId) {
-//         const parent = categoryMap[cat.parentId];
-//         if (parent) {
-//           parent.children.push(categoryMap[cat._id]);
-//         }
-//       } else {
-//         rootCategories.push(categoryMap[cat._id]);
-//       }
-//     }
-
-//     // ✅ Build flat array (with parent info)
-//     const flatList = categories.map((cat) => ({
-//       _id: cat._id,
-//       name: cat.name,
-//       parentId: cat.parentId || null,
-//       parentCatName: cat.parentCatName || null,
-//       level: cat.parentId ? (categoryMap[cat.parentId]?.parentId ? 3 : 2) : 1,
-//       images: cat.images || [],
-//       createdAt: cat.createdAt,
-//       updatedAt: cat.updatedAt,
-//     }));
-
-//     return res.status(200).json({
-//       success: true,
-//       data: {
-//         tree: rootCategories, // 🌳 Nested structure
-//         flat: flatList,       // 📄 Flat structure
-//       },
-//       message: "Categories fetched successfully",
-//     });
-//   } catch (error) {
-//     console.error("getCategory error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message:
-//         error.message ||
-//         "An unexpected error occurred while fetching categories.",
-//     });
-//   }
-// };
-// export const getCatById = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-
-//     // ✅ Validate ID format
-//     if (!id || id.length !== 24) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid category ID format",
-//       });
-//     }
-
-//     // ✅ Fetch category
-//     const category = await categoryModel.findById(id).lean();
-
-//     if (!category) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Category not found",
-//       });
-//     }
-
-//     // ✅ Optional: include subcategories if needed
-//     const subCategories = await categoryModel.find({ parentId: id }).lean();
-
-//     return res.status(200).json({
-//       success: true,
-//       data: {
-//         ...category,
-//         subCategories: subCategories || [],
-//       },
-//       message: "Category fetched successfully",
-//     });
-//   } catch (error) {
-//     console.error("getCatById error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Failed to fetch category",
-//     });
-//   }
-// };
+ 
+ 
 export const uploadCategoryImages = async (req, res) => {
   try {
     const files = req.files;
 
-    // ❌ No files uploaded
+    //   No files uploaded
     if (!files || files.length === 0) {
       return res.status(400).json({
         success: false,
@@ -959,7 +569,7 @@ export const uploadCategoryImages = async (req, res) => {
       });
     }
 
-    // ⚙️ Upload options
+    //   Upload options
     const uploadOptions = {
       folder: "categories",
       use_filename: true,
@@ -967,7 +577,7 @@ export const uploadCategoryImages = async (req, res) => {
       overwrite: false,
     };
 
-    // ✅ Upload all images concurrently
+    //   Upload all images concurrently
     const uploadedImages = await Promise.all(
       files.map(
         (file) =>
@@ -1002,7 +612,7 @@ export const createCategory = async (req, res) => {
   try {
     const { name, parentId, parentCatName, images = [] } = req.body;
 
-    // ❌ Basic validation
+    //   Basic validation
     if (!name || name.trim() === "") {
       return res.status(400).json({
         success: false,
@@ -1010,7 +620,7 @@ export const createCategory = async (req, res) => {
       });
     }
 
-    // ⚠️ Optional: prevent duplicates
+    //   Optional: prevent duplicates
     const existing = await categoryModel.findOne({ name: name.trim() });
     if (existing) {
       return res.status(400).json({
@@ -1019,12 +629,12 @@ export const createCategory = async (req, res) => {
       });
     }
 
-    // ✅ Ensure valid image URLs
+    //   Ensure valid image URLs
     const validImages = Array.isArray(images)
       ? images.filter((img) => typeof img === "string" && img.startsWith("http"))
       : [];
 
-    // 🆕 Create and save category
+    //   Create and save category
     const category = new categoryModel({
       name: name.trim(),
       images: validImages,

@@ -298,65 +298,8 @@ cloudinary.config({
   secure: true,
 });
 
-// Memory storage for Vercel
-// const storage = multer.memoryStorage();
-// const upload = multer({ storage });
-
 let imagesArray = [];
 
-/* ==========================================================
-   ✅ Upload Home Banner Images (Vercel-Compatible)
-========================================================== */
-// export const uploadHomeBannerImages = async (req, res) => {
-//   upload.array("image")(req, res, async (err) => {
-//     if (err) {
-//       return res.status(400).json({ error: true, message: "File upload error" });
-//     }
-
-//     try {
-//       imagesArray = [];
-//       const files = req.files;
-
-//       if (!files || files.length === 0) {
-//         return res.status(400).json({ error: true, message: "No image files found" });
-//       }
-
-//       const uploadPromises = files.map((file) => {
-//         return new Promise((resolve, reject) => {
-//           const stream = cloudinary.uploader.upload_stream(
-//             {
-//               folder: "homeBanner",
-//               use_filename: true,
-//               unique_filename: true,
-//               overwrite: false,
-//             },
-//             (error, result) => {
-//               if (error) reject(error);
-//               else resolve(result.secure_url);
-//             }
-//           );
-//           streamifier.createReadStream(file.buffer).pipe(stream);
-//         });
-//       });
-
-//       const uploadedImages = await Promise.all(uploadPromises);
-//       imagesArray = uploadedImages;
-
-//       return res.status(200).json({
-//         success: true,
-//         images: uploadedImages,
-//         message: "Images uploaded successfully",
-//       });
-//     } catch (error) {
-//       console.error("Cloudinary Upload Error:", error);
-//       return res.status(500).json({
-//         success: false,
-//         error: true,
-//         message: error.message || "Image upload failed",
-//       });
-//     }
-//   });
-// };
 export const uploadHomeBannerImages = async (req, res) => {
   try {
     const files = req.files;
@@ -410,9 +353,7 @@ export const uploadHomeBannerImages = async (req, res) => {
     });
   }
 };
-/* ==========================================================
-   ✅ Create Home Banner
-========================================================== */
+ 
 export const createHomeBanner = async (req, res) => {
   try {
     const { images } = req.body;
@@ -438,9 +379,6 @@ export const createHomeBanner = async (req, res) => {
   }
 };
 
-/* ==========================================================
-   ✅ Get All Home Banners
-========================================================== */
 export const getHomeBanner = async (req, res) => {
   try {
     const banners = await bannerModel.find();
@@ -467,9 +405,6 @@ export const getHomeBanner = async (req, res) => {
   }
 };
 
-/* ==========================================================
-   ✅ Get Banner by ID
-========================================================== */
 export const getBannerById = async (req, res) => {
   try {
     const banner = await bannerModel.findById(req.params.id);
@@ -496,41 +431,7 @@ export const getBannerById = async (req, res) => {
   }
 };
 
-/* ==========================================================
-   ✅ Delete a Single Banner + Cloudinary Images
-========================================================== */
-// export const deleteHomeBanner = async (req, res) => {
-//   try {
-//     const banner = await bannerModel.findById(req.params.id);
-//     if (!banner) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Banner not found",
-//       });
-//     }
-
-//     if (banner.images && banner.images.length > 0) {
-//       for (const imgUrl of banner.images) {
-//         const parts = imgUrl.split("/");
-//         const fileName = parts[parts.length - 1].split(".")[0];
-//         await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
-//       }
-//     }
-
-//     await bannerModel.findByIdAndDelete(req.params.id);
-//     return res.status(200).json({
-//       success: true,
-//       message: "Banner deleted successfully",
-//     });
-//   } catch (error) {
-//     console.error("Delete Banner Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Internal server error while deleting banner",
-//       error: error.message,
-//     });
-//   }
-// };
+ 
 export const deleteHomeBanner = async (req, res) => {
   try {
     const banner = await bannerModel.findById(req.params.id);
@@ -577,45 +478,8 @@ export const deleteHomeBanner = async (req, res) => {
     });
   }
 };
-/* ==========================================================
-   ✅ Delete Multiple Banners
-========================================================== */
-// export const deleteAllHomeBanner = async (req, res) => {
-//   try {
-//     const { ids } = req.body;
+ 
 
-//     if (!ids || !Array.isArray(ids)) {
-//       return res.status(400).json({
-//         error: true,
-//         success: false,
-//         message: "Banner IDs are required and must be an array",
-//       });
-//     }
-
-//     for (const id of ids) {
-//       const banner = await bannerModel.findById(id);
-//       if (banner?.images?.length > 0) {
-//         for (const imgUrl of banner.images) {
-//           const parts = imgUrl.split("/");
-//           const fileName = parts[parts.length - 1].split(".")[0];
-//           await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
-//         }
-//       }
-//     }
-
-//     await bannerModel.deleteMany({ _id: { $in: ids } });
-//     return res.status(200).json({
-//       success: true,
-//       message: "All selected banners deleted successfully",
-//     });
-//   } catch (error) {
-//     console.error("Delete All Banners Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
 export const deleteAllHomeBanner = async (req, res) => {
   try {
     const { ids } = req.body;
@@ -664,9 +528,7 @@ export const deleteAllHomeBanner = async (req, res) => {
     });
   }
 };
-/* ==========================================================
-   ✅ Update Banner
-========================================================== */
+ 
 export const updateHomeBanner = async (req, res) => {
   try {
     const { images } = req.body;
@@ -698,41 +560,6 @@ export const updateHomeBanner = async (req, res) => {
   }
 };
 
-/* ==========================================================
-   ✅ Remove Image from Cloudinary
-========================================================== */
-// export const removeImageFromCloudnairy = async (req, res) => {
-//   try {
-//     const imageUrl = req.query.img;
-
-//     if (!imageUrl) {
-//       return res.status(400).json({ message: "Image URL is missing." });
-//     }
-
-//     const parts = imageUrl.split("/");
-//     const fileName = parts[parts.length - 1].split(".")[0];
-//     const response = await cloudinary.uploader.destroy(`homeBanner/${fileName}`);
-
-//     if (response.result === "ok") {
-//       return res.status(200).json({
-//         success: true,
-//         message: "Image deleted successfully",
-//       });
-//     } else {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Image not found on Cloudinary",
-//       });
-//     }
-//   } catch (error) {
-//     console.error("Remove Image Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Error deleting image from Cloudinary",
-//       error: error.message,
-//     });
-//   }
-// };
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;

@@ -448,7 +448,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import bannerModelV1 from "../Models/bannerModelV1.js";
 
-// ✅ Configure Cloudinary
+
 cloudinary.config({
   cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
   api_key: process.env.CLOUDNAIRY_CONFIG_API_KEY,
@@ -458,9 +458,7 @@ cloudinary.config({
 
 let imagesArray = [];
 
-/* ==============================
-   UPLOAD HOME BANNER IMAGES
-================================ */
+
 export const uploadHomeBannerV1Images = async (req, res) => {
   try {
     imagesArray = [];
@@ -485,7 +483,7 @@ export const uploadHomeBannerV1Images = async (req, res) => {
       return result;
     });
 
-    // ✅ Upload all images
+    //   Upload all images
     const uploadedImages = await Promise.all(
       images.map((file) => {
         return new Promise((resolve, reject) => {
@@ -519,9 +517,7 @@ export const uploadHomeBannerV1Images = async (req, res) => {
   }
 };
 
-/* ==============================
-   CREATE BANNER
-================================ */
+ 
 export const createHomeBannerV1 = async (req, res) => {
   try {
     const {
@@ -563,9 +559,7 @@ export const createHomeBannerV1 = async (req, res) => {
   }
 };
 
-/* ==============================
-   GET ALL BANNERS
-================================ */
+ 
 export const getHomeBannerV1 = async (req, res) => {
   try {
     const slides = await bannerModelV1.find();
@@ -584,9 +578,7 @@ export const getHomeBannerV1 = async (req, res) => {
   }
 };
 
-/* ==============================
-   GET BANNER BY ID
-================================ */
+ 
 export const getBannerByIdV1 = async (req, res) => {
   try {
     const slide = await bannerModelV1.findById(req.params.id);
@@ -610,9 +602,7 @@ export const getBannerByIdV1 = async (req, res) => {
   }
 };
 
-/* ==============================
-   DELETE IMAGE FROM CLOUDINARY
-================================ */
+ 
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;
@@ -635,9 +625,7 @@ export const removeImageFromCloudnairy = async (req, res) => {
   }
 };
 
-/* ==============================
-   DELETE SINGLE BANNER
-================================ */
+ 
 export const deleteHomeBannerV1 = async (req, res) => {
   try {
     const slide = await bannerModelV1.findById(req.params.id);
@@ -665,10 +653,7 @@ export const deleteHomeBannerV1 = async (req, res) => {
     });
   }
 };
-
-/* ==============================
-   DELETE MULTIPLE BANNERS
-================================ */
+ 
 export const deleteAllHomeBannerV1 = async (req, res) => {
   try {
     const { ids } = req.body;
@@ -704,9 +689,7 @@ export const deleteAllHomeBannerV1 = async (req, res) => {
   }
 };
 
-/* ==============================
-   UPDATE BANNER
-================================ */
+ 
 export const updateHomeBannerV1 = async (req, res) => {
   try {
     const {
@@ -754,10 +737,7 @@ export const updateHomeBannerV1 = async (req, res) => {
     });
   }
 };
-
-/* ==============================
-   FILTER BY CATEGORY / SUBCATEGORY / THIRD LEVEL
-================================ */
+ 
 export const getAllBannerByCatId = async (req, res) => {
   try {
     const banners = await bannerModelV1.find({ catId: req.params.id });
