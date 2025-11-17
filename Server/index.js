@@ -73,16 +73,16 @@ app.use("/api/order", orderRouter);
 app.use("/api/logo", logoRouter);
 
 // -------- Serve Frontend (dist) --------
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const distPath = path.resolve(__dirname, "dist"); // correct path
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
+// const distPath = path.resolve(__dirname, "dist"); // correct path
 
-app.use(express.static(distPath));
+// app.use(express.static(distPath));
 
-// React Router fallback
-app.get("/*", (req, res) => {
-  res.sendFile(path.join(distPath, "index.html"));
-});
+// // React Router fallback
+// app.get("/*", (req, res) => {
+//   res.sendFile(path.join(distPath, "index.html"));
+// });
 
 // Run serve
 connectDb()
