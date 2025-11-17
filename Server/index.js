@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import express from "express";
-import cors from "cors";
+// import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -19,6 +19,8 @@ import homeBannerV1Router from "./Routes/homeBannerV1Route.js";
 import blogRouter from "./Routes/blogRoute.js";
 import orderRouter from "./Routes/orderRoute.js";
 import logoRouter from "./Routes/logoRoute.js";
+import serverless from "serverless-http";
+
 
 dotenv.config();
 
@@ -58,6 +60,9 @@ app.use(
   })
 );
 
+connectDb().then(() => console.log("MongoDB connected"));
+
+
 // Backend Routes
 app.use("/api/user", userRouter);
 app.use("/api/category", categoryRouter);
@@ -73,19 +78,24 @@ app.use("/api/order", orderRouter);
 app.use("/api/logo", logoRouter);
 
 // -------- Serve Frontend (dist) --------
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
-// const distPath = path.resolve(__dirname, "dist"); // correct path
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distPath = path.resolve(__dirname, "dist"); // correct path
 
-// app.use(express.static(distPath));
+app.use(express.static(distPath));
 
-// // React Router fallback
-// app.get("/*", (req, res) => {
-//   res.sendFile(path.join(distPath, "index.html"));
-// });
+// React Router fallback
+app.get("/*", (req, res) => {
+  res.sendFile(path.join(distPath, "index.html"));
+});
 
 // Run serve
-connectDb()
-  .then(() => console.log("  MongoDB Connected"))
-  .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
-export default app;
+if (!process.env.VERCEL) {
+  // Running on Vercel serverless
+  const PORT = process.env.PORT || 8000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+  });
+}
+
+export default serverless(app);
