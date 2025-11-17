@@ -85,8 +85,7 @@ app.get("/*", (req, res) => {
 });
 
 // Run serve
-connectDb().then(() => {
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-  });
-});
+connectDb()
+  .then(() => console.log("  MongoDB Connected"))
+  .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
+export default app;
