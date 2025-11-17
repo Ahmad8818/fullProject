@@ -98,15 +98,15 @@ app.use('/api/logo',logoRouter)
 
 
 
-// connectDb().then(()=>{
-//     app.listen(PORT , ()=> {
-//         console.log ("server is running  " ,PORT)
-//     })
-// })
-connectDb()
-  .then(() => console.log("  MongoDB Connected"))
-  .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
-export default app;
+connectDb().then(()=>{
+    app.listen(PORT , ()=> {
+        console.log ("server is running  " ,PORT)
+    })
+})
+// connectDb()
+//   .then(() => console.log("  MongoDB Connected"))
+//   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
+// export default app;
   
 
 
