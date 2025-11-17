@@ -1,5 +1,5 @@
 import axios from "axios";
-const apiUrl = import.meta.env.VITE_API_URL || 'https://full-project-nine-orpin.vercel.app';
+const apiUrl = import.meta.env.VITE_API_URL;
 export const postData = async (url, formData) => {
     try {
       const response = await fetch(apiUrl + url, {
