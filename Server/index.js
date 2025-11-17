@@ -80,7 +80,7 @@ const distPath = path.resolve(__dirname, "dist"); // correct path
 app.use(express.static(distPath));
 
 // React Router fallback
-app.get("/*", (req, res) => {
+app.get("/", (req, res) => {
   res.sendFile(path.join(distPath, "index.html"));
 });
 
