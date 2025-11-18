@@ -3,59 +3,34 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import morgan from "morgan";
+import cors from "cors";
 
-// Import your routers
-import userRouter from "./Routes/userRoute.js";
-import categoryRouter from "./Routes/categoryRoute.js";
-import productRouter from "./Routes/productRoute.js";
+// Import routers
+// import userRouter from "./Routes/userRoute.js";
 import cartRouter from "./Routes/cartRoute.js";
-import myListRouter from "./Routes/myListRoute.js";
 import addressRouter from "./Routes/addressRoute.js";
-import homeSlideRouter from "./Routes/homeSlideRoute.js";
-import homeBannerRouter from "./Routes/homeBannerRoute.js";
-import homeBannerV1Router from "./Routes/homeBannerV1Route.js";
-import blogRouter from "./Routes/blogRoute.js";
-import orderRouter from "./Routes/orderRoute.js";
-import logoRouter from "./Routes/logoRoute.js";
+// ... import other routers
 
 const app = express();
 
-// ---------- MIDDLEWARES ----------
-// Global error handler
-app.use((err, req, res, next) => {
-  console.error(err); // log for debugging
-  const statusCode = err.status || 500;
-  res.status(statusCode).json({
-    success: false,
-    message: err.message || "Internal Server Error",
-  });
-});
-
+// ---------- MIDDLEWARE ----------
 const allowedOrigins = [
   "https://ecamp.vercel.app",
   "https://ecamp-admin.vercel.app",
-  "http://localhost:5173",
+  "http://localhost:5173"
 ];
 
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (!origin || allowedOrigins.includes(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin || "*");
-    res.setHeader(
-      "Access-Control-Allow-Methods",
-      "GET,POST,PUT,DELETE,PATCH,OPTIONS"
-    );
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type,Authorization"
-    );
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    if (req.method === "OPTIONS") return res.status(200).end();
-    return next();
-  } else {
-    return res.status(403).json({ message: "CORS Not Allowed" });
-  }
-});
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) callback(null, true);
+      else callback(new Error("CORS Not Allowed"));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+  })
+);
 
 app.use(express.json());
 app.use(cookieParser());
@@ -63,27 +38,24 @@ app.use(morgan("combined"));
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
 // ---------- ROUTES ----------
-
 app.get("/favicon.ico", (req, res) => res.status(204).end());
-app.get("/", (req, res) => res.json({ message: "Server is running" }));
-app.get("/api", (req, res) => res.json({ message: "API is working!" }));
+app.get("/api/test", (req, res) => res.json({ message: "API working!" }));
 
-app.use("/api/user", userRouter);
-app.use("/api/category", categoryRouter);
-app.use("/api/product", productRouter);
+// app.use("/api/user", userRouter);
 app.use("/api/cart", cartRouter);
-app.use("/api/myList", myListRouter);
 app.use("/api/address", addressRouter);
-app.use("/api/slide", homeSlideRouter);
-app.use("/api/banner", homeBannerRouter);
-app.use("/api/bannerV1", homeBannerV1Router);
-app.use("/api/blog", blogRouter);
-app.use("/api/order", orderRouter);
-app.use("/api/logo", logoRouter);
+// ... use other routers
+
+// ---------- GLOBAL ERROR HANDLER ----------
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || "Internal Server Error"
+  });
+});
 
 export default app;
-
-
 
 
 

@@ -24,7 +24,7 @@ import connectDb from "../config/connectDb.js";
 
 const handler = async (req, res) => {
   try {
-    await connectDb(); // Ensure DB is connected per request
+    await connectDb(); // Connect to MongoDB per request
     return app(req, res);
   } catch (err) {
     console.error("MongoDB connection failed:", err);
@@ -33,4 +33,5 @@ const handler = async (req, res) => {
 };
 
 export const server = serverless(handler);
+
 

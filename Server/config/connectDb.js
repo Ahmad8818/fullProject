@@ -36,9 +36,7 @@ async function connectDb() {
     if (!process.env.MONGODB_URL) {
       throw new Error("Please provide MongoDB URL in .env");
     }
-    cached.promise = mongoose
-      .connect(process.env.MONGODB_URL)
-      .then((mongoose) => mongoose);
+    cached.promise = mongoose.connect(process.env.MONGODB_URL).then(m => m);
   }
 
   cached.conn = await cached.promise;
@@ -46,3 +44,4 @@ async function connectDb() {
 }
 
 export default connectDb;
+
