@@ -4,12 +4,10 @@
 // export const handler = serverless(app);
 
 
-
 import serverless from 'serverless-http';
-import app from '../index.js'; // adjust path if needed
+import app from '../index.js';  // index.js at root
 import connectDb from '../config/connectDb.js';
 
-// Cache MongoDB connection for serverless
 let isConnected = false;
 
 async function connectOnce() {
@@ -20,10 +18,9 @@ async function connectOnce() {
   }
 }
 
-// Wrap app in serverless handler
 const server = async (req, res) => {
   try {
-    await connectOnce(); // ensure DB is connected
+    await connectOnce();
     return app(req, res);
   } catch (err) {
     console.error(err);
@@ -32,3 +29,5 @@ const server = async (req, res) => {
 };
 
 export const handler = serverless(server);
+
+
