@@ -65,7 +65,7 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
-app.use(cors());
+// app.use(cors());
 
 app.options('', cors() )
 app.use(cookieParser());
@@ -107,4 +107,5 @@ app.use('/api/logo',logoRouter)
 connectDb()
   .then(() => console.log("  MongoDB Connected"))
   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
-export default app
+
+  export default app

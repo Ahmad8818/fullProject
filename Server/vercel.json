@@ -2,14 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "Api/server.js",
+      "src": "Server/Api/server.js",
       "use": "@vercel/node"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "/Api/server.js"
+      "dest": "/Server/Api/server.js"
     }
   ]
 }
