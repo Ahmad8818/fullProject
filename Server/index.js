@@ -7,7 +7,7 @@ import cors from "cors";
 
 // Import routers
 import userRouter from "./Routes/userRoute.js";
-import cartRouter from "./Routes/cartRouter.js";
+import cartRouter from "./Routes/cartRoute.js";
 import addressRouter from "./Routes/addressRoute.js";
 // ... import other routers
 
