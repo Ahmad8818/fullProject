@@ -32,5 +32,5 @@ const handler = async (req, res) => {
   }
 };
 
-export const server = serverless(handler);
+export default serverless(handler);
 
