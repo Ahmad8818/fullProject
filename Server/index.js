@@ -109,7 +109,7 @@ connectDb()
   .then(() => console.log("  MongoDB Connected"))
   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
 
-  export default app
+  export default app ;
 
 
 
