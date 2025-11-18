@@ -4,7 +4,9 @@
     { "src": "Api/server.js", "use": "@vercel/node" }
   ],
   "routes": [
+    { "src": "/", "dest": "Api/server.js" },
     { "src": "/api/?", "dest": "Api/server.js" },
     { "src": "/api/(.*)", "dest": "Api/server.js" }
   ]
 }
+

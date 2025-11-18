@@ -6,8 +6,8 @@ import morgan from "morgan";
 import cors from "cors";
 
 // Import routers
-// import userRouter from "./Routes/userRoute.js";
-import cartRouter from "./Routes/cartRoute.js";
+import userRouter from "./Routes/userRoute.js";
+import cartRouter from "./Routes/cartRouter.js";
 import addressRouter from "./Routes/addressRoute.js";
 // ... import other routers
 
@@ -38,10 +38,15 @@ app.use(morgan("combined"));
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
 // ---------- ROUTES ----------
-app.get("/favicon.ico", (req, res) => res.status(204).end());
+
+// Root route
+app.get("/", (req, res) => res.json({ message: "Backend root working!" }));
+
+// API test route
 app.get("/api/test", (req, res) => res.json({ message: "API working!" }));
 
-// app.use("/api/user", userRouter);
+// Routers
+app.use("/api/user", userRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/address", addressRouter);
 // ... use other routers
@@ -56,6 +61,7 @@ app.use((err, req, res, next) => {
 });
 
 export default app;
+
 
 
 
