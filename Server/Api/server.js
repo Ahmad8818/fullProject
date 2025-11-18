@@ -22,9 +22,18 @@ import serverless from "serverless-http";
 import app from "../index.js";
 import connectDb from "../config/connectDb.js";
 
+// MongoDB caching for serverless
+let cachedDb = null;
+
 const handler = async (req, res) => {
   try {
-    await connectDb(); // MongoDB connection
+    // Connect DB once per cold start
+    if (!cachedDb) {
+      cachedDb = await connectDb();
+      console.log("MongoDB connected (serverless cache)");
+    }
+
+    // Pass request to Express app
     return app(req, res);
   } catch (err) {
     console.error("MongoDB connection failed:", err);
@@ -32,5 +41,7 @@ const handler = async (req, res) => {
   }
 };
 
+// ✅ Vercel requires default export
 export default serverless(handler);
+
 
