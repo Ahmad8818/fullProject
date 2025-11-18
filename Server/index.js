@@ -76,7 +76,7 @@ app.use(helmet({
     crossOriginResourcePolicy:false
 }))
 app.get("/favicon.ico", (req, res) => res.status(204).end());
-app.get("/api" , (req , res)=>{
+app.get("" , (req , res)=>{
 res.json({
   message: "  server is running on port" + PORT
 })
