@@ -126,7 +126,7 @@ return (
     {/* Header */}
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
       <h3 className="text-xl sm:text-2xl font-semibold text-gray-800">
-        Add New Slide
+        Add New  Logo
       </h3>
       <Button
         variant="outlined"
@@ -146,7 +146,7 @@ return (
     <form onSubmit={handleSubmit}>
       {/* Toggle */}
       <div className="flex justify-between items-center mb-4">
-        <Typography variant="body1">Slide Images</Typography>
+        <Typography variant="body1"> Logo Images</Typography>
         <Switch
           checked={showBannerImagesToggle}
           onChange={(e) => setShowBannerImagesToggle(e.target.checked)}
@@ -211,7 +211,7 @@ return (
             textTransform: "none",
           }}
         >
-          {loading ? <CircularProgress size={24} color="inherit" /> : "Add New Slide"}
+          {loading ? <CircularProgress size={24} color="inherit" /> : "Add Logo"}
         </Button>
       </div>
     </form>

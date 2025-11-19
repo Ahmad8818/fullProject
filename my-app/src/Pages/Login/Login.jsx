@@ -1,11 +1,15 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useContext } from 'react';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Button } from '@mui/material';
 import "./Style.css";
 import { getData, postData } from '../../utils/api';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-
+import { myContext } from '../../../../Frontend/src/App';
+import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { fireBaseApp } from '../../fireBase';
+const auth = getAuth(fireBaseApp);
+const googleProvider = new GoogleAuthProvider();
 const Login = ({ onSingup, onForgotPass, onVerify, onLoginSuccess , alertBox }) => {
 const [formData, setFormData] = useState({ email: '', password: '' });
 const [showPassword, setShowPassword] = useState(false);
@@ -14,7 +18,7 @@ const passwordInputRef = useRef(null);
 const [isLoading, setIsLoding] = useState(false);
 const emailRegex=/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
  const navigate = useNavigate();
- 
+ const context = useContext(myContext)
  
   // Modal state
 const [modal, setModal] = useState({ show: false, message: '' });
@@ -75,10 +79,42 @@ const handleChange = (e) => {
   };
 
   // Google login handler
-  const handleGoogleLogin = () => {
-    setModal({ show: true, message: "Google Login integration goes here!" });
-  };
+  // const handleGoogleLogin = () => {
+  //   setModal({ show: true, message: "Google Login integration goes here!" });
+  // };
+const handleGoogleLogin = () => {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" }); // force account chooser
 
+  signInWithPopup(auth, provider)
+    .then((result) => {
+      const user = result.user;
+      const field = {
+        name: user.providerData[0].displayName,
+        email: user.providerData[0].email,
+        password: null,
+        avatar: user.providerData[0].photoURL,
+        mobile: user.providerData[0].phoneNumber,
+        role: "User",
+      };
+
+      postData("/api/user/authWithGoogle", field)
+        .then((res) => {
+          if (!res?.error) {
+            context.alertBox("success", res?.massage);
+            localStorage.setItem("userEmail", field.email);
+            localStorage.setItem("userName", field.name);
+            localStorage.setItem("accessToken", res.data.accessToken);
+            localStorage.setItem("refreshToken", res.data.refreshToken);
+            context.setIsLogin(true);
+            navigate("/");
+          } else {
+            context.alertBox("error", res?.massage);
+          }
+        });
+    })
+    .catch((error) => console.error("Google login error:", error));
+};
   // Forgot password handler
   const forgotPassword = () => {
      if(formData.email === ""){

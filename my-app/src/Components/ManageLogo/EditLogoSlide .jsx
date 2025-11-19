@@ -140,7 +140,7 @@ const removeImage = async (image, index) => {
   return (
     <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">
       <div className="flex justify-between items-center !mb-6">
-        <h3 className="text-2xl font-semibold text-gray-800">Add New Slide</h3>
+        <h3 className="text-2xl font-semibold text-gray-800">Update New Logo</h3>
         <Button
           variant="outlined"
           onClick={() => navigate("/logo")} 
