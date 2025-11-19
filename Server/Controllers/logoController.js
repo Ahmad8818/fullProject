@@ -116,7 +116,7 @@ export const getSingleLogo = async (req, res) => {
 };
 export const getAllLogo = async (req, res) => {
   try {
-    const slide = await logoModel.find();
+    const logo = await logoModel.find();
     if (!logo) {
       return res.status(404).json({
         message: "logoe not found",
