@@ -92,7 +92,7 @@ export const createlogo = async (req, res) => {
     });
   }
 };
-export const getSingleBlog = async (req, res) => {
+export const getSingleLogo = async (req, res) => {
   try {
     const logo = await logoModel.findById(req.params.id);
     if (!logo) {

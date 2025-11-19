@@ -41,6 +41,9 @@ import BannerShow from "./Components/HomeBannerV2/BannerShow";
 import BlogListPage from "./Components/Blogs/BlogListPage"
 import AddBlog from "./Components/Blogs/AddBlog";
 import EditBlog from "./Components/Blogs/EditBlog";
+import AddLogoSlide from "./Components/ManageLogo/AddLogo";
+import EditLogoSlide from "./Components/ManageLogo/EditLogoSlide ";
+import LogoSection from "./Components/ManageLogo/LogoSection";
 const myContext = createContext();
 
 export default function App() {
@@ -210,6 +213,9 @@ const handleEditCategory = (categoryId) => {
             <Route path="/addBlogs" element={<AddBlog />} />
             <Route path="/editBlogs/:id" element={<EditBlog />} />
             <Route path="/users" element={<UsersPage />} />
+             <Route path="/logo" element={<LogoSection />} />
+            <Route path="/addLogo" element={<AddLogoSlide />} />
+            <Route path="/editLogo/:id" element={<EditLogoSlide />} />
             <Route path="/profile" element={<UserProfile userData={userData} alertBox={alertBox} isAuthenticated={isAuthenticated}  />} />
             <Route path="*" element={<Navigate to="/" />} />
 

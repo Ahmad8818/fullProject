@@ -358,11 +358,38 @@ const logout = ()=>{
           <li>
             <Button
               className={menuButtonClass('manageLogo')}
-             onClick={() => onMenuClick("Manage Logo", "/profile")}
+             onClick={() =>{   onMenuClick("Manage Logo", null,true) 
+              isOpenSubmenu(6)
+              }}
             >
               <span><DescriptionIcon className="text-[#ff5252]" /></span>
               Manage Logo
+              <span className="!ml-auto w-[30px] h-[30px] flex items-center justify-center">
+                {openDropdown === 6 ? <ArrowDropDownIcon /> : <ArrowRightIcon />}
+              </span>
             </Button>
+            <Collapse isOpened={openDropdown === 6}>
+              <ul className="w-full">
+                <li>
+                  <Button
+                    className={subMenuButtonClass('Add Logo')}
+                    onClick={() => onMenuClick("Add Logo", "/addLogo")}
+                  >
+                    <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
+                    Add Logo
+                  </Button>
+                </li>
+                <li>
+                  <Button
+                    className={subMenuButtonClass('logo List')}
+                     onClick={() => onMenuClick("logo List", "/logo")}
+                  >
+                    <span className="block w-[5px] h-[5px] rounded-full bg-[rgba(0,0,0,0.1)]"></span>
+                     Logo Section
+                  </Button>
+                </li>
+              </ul>
+            </Collapse>
           </li>
 
           {/* Logout */}
