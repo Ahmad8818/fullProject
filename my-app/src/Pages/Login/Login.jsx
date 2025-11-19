@@ -98,15 +98,15 @@ const handleGoogleLogin = () => {
       postData("/api/user/authWithGoogle", field)
         .then((res) => {
           if (!res?.error) {
-            context.alertBox("success", res?.massage);
+             alertBox("success", res?.message);
             localStorage.setItem("userEmail", field.email);
             localStorage.setItem("userName", field.name);
             localStorage.setItem("accessToken", res.data.accessToken);
             localStorage.setItem("refreshToken", res.data.refreshToken);
-            context.setIsLogin(true);
+            onLoginSuccess(true)
             navigate("/");
           } else {
-            context.alertBox("error", res?.massage);
+            alertBox("error", res?.message);
           }
         });
     })
