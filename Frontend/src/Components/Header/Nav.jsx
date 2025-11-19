@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import logo from '../../assets/Images/logo.jpg'
 import Search from '../Search/search.jsx'
@@ -36,7 +36,7 @@ const Nav = () => {
 const navigate = useNavigate()
  const [anchorEl, setAnchorEl] = React.useState(null);
  const [openCart, setOpenCart] = useState(false);
- const [logo, setLogo] = useState([])
+ 
   const open = Boolean(anchorEl);
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -48,9 +48,6 @@ const navigate = useNavigate()
   const opencatPan = ()=>{
     setOpenCart(true);
 }
-
-
-
 const context = useContext(myContext)
 const userImg = context?.userData?.avatar
  const email = localStorage.getItem("userEmail")
@@ -67,15 +64,7 @@ const logout = ()=>{
     navigate("/")
   })
 }
-const getLogo = async () => {
-  const res = await getData('/api/logo/').then((res)=>{
-    setLogo(res?.data)
-  })
-}
 
-useEffect(()=>{
-  getLogo()
-},[])
 return (
   <>   
   <header  >
@@ -114,7 +103,7 @@ return (
 
 
     }
-    <div className="col1  w-[40%] lg:w-[30%]"><Link to='/'><img src={logo?.images[0]} alt="logo" /></Link></div>
+    <div className="col1  w-[40%] lg:w-[30%]"><Link to='/'><img src={logo} alt="logo" /></Link></div>
     <div className={`col2  fixed z-50 bg-white top-0 left-0 w-full h-full lg:w-[35%] lg:static !p-2
      lg:p-0 ${context?.windowWidth > 992 && '!block' } ${context?.openSearchPannel === true ? 'block' : 'hidden' }  `}>
       <Search />
