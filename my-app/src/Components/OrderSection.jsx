@@ -259,10 +259,10 @@ const onChangeInput = (e)=>{
                       {order?._id || "N/A"}
                     </td>
                     <td className="!px-4 !py-3 break-all">
-                      {order?.paymentId || "Cash On Delivery"}
+                      {order?.payment_status  || "Cash On Delivery"}
                     </td>
                     <td className="!px-4 !py-3">{order?.userId?.name || "N/A"}</td>
-                    <td className="!px-4 !py-3">{order?.userId?.mobile || "N/A"}</td>
+                    <td className="!px-4 !py-3">{order.delivery_address?.mobile || "N/A"}</td>
 
                     {/* Address */}
                     <td className="!px-4 !py-3 whitespace-pre-wrap">
