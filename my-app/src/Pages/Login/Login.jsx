@@ -78,10 +78,7 @@ const handleChange = (e) => {
 
   };
 
-  // Google login handler
-  // const handleGoogleLogin = () => {
-  //   setModal({ show: true, message: "Google Login integration goes here!" });
-  // };
+   
 const handleGoogleLogin = () => {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" }); // force account chooser
