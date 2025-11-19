@@ -114,7 +114,33 @@ export const getSingleLogo = async (req, res) => {
     });
   }
 };
+export const getAllLogo = async (req, res) => {
+  try {
+    const slide = await logoModel.find();
+    if (!logo) {
+      return res.status(404).json({
+        message: "logoe not found",
+        error: true,
+        success: false,
+      });
+    }
 
+    return res.status(200).json({
+      error: false,
+      success: true,
+      data: logo,
+    });
+  } catch (error) {
+    console.error("getAllLogo error:", error);
+    return res.status(500).json({
+      message:
+        error.message ||
+        "An unexpected error occurred during getAllLogo.",
+      error: true,
+      success: false,
+    });
+  }
+};
 export const removeImageFromCloudnairy = async (req, res) => {
   try {
     const imageUrl = req.query.img;
