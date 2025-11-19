@@ -158,7 +158,7 @@ const removeImage = async (image, index) => {
       <form onSubmit={handleSubmit}>
         {/* Toggle */}
         <div className="flex justify-between items-center mb-4">
-          <Typography variant="body1">Slide Images</Typography>
+          <Typography variant="body1">Logo Images</Typography>
           <Switch
             checked={showBannerImagesToggle}
             onChange={(e) => setShowBannerImagesToggle(e.target.checked)}
@@ -179,7 +179,7 @@ const removeImage = async (image, index) => {
             type="file"
             className="hidden"
             onChange={(e)=>{
-              onChangeFile(e, "/api/logo/uploadSliderImages")
+              onChangeFile(e, "/api/logo/uploadLogoImages")
             }}
             multiple
             name="images"
