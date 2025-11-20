@@ -85,7 +85,7 @@ const onChangeInput = (e) => {
     // Only calculate if both are valid numbers
     if (!isNaN(price) && !isNaN(oldPrice) && oldPrice > 0 && price < oldPrice) {
       const discount = ((oldPrice - price) / oldPrice) * 100;
-      updatedData.discount = discount.toFixed(2);
+      updatedData.discount =  Math.round(discount);
     } else {
       updatedData.discount = "";
     }

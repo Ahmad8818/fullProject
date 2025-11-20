@@ -283,10 +283,13 @@ useEffect(()=>{
          
        
       </div>
-      <Button className='btn btn-org w-full flex lg:!hidden '
+      {/* <Button className='btn btn-org w-full flex lg:!hidden '
+      onClick={()=>context?.setOpenFilter(false)}
+      ><MdOutlineFilterAlt size={25}/> Filters</Button> */}
+    </aside>
+   <Button className='btn btn-org w-full flex lg:!hidden '
       onClick={()=>context?.setOpenFilter(false)}
       ><MdOutlineFilterAlt size={25}/> Filters</Button>
-    </aside>
     </>
   )
 }

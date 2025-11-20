@@ -38,7 +38,7 @@ const [openProductDetailModal, setOpenProductDetailModal] = useState({
   item:{}
 });
 const [userData , setUserData] = useState(null)
-const [cartData , setCartData] = useState({}) 
+const [cartData , setCartData] = useState([]) 
 const [catData , setCatData] = useState([])
 const [myList , setMyList] = useState([])
 const [openCartPannel, setOpenCartPannel] = useState(false);

@@ -26,10 +26,7 @@ const firebaseConfig = {
   messagingSenderId: VITE_FIREBASE_APP_MESSAGING_SENDER_ID,
   appId:VITE_FIREBASE_APP_APP_ID
 };
-console.log({
-  apiKey: VITE_FIREBASE_APP_API_KEY,
-  authDomain: VITE_FIREBASE_APP_AUTH_DOMAIN,
-});
+ 
 // Initialize Firebase
  export const fireBaseApp = initializeApp(firebaseConfig);
 

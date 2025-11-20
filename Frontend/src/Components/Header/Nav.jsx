@@ -79,10 +79,10 @@ return (
        <div className='col2 flex items-center justify-betwee w-full lg:w-[50%] lg:justify-end ' >
         <ul className='flex items-center gap-3 w-full justify-between lg:w-[200px]'>
           <li>
-             <Link to='/helpCenter' className='link text-[11px] lg:text-[14px] font-[300] transition'>Help Center</Link>
+             <Link to='/' className='link text-[11px] lg:text-[14px] font-[300] transition'>Help Center</Link>
           </li>
           <li>
-            <Link to='/orderTracking' className='link text-[11px] lg:text-[14px] font-[300] transition'>Order Tracking</Link>
+            <Link to='/order' className='link text-[11px] lg:text-[14px] font-[300] transition'>Order Tracking</Link>
           </li>
         </ul>
       </div>
@@ -301,7 +301,7 @@ return (
                   },
                 }}>
                   <IconButton aria-label="cart" 
-                   onClick={()=>{context.setOpenCartPannel(true) }}
+                   onClick={()=>{context?.setOpenCartPannel(true) }}
                    >
                     <StyledBadge badgeContent={context?.cartData.length} color="secondary" className='carticon'>
                       < IoCartOutline />

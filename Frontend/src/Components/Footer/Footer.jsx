@@ -320,7 +320,7 @@ return(
       <div className="w-full md:w-[50%] lg:w-[25%] border-b md:border-b-0 lg:border-r border-[rgba(0,0,0,0.2)] !pb-6 lg:pb-0 !pr-0 lg:!pr-6">
         <h2 className="text-[18px] font-[600] !mb-4 text-[#000000be]">Contact us</h2>
         <p className="text-[14px] font-[400] !pb-4">
-          Classyshop - Mega Super Store <br />
+          Ecamp- Mega Super Store <br />
           507-Union Trade Centre France
         </p>
         <Link className="link text-[14px]" to="mailto:someone@example.com">
@@ -439,8 +439,8 @@ return(
  {/* CartPannel */}
 
   <Drawer
-             open={context.openCartPannel} 
-             onClose={context.toggleCartPannel(false)}
+             open={context?.openCartPannel} 
+             onClose={context?.toggleCartPannel(false)}
              anchor='right'
              className='cartPannel'
              >
@@ -449,7 +449,7 @@ return(
       <div className="flex items-center justify-between  !py-3 !px-4 gap-3] 
                  border-b border-[#0000003d] overflow-hidden ">
                  <h1 className=' text-[18px] font-[500] '>Shopping cart ({context?.cartData?.length}) </h1>
-                  <IoClose className=' text-[25px] font-bold cursor-pointer '  onClick={context.toggleCartPannel(false)} />
+                  <IoClose className=' text-[25px] font-bold cursor-pointer '  onClick={context?.toggleCartPannel(false)} />
                  </div>
                  {
                    context?.cartData?.length !== 0 ?

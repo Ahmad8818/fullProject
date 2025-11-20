@@ -98,7 +98,8 @@ return (
   <>
     {/* Scroll Section */}
     <div className="scroll !mt-2 w-full h-[170px] sm:h-[220px] lg:h-[330px] max-h-[350px] overflow-y-scroll overflow-x-hidden">
-      {props?.data?.map((item, ind) => (
+      {Array.isArray(props?.data) &&
+      props?.data.map((item, ind) => (
         <div
           key={ind}
           className="cartItem flex items-center w-full gap-3 sm:gap-4 !ms-2 sm:!ms-4 !py-3 border-b border-[rgba(0,0,0,0.1)]"

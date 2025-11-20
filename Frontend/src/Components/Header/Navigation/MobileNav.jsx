@@ -21,7 +21,7 @@ const MobileNav = () => {
     }
   },[location])
  const openFilters = () => {
-    console.log("Button clicked");
+    // console.log("Button clicked");
     context?.setOpenFilter(true);
   };
 

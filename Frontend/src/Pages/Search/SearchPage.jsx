@@ -297,9 +297,12 @@ const handleClose = () => {
     
     <div className="bg-white !p-2" >
      <div className="container flex gap-3 ">
-      <div className={`sideBarWrapper fixed -!bottom-[100%] h-[70vh]   left-0 lg:static w-full 
+      {/* <div className={`sideBarWrapper fixed -!bottom-[100%] h-[70vh]   left-0 lg:static w-full 
       lg:h-full  lg:!w-[16%]  bg-white z-102 lg:z-100 !p-3 lg:!p-0   transition-all
-       opacity-0 lg:opacity-100 ${context?.openFilter === true ? 'open' : '' } `}>
+       opacity-0 lg:opacity-100 ${context?.openFilter === true ? 'open' : '' } `}> */}
+       <div className={`sideBarWrapper fixed lg:static left-0 top-0 h-[70vh] w-full lg:!h-full lg:w-[16%] bg-white z-[102] lg:z-[100] transition-all duration-300 ease-in-out
+  ${context?.openFilter ? 'translate-x-0 opacity-100 visible' : 'translate-x-[-100%] opacity-0 invisible'}
+  lg:translate-x-0 lg:opacity-100 lg:visible`}>
         <SideBar
         productData={productData}
         setProductData={setProductData}
