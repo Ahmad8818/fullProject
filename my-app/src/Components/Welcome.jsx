@@ -17,7 +17,7 @@ const Welcome = ({ onAddProductClick }) => {
           startIcon={<AddIcon />}
           onClick={()=> navigate('/products/add')}
           sx={{
-            bgcolor: '#2563EB', // blue-600
+            bgcolor: '#2563EB', // blue-600 5555
             '&:hover': {
               bgcolor: '#1D4ED8', // blue-700
             },
