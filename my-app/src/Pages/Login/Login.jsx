@@ -5,7 +5,6 @@ import "./Style.css";
 import { getData, postData } from '../../utils/api';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { myContext } from '../../../../Frontend/src/App';
 import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { fireBaseApp } from '../../fireBase';
 const auth = getAuth(fireBaseApp);
@@ -18,7 +17,6 @@ const passwordInputRef = useRef(null);
 const [isLoading, setIsLoding] = useState(false);
 const emailRegex=/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
  const navigate = useNavigate();
- const context = useContext(myContext)
  
   // Modal state
 const [modal, setModal] = useState({ show: false, message: '' });
