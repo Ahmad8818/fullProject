@@ -85,122 +85,219 @@ const navigate = useNavigate()
     const preventBlur = (e) => {
         e.preventDefault(); // This stops the input from losing focus
     };
+//todo:test
+// REGISTER FORM SUBMIT
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoding(true);
+
+  try {
+    // Validation
+    if (!formData?.name || formData.name.length < 3) {
+      context.alertBox("error", "Please enter full name");
+      return;
+    }
+
+    if (!emailRegex.test(formData?.email)) {
+      context.alertBox("error", "Please enter a valid email");
+      return;
+    }
+
+    if (!formData?.password || formData.password.length < 5) {
+      context.alertBox("error", "Password must be at least 5 characters");
+      return;
+    }
+
+    if (formData.confirmPassword !== formData.password) {
+      context.alertBox("error", "Confirm password does not match");
+      return;
+    }
+
+    // API call
+    const res = await postData("/api/user/register", formData);
+    console.log(res);
+
+    if (res?.error !== true) {
+      context.alertBox("success", res?.message);
+      localStorage.setItem("userEmail", formData.email);
+      localStorage.setItem("userName", formData.name);
+      setFormData({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+      });
+      navigate("/verify");
+    } else {
+      context.alertBox("error", res?.message || "Registration failed");
+    }
+
+  } catch (error) {
+    console.error("Registration Error:", error);
+    context.alertBox("error", "Something went wrong during registration");
+  } finally {
+    setIsLoding(false);
+  }
+
+  console.log("Form submitted:", formData);
+};
+
+// GOOGLE SIGN-UP / LOGIN
+const handleGoogleLogin = async () => {
+  setIsLoding(true);
+
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    const user = result.user;
+
+    const field = {
+      name: user.providerData[0].displayName,
+      email: user.providerData[0].email,
+      password: null,
+      avatar: user.providerData[0].photoURL,
+      mobile: user.providerData[0].phoneNumber,
+    };
+
+    const res = await postData("/api/user/authWithGoogle", field);
+    console.log(res);
+
+    if (res?.error !== true) {
+      context.alertBox("success", res?.message);
+      localStorage.setItem("userEmail", field.email);
+      localStorage.setItem("userName", field.name);
+      localStorage.setItem("accessToken", res?.data?.accessToken);
+      localStorage.setItem("refreshToken", res?.data?.refreshToken);
+      context?.setIsLogin(true);
+      navigate("/");
+    } else {
+      context.alertBox("error", res?.message || "Google login failed");
+    }
+
+  } catch (error) {
+    console.error("Google login error:", error);
+    context.alertBox("error", "Something went wrong with Google login");
+  } finally {
+    setIsLoding(false);
+  }
+
+  console.log("Google Sign-up/Login clicked!");
+};
 
     // Handle form submission (currently just logs data)
-    const handleSubmit =  (e) => {
-        e.preventDefault();
-           setIsLoding(true)
-        if( formData.name.length<3 ){
-            context.alertBox("error","please enter fullName")
-            setIsLoding(false)
-             return flase
-        }
-         if(!emailRegex.test(formData.email) ){
-            context.alertBox("error","please enter email")
-                setIsLoding(false)
-             return false
-        }
-         if( formData.password.length < 5){
-            context.alertBox("error","please enter password")
-            setIsLoding(false)
-             return flase
-        }
-        if( formData.confirmPassword!==formData.password ){
-            context.alertBox("error","please confirmpassword not match")
-            setIsLoding(false)
-             return false
-        }
+//     const handleSubmit =  (e) => {
+//         e.preventDefault();
+//            setIsLoding(true)
+//         if( formData.name.length<3 ){
+//             context.alertBox("error","please enter fullName")
+//             setIsLoding(false)
+//              return flase
+//         }
+//          if(!emailRegex.test(formData.email) ){
+//             context.alertBox("error","please enter email")
+//                 setIsLoding(false)
+//              return false
+//         }
+//          if( formData.password.length < 5){
+//             context.alertBox("error","please enter password")
+//             setIsLoding(false)
+//              return flase
+//         }
+//         if( formData.confirmPassword!==formData.password ){
+//             context.alertBox("error","please confirmpassword not match")
+//             setIsLoding(false)
+//              return false
+//         }
         
-        postData("/api/user/register",formData).then((res)=>{
+//         postData("/api/user/register",formData).then((res)=>{
 
-            console.log(res)
-            if(res?.error !== true){
-            setIsLoding(false)
-            context.alertBox("success", res?.message);
-            localStorage.setItem("userEmail",formData.email)
-            localStorage.setItem("userName",formData.name)
-            setFormData({
-                name:"",
-                email:"",
-                password:"",
-            confirmPassword:""
-            })
-            navigate("/verify")
-            }else{
-                context.alertBox("error", res?.message);
-                setIsLoding(false)
-            }
+//             console.log(res)
+//             if(res?.error !== true){
+//             setIsLoding(false)
+//             context.alertBox("success", res?.message);
+//             localStorage.setItem("userEmail",formData.email)
+//             localStorage.setItem("userName",formData.name)
+//             setFormData({
+//                 name:"",
+//                 email:"",
+//                 password:"",
+//             confirmPassword:""
+//             })
+//             navigate("/verify")
+//             }else{
+//                 context.alertBox("error", res?.message);
+//                 setIsLoding(false)
+//             }
             
-        })
+//         })
         
-//  const { name, email, password, confirmPassword } = formData;
+// //  const { name, email, password, confirmPassword } = formData;
 
     
      
 
 
-        console.log('Form submitted:', formData);
+//         console.log('Form submitted:', formData);
       
-     };
-const handleGoogleLogin = () => {
-    signInWithPopup(auth, googleProvider)
-  .then((result) => {
-    // This gives you a Google Access Token. You can use it to access the Google API.
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    const token = credential.accessToken;
-    // The signed-in user info.
-    const user = result.user;
-    const field={
-        name: user.providerData[0].displayName,
-        email: user.providerData[0].email,
-        password:null,
-        avatar:user.providerData[0].photoURL,
-        mobile:user.providerData[0].phoneNumber,
-        // signUpWithGoogle:true,
-    }
+//      };
+// const handleGoogleLogin = () => {
+//     signInWithPopup(auth, googleProvider)
+//   .then((result) => {
+//     // This gives you a Google Access Token. You can use it to access the Google API.
+//     const credential = GoogleAuthProvider.credentialFromResult(result);
+//     const token = credential.accessToken;
+//     // The signed-in user info.
+//     const user = result.user;
+//     const field={
+//         name: user.providerData[0].displayName,
+//         email: user.providerData[0].email,
+//         password:null,
+//         avatar:user.providerData[0].photoURL,
+//         mobile:user.providerData[0].phoneNumber,
+//         // signUpWithGoogle:true,
+//     }
 
-      postData("/api/user/authWithGoogle",field).then((res)=>{
+//       postData("/api/user/authWithGoogle",field).then((res)=>{
 
-            console.log(res)
-            if(res?.error !== true){
-            setIsLoding(false)
-            context.alertBox("success", res?.message);
-            localStorage.setItem("userEmail",field.email)
-            localStorage.setItem("userName",field.name)
-            localStorage.setItem("accessToken",res?.data?.accessToken)
-            localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
-            context?.setIsLogin(true)
+//             console.log(res)
+//             if(res?.error !== true){
+//             setIsLoding(false)
+//             context.alertBox("success", res?.message);
+//             localStorage.setItem("userEmail",field.email)
+//             localStorage.setItem("userName",field.name)
+//             localStorage.setItem("accessToken",res?.data?.accessToken)
+//             localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
+//             context?.setIsLogin(true)
 
 
             
-            navigate("/")
-            }else{
-                context.alertBox("error", res?.message);
-                setIsLoding(false)
-            }
+//             navigate("/")
+//             }else{
+//                 context.alertBox("error", res?.message);
+//                 setIsLoding(false)
+//             }
             
-        })
-    console.log(user)
-    // IdP data available using getAdditionalUserInfo(result)
-    // ...
-  }).catch((error) => {
-    // Handle Errors here.
-    const errorCode = error.code;
-    const errorMessage = error.message;
-    // The email of the user's account used.
-    const email = error.customData.email;
-    // The AuthCredential type that was used.
-    const credential = GoogleAuthProvider.credentialFromError(error);
-    // ...
-  });    
+//         })
+//     console.log(user)
+//     // IdP data available using getAdditionalUserInfo(result)
+//     // ...
+//   }).catch((error) => {
+//     // Handle Errors here.
+//     const errorCode = error.code;
+//     const errorMessage = error.message;
+//     // The email of the user's account used.
+//     const email = error.customData.email;
+//     // The AuthCredential type that was used.
+//     const credential = GoogleAuthProvider.credentialFromError(error);
+//     // ...
+//   });    
 
 
 
 
 
-        console.log('Google Sign-up/Login clicked!');
+//         console.log('Google Sign-up/Login clicked!');
         
-    };
+//     };
     return (
        
         <div className="font-inter bg-gray-100 flex items-center justify-center min-h-screen !p-4">

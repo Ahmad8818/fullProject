@@ -49,6 +49,7 @@ const [changePassword, setChangePassword] = useState({
       })
       }
     },[context?.userData])
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prevData => ({
@@ -61,60 +62,77 @@ const [changePassword, setChangePassword] = useState({
         }));
     };
     const validValue = Object.values(formData).every(el => el)
-     const handleSubmit =  (e) => {
-            e.preventDefault();
-               setIsLoding(true)
-  //               if (!formData?.name || formData.name.trim().length < 3) {
-  //   context.alertBox("error", "Please enter full name");
-  //   setIsLoding(false);
-  //   return false;
-  // }
+//Todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoding(true);
 
-  // if (!formData?.email || !emailRegex.test(formData.email)) {
-  //   context.alertBox("error", "Please enter a valid email");
-  //   setIsLoding(false);
-  //   return false;
-  // }
+  try {
+    // Validation
+    if (!formData?.mobile || formData.mobile.toString().length < 12) {
+      context.alertBox("error", "Please enter a valid mobile number");
+      return;
+    }
 
-  if (!formData?.mobile || formData.mobile.toString().length < 12) {
-    context.alertBox("error", "Please enter a valid mobile number");
+    if (!formData?.name || formData.name.length < 3) {
+      context.alertBox("error", "Please enter full name");
+      return;
+    }
+
+    // API call
+    const res = await editData(`/api/user/${userId}`, formData);
+    console.log(res);
+
+    if (res?.error !== true) {
+      context.alertBox("success", res?.data?.message);
+      navigate("/");
+    } else {
+      context.alertBox("error", res?.message || "Failed to update user");
+    }
+
+  } catch (error) {
+    console.error("Update User Error:", error);
+    context.alertBox("error", "Something went wrong while updating user");
+  } finally {
     setIsLoding(false);
-    return false;
   }
-            if( formData?.name?.length < 3 ){
-                context.alertBox("error","please enter fullName")
-                setIsLoding(false)
-                 return flase
-              }
-            //  if(!emailRegex.test(formData.email) ){
-            //     context.alertBox("error","please enter email")
-            //         setIsLoding(false)
-            //      return false
-            //   }
-            // if( formData.mobile < 12){
-            //     context.alertBox("error","please enter mobile no ")
-            //     setIsLoding(false)
-            //      return flase
-            // }
+};
+
+
+  //    const handleSubmit = async  (e) => {
+  //           e.preventDefault();
+  //              setIsLoding(true)
+   
+
+  // if (!formData?.mobile || formData.mobile.toString().length < 12) {
+  //   context.alertBox("error", "Please enter a valid mobile number");
+  //   setIsLoding(false);
+  //   return false;
+  // }
+  //           if( formData?.name?.length < 3 ){
+  //               context.alertBox("error","please enter fullName")
+  //               setIsLoding(false)
+  //                return flase
+  //             }
             
             
-            editData(`/api/user/${userId}`,formData).then((res)=>{
+  //          await editData(`/api/user/${userId}`,formData).then((res)=>{
     
-                console.log(res)
-                if(res?.error !== true){
-                setIsLoding(false)
-                context.alertBox("success", res?.data?.message);
+  //               console.log(res)
+  //               if(res?.error !== true){
+  //               setIsLoding(false)
+  //               context.alertBox("success", res?.data?.message);
                 
-                navigate("/")
-                }else{
-                    context.alertBox("error", res?.message);
-                    setIsLoding(false)
-                }
+  //               navigate("/")
+  //               }else{
+  //                   context.alertBox("error", res?.message);
+  //                   setIsLoding(false)
+  //               }
                 
-            })}
+  //           })}
   const validValue2 = Object.values(changePassword).every(el => el)
 
-  const handleSubmitChangePassword =  (e) => {
+  const handleSubmitChangePassword = async  (e) => {
             e.preventDefault();
                setIsLoding2(true)
               
@@ -135,7 +153,7 @@ const [changePassword, setChangePassword] = useState({
             }
             
             
-            postData(`/api/user/resetPassword`,changePassword).then((res)=>{
+           await postData(`/api/user/resetPassword`,changePassword).then((res)=>{
     
                 if(res?.error !== true){
                 setIsLoding2(false)

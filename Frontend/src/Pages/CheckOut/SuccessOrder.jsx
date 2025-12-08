@@ -128,45 +128,91 @@ const SuccessOrder = () => {
   const context = useContext(myContext);
   const user = context?.userData;
 
-  useEffect(() => {
-    const orderData = JSON.parse(localStorage.getItem("pendingOrder"));
-    const hasOrdered = localStorage.getItem("orderAlreadyCreated");
+  // useEffect(() => {
+  //   const orderData = JSON.parse(localStorage.getItem("pendingOrder"));
+  //   const hasOrdered = localStorage.getItem("orderAlreadyCreated");
 
-    if (orderData && user?._id && !hasOrdered) {
-      // ✅ Prevent duplicate API calls
-      localStorage.setItem("orderAlreadyCreated", "true");
+  //   if (orderData && user?._id && !hasOrdered) {
+  //     // ✅ Prevent duplicate API calls
+  //     localStorage.setItem("orderAlreadyCreated", "true");
 
-      const payload = {
-        ...orderData,
-        payment_status: "paid With Stripe",
-        order_status: "confirm",
-        invoice_recipt: "Stripe Payment",
-      };
+  //     const payload = {
+  //       ...orderData,
+  //       payment_status: "paid With Stripe",
+  //       order_status: "confirm",
+  //       invoice_recipt: "Stripe Payment",
+  //     };
 
-      postData("/api/order/create", payload)
-        .then((res) => {
-          console.log("✅ Order created:", res);
+  //     postData("/api/order/create", payload)
+  //       .then((res) => {
+  //         console.log("✅ Order created:", res);
 
-          if (res?.error === false) {
-            deleteData(`/api/cart/emptyCart/${user._id}`).then(() => {
-              context?.getCartItems();
-            });
+  //         if (res?.error === false) {
+  //           deleteData(`/api/cart/emptyCart/${user._id}`).then(() => {
+  //             context?.getCartItems();
+  //           });
 
-            localStorage.removeItem("pendingOrder");
-            localStorage.removeItem("orderAlreadyCreated");
-            context?.alertBox("success", "Order placed successfully!");
-            navigate("/");
-          } else {
-            context?.alertBox("error", res?.message || "Failed to create order");
-          }
-        })
-        .catch((err) => console.error("❌ Error creating order:", err));
+  //           localStorage.removeItem("pendingOrder");
+  //           localStorage.removeItem("orderAlreadyCreated");
+  //           context?.alertBox("success", "Order placed successfully!");
+  //           navigate("/");
+  //         } else {
+  //           context?.alertBox("error", res?.message || "Failed to create order");
+  //         }
+  //       })
+  //       .catch((err) => console.error("❌ Error creating order:", err));
+  //   }
+  // }, [navigate, context, user]);
+
+
+
+
+useEffect(() => {  // test
+  const createPendingOrder = async () => {
+    try {
+      const orderData = JSON.parse(localStorage.getItem("pendingOrder"));
+      const hasOrdered = localStorage.getItem("orderAlreadyCreated");
+
+      if (orderData && user?._id && !hasOrdered) {
+        //   Prevent duplicate API calls
+        localStorage.setItem("orderAlreadyCreated", "true");
+
+        const payload = {
+          ...orderData,
+          payment_status: "paid With Stripe",
+          order_status: "confirm",
+          invoice_recipt: "Stripe Payment",
+        };
+
+        const res = await postData("/api/order/create", payload);
+        console.log("  Order created:", res);
+
+        if (res?.error === false) {
+          await deleteData(`/api/cart/emptyCart/${user._id}`);
+          context?.getCartItems();
+
+          localStorage.removeItem("pendingOrder");
+          localStorage.removeItem("orderAlreadyCreated");
+
+          context?.alertBox("success", "Order placed successfully!");
+          navigate("/");
+        } else {
+          context?.alertBox("error", res?.message || "Failed to create order");
+        }
+      }
+
+    } catch (err) {
+      console.error("  Error creating order:", err);
+      context?.alertBox("error", "Something went wrong while placing the order.");
     }
-  }, [navigate, context, user]);
+  };
+
+  createPendingOrder();
+}, [navigate, context, user]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
-      <h1 className="text-green-600 text-3xl font-bold">✅ Payment Successful</h1>
+      <h1 className="text-green-600 text-3xl font-bold">  Payment Successful</h1>
       <p className="text-gray-600 mt-3 text-lg">
         Your order has been placed successfully!
       </p>

@@ -35,13 +35,13 @@ const Address = () => {
   });
 
   // ✅ Fetch addresses on load
-  useEffect(() => {
-    if (context?.userData?._id) {
-      getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
-        setAddresses(res?.address || []);
-      });
-    }
-  }, [context?.userData?._id]);
+  // useEffect(() => {
+  //   if (context?.userData?._id) {
+  //     getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
+  //       setAddresses(res?.address || []);
+  //     });
+  //   }
+  // }, [context?.userData?._id]);
 
   // ✅ Input Handler
   const handleInputChange = (e) => {
@@ -50,51 +50,51 @@ const Address = () => {
   };
 
   // ✅ Add Address
-  const handleAddAddress = () => {
-    if (
-      newAddress.address_line &&
-      newAddress.city &&
-      newAddress.state &&
-      newAddress.pincode &&
-      newAddress.country &&
-      newAddress.landMark &&
-      newAddress.addressType &&
-      newAddress.mobile
-    ) {
-      setIsLoading(true);
-      postData('/api/address/addAddress', { ...newAddress, userId: context?.userData?._id })
-        .then((res) => {
-          if (res?.error !== true) {
-            context.alertBox('success', res?.message);
-            return getData(`/api/address/get?userId=${context?.userData?._id}`);
-          } else {
-            context.alertBox('error', res?.message || 'Failed to save address');
-          }
-        })
-        .then((res) => {
-          if (res?.address) {
-            setAddresses(res.address);
-          }
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setShowAddForm(false);
-          setNewAddress({
-            address_line: '',
-            city: '',
-            state: '',
-            pincode: '',
-            country: '',
-            mobile: '',
-            landMark:'',
-            addressType:'',
-            userId: context?.userData?._id,
-          });
-        });
-    } else {
-      context.alertBox('error', 'Please fill in all address fields.');
-    }
-  };
+  // const handleAddAddress = () => {
+  //   if (
+  //     newAddress.address_line &&
+  //     newAddress.city &&
+  //     newAddress.state &&
+  //     newAddress.pincode &&
+  //     newAddress.country &&
+  //     newAddress.landMark &&
+  //     newAddress.addressType &&
+  //     newAddress.mobile
+  //   ) {
+  //     setIsLoading(true);
+  //     postData('/api/address/addAddress', { ...newAddress, userId: context?.userData?._id })
+  //       .then((res) => {
+  //         if (res?.error !== true) {
+  //           context.alertBox('success', res?.message);
+  //           return getData(`/api/address/get?userId=${context?.userData?._id}`);
+  //         } else {
+  //           context.alertBox('error', res?.message || 'Failed to save address');
+  //         }
+  //       })
+  //       .then((res) => {
+  //         if (res?.address) {
+  //           setAddresses(res.address);
+  //         }
+  //       })
+  //       .finally(() => {
+  //         setIsLoading(false);
+  //         setShowAddForm(false);
+  //         setNewAddress({
+  //           address_line: '',
+  //           city: '',
+  //           state: '',
+  //           pincode: '',
+  //           country: '',
+  //           mobile: '',
+  //           landMark:'',
+  //           addressType:'',
+  //           userId: context?.userData?._id,
+  //         });
+  //       });
+  //   } else {
+  //     context.alertBox('error', 'Please fill in all address fields.');
+  //   }
+  // };
 
   //  Edit Address
   const handleEditClick = (address) => {
@@ -104,49 +104,49 @@ const Address = () => {
   };
 
   //  Update Address (Backend Call)
-  const handleUpdateAddress = () => {
-    if (
-      newAddress.address_line &&
-      newAddress.city &&
-      newAddress.state &&
-      newAddress.pincode &&
-      newAddress.landMark &&
-      newAddress.addressType &&
-      newAddress.mobile &&
-      newAddress.country
-    ) {
-      setIsLoading(true);
-      editData(`/api/address/update/${editingAddressId}`, newAddress, { withCredentials: true })
-        .then((res) => {
-          if (res?.error !== true) {
-            context.alertBox('success', res?.message);
-            return getData(`/api/address/get?userId=${context?.userData?._id}`);
-          } else {
-            context.alertBox('error', res?.message || 'Failed to update address');
-          }
-        })
-        .then((res) => {
-          if (res?.address) setAddresses(res.address);
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setEditingAddressId(null);
-          setNewAddress({
-            address_line: '',
-            city: '',
-            state: '',
-            pincode: '',
-            country: '',
-            mobile: '',            
-            landMark:'',
-            addressType:'',
-            userId: context?.userData?._id,
-          });
-        });
-    } else {
-      context.alertBox('error', 'Please fill in all address fields.');
-    }
-  };
+  // const handleUpdateAddress = () => {
+  //   if (
+  //     newAddress.address_line &&
+  //     newAddress.city &&
+  //     newAddress.state &&
+  //     newAddress.pincode &&
+  //     newAddress.landMark &&
+  //     newAddress.addressType &&
+  //     newAddress.mobile &&
+  //     newAddress.country
+  //   ) {
+  //     setIsLoading(true);
+  //     editData(`/api/address/update/${editingAddressId}`, newAddress, { withCredentials: true })
+  //       .then((res) => {
+  //         if (res?.error !== true) {
+  //           context.alertBox('success', res?.message);
+  //           return getData(`/api/address/get?userId=${context?.userData?._id}`);
+  //         } else {
+  //           context.alertBox('error', res?.message || 'Failed to update address');
+  //         }
+  //       })
+  //       .then((res) => {
+  //         if (res?.address) setAddresses(res.address);
+  //       })
+  //       .finally(() => {
+  //         setIsLoading(false);
+  //         setEditingAddressId(null);
+  //         setNewAddress({
+  //           address_line: '',
+  //           city: '',
+  //           state: '',
+  //           pincode: '',
+  //           country: '',
+  //           mobile: '',            
+  //           landMark:'',
+  //           addressType:'',
+  //           userId: context?.userData?._id,
+  //         });
+  //       });
+  //   } else {
+  //     context.alertBox('error', 'Please fill in all address fields.');
+  //   }
+  // };
 
   //  Cancel Edit
   const handleCancelEdit = () => {
@@ -164,13 +164,13 @@ const Address = () => {
   };
 
   //  Delete Address
-  const handleDeleteAddress = (id) => {
-    deleteData(`/api/address/deleteAddress/${id}`).then(() => {
-      getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
-        setAddresses(res.address);
-      });
-    });
-  };
+  // const handleDeleteAddress = (id) => {
+  //   deleteData(`/api/address/deleteAddress/${id}`).then(() => {
+  //     getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
+  //       setAddresses(res.address);
+  //     });
+  //   });
+  // };
 const handleChangeAddressType = (e)=>{
 setAddressType(e.target.value)
 setNewAddress(()=>({
@@ -178,6 +178,137 @@ setNewAddress(()=>({
   addressType: e.target.value
 }))
 }
+
+
+//test
+// 1️⃣ useEffect to fetch addresses
+useEffect(() => {
+  const fetchAddresses = async () => {
+    try {
+      if (context?.userData?._id) {
+        const res = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+        setAddresses(res?.address || []);
+      }
+    } catch (error) {
+      console.error("Error fetching addresses:", error);
+      context?.alertBox("error", "Failed to fetch addresses");
+    }
+  };
+
+  fetchAddresses();
+}, [context?.userData?._id]);
+
+// 2️⃣ Add new address
+const handleAddAddress = async () => {
+  if (
+    newAddress.address_line &&
+    newAddress.city &&
+    newAddress.state &&
+    newAddress.pincode &&
+    newAddress.country &&
+    newAddress.landMark &&
+    newAddress.addressType &&
+    newAddress.mobile
+  ) {
+    setIsLoading(true);
+
+    try {
+      const res = await postData('/api/address/addAddress', { ...newAddress, userId: context?.userData?._id });
+
+      if (res?.error !== true) {
+        context.alertBox('success', res?.message);
+        const data = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+        if (data?.address) setAddresses(data.address);
+      } else {
+        context.alertBox('error', res?.message || 'Failed to save address');
+      }
+
+    } catch (error) {
+      console.error("Add Address Error:", error);
+      context.alertBox('error', 'Something went wrong while adding address');
+    } finally {
+      setIsLoading(false);
+      setShowAddForm(false);
+      setNewAddress({
+        address_line: '',
+        city: '',
+        state: '',
+        pincode: '',
+        country: '',
+        mobile: '',
+        landMark: '',
+        addressType: '',
+        userId: context?.userData?._id,
+      });
+    }
+
+  } else {
+    context.alertBox('error', 'Please fill in all address fields.');
+  }
+};
+
+// 3️⃣ Update address
+const handleUpdateAddress = async () => {
+  if (
+    newAddress.address_line &&
+    newAddress.city &&
+    newAddress.state &&
+    newAddress.pincode &&
+    newAddress.landMark &&
+    newAddress.addressType &&
+    newAddress.mobile &&
+    newAddress.country
+  ) {
+    setIsLoading(true);
+
+    try {
+      const res = await editData(`/api/address/update/${editingAddressId}`, newAddress, { withCredentials: true });
+
+      if (res?.error !== true) {
+        context.alertBox('success', res?.message);
+        const data = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+        if (data?.address) setAddresses(data.address);
+      } else {
+        context.alertBox('error', res?.message || 'Failed to update address');
+      }
+
+    } catch (error) {
+      console.error("Update Address Error:", error);
+      context.alertBox('error', 'Something went wrong while updating address');
+    } finally {
+      setIsLoading(false);
+      setEditingAddressId(null);
+      setNewAddress({
+        address_line: '',
+        city: '',
+        state: '',
+        pincode: '',
+        country: '',
+        mobile: '',            
+        landMark: '',
+        addressType: '',
+        userId: context?.userData?._id,
+      });
+    }
+
+  } else {
+    context.alertBox('error', 'Please fill in all address fields.');
+  }
+};
+
+// 4️⃣ Delete address
+const handleDeleteAddress = async (id) => {
+  try {
+    await deleteData(`/api/address/deleteAddress/${id}`);
+    const res = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+    if (res?.address) setAddresses(res.address);
+  } catch (error) {
+    console.error("Delete Address Error:", error);
+    context.alertBox('error', 'Failed to delete address');
+  }
+};
+
+
   return (
     <div className="bg-white !p-6 rounded-lg shadow-md">
       <h3 className="text-2xl font-bold text-gray-800 !mb-4">My Addresses</h3>

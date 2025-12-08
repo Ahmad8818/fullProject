@@ -17,41 +17,106 @@ const [isLoading, setIsLoading] = useState(false)
 const [reviewCount ,setReviewCount] = useState(0)
 const [relatedPro, setRelatedPro] = useState([])
  const [popularProData,setPopularProData] = useState([])
-
-useEffect(()=>{
-  getData(`/api/user/getReview?productId=${id}`).then((res)=>{
-      
-      setReviewCount(res?.reviews?.length)
-    })
-},[id])
-useEffect(()=>{
-   getData(`/api/product/getAllProductBYCatId/${context?.catData[0]?._id}`).then((res)=>{
-    setPopularProData(res?.products)
-    
-  })
-},[context?.catData])
-useEffect(()=>{
-  setIsLoading(true)
- getData(`/api/product/${id}`).then((res)=>{
-  setProDetail(res?.product)
-  getData(`/api/product/getAllProductBySubCatId/${res.product.subCatId}`).then((res)=>{
-    if(res?.success === true){
-      const filterProductData = res?.products?.filter((item)=> item._id !== id)
-setRelatedPro(filterProductData)
-// setRelatedPro(res?.products)
+//todo:test
+// 1️⃣ Fetch reviews
+useEffect(() => {
+  const fetchReviews = async () => {
+    try {
+      const res = await getData(`/api/user/getReview?productId=${id}`);
+      setReviewCount(res?.reviews?.length || 0);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      context?.alertBox?.("error", "Failed to fetch reviews");
     }
+  };
+
+  fetchReviews();
+}, [id]);
+
+// 2️⃣ Fetch popular products by category
+useEffect(() => {
+  const fetchPopularProducts = async () => {
+    try {
+      if (context?.catData?.[0]?._id) {
+        const res = await getData(`/api/product/getAllProductBYCatId/${context.catData[0]._id}`);
+        setPopularProData(res?.products || []);
+      }
+    } catch (error) {
+      console.error("Error fetching popular products:", error);
+      context?.alertBox?.("error", "Failed to fetch popular products");
+    }
+  };
+
+  fetchPopularProducts();
+}, [context?.catData]);
+
+// 3️⃣ Fetch product details and related products
+useEffect(() => {
+  const fetchProductDetails = async () => {
+    try {
+      setIsLoading(true);
+
+      // Fetch main product
+      const res = await getData(`/api/product/${id}`);
+      setProDetail(res?.product || {});
+
+      // Fetch related products by subcategory
+      if (res?.product?.subCatId) {
+        const relatedRes = await getData(`/api/product/getAllProductBySubCatId/${res.product.subCatId}`);
+        if (relatedRes?.success === true) {
+          const filterProductData = relatedRes?.products?.filter((item) => item._id !== id);
+          setRelatedPro(filterProductData || []);
+        }
+      }
+
+    } catch (error) {
+      console.error("Error fetching product details or related products:", error);
+      context?.alertBox?.("error", "Failed to fetch product details");
+    } finally {
+      // Slight delay for loading effect
+      setTimeout(() => setIsLoading(false), 500);
+    }
+  };
+
+  fetchProductDetails();
+  window.scrollTo(0, 0);
+
+}, [id]);
+
+// useEffect(()=>{
+//   getData(`/api/user/getReview?productId=${id}`).then((res)=>{
+      
+//       setReviewCount(res?.reviews?.length)
+//     })
+// },[id])
+// useEffect(()=>{
+//    getData(`/api/product/getAllProductBYCatId/${context?.catData[0]?._id}`).then((res)=>{
+//     setPopularProData(res?.products)
     
-})
-  setTimeout(()=>{
-  setIsLoading(false)
+//   })
+// },[context?.catData])
+// useEffect(()=>{
+//   setIsLoading(true)
+//  getData(`/api/product/${id}`).then((res)=>{
+//   setProDetail(res?.product)
+//   getData(`/api/product/getAllProductBySubCatId/${res.product.subCatId}`).then((res)=>{
+//     if(res?.success === true){
+//       const filterProductData = res?.products?.filter((item)=> item._id !== id)
+// setRelatedPro(filterProductData)
+// // setRelatedPro(res?.products)
+//     }
+    
+// })
+//   setTimeout(()=>{
+//   setIsLoading(false)
 
-  },500)
- }) 
+//   },500)
+//  }) 
 
 
 
-  window.scrollTo(0,0)
-},[id])
+//   window.scrollTo(0,0)
+// },[id])
 const goToReviews = ()=>{
   window.scrollTo({
     top: reviewsSection?.current.offsetTop-170,

@@ -17,7 +17,7 @@ const ProductItemView = (props) => {
     <div className='productItems w-full  relative rounded-md shadow-lg bg-[rgba(247,247,247)] hover:shadow-gray-300 
     overflow-hidden !m-4 border-1 border-[rgba(0,0,0,0.1)] flex items-center   flex-col lg:flex-row '>
       <div className="imgWrapper group w-full lg:w-[25%]  relative !overflow-hidden  ">
-        <Link to={`productDetail/${props?.item?._id}`}>
+        <Link to={`/productDetail/${props?.item?._id}`}>
         <div className="img  h-[290px] lg:!h-[290px]  w-full lg:w-[250px] !overflow-hidden !ms-2 !rounded-md relative   " >
         <img className='!rounded-md   ' 
          src={props?.item?.images[0]} alt="product1"  />

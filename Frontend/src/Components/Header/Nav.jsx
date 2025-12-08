@@ -19,7 +19,6 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Divider from '@mui/material/Divider';
 import { getData } from '../../utils/api.js';
-import {  uploadImages } from '../../utils/api';
 import { HiOutlineMenu } from 'react-icons/hi';
 import CatageroyPannel from './Navigation/CatageroyPannel.jsx';
 
@@ -52,18 +51,39 @@ const context = useContext(myContext)
 const userImg = context?.userData?.avatar
  const email = localStorage.getItem("userEmail")
  const userName =  localStorage.getItem("userName")
-const logout = ()=>{
+ //todo:test
+ const logout = async () => {
   setAnchorEl(null);
-  getData(`/api/user/logout?token=${localStorage.getItem('accessToken')}`,{withCredentials: true}).then((res)=>{
+
+  try {
+    const token = localStorage.getItem("accessToken");
+    await getData(`/api/user/logout?token=${token}`, { withCredentials: true });
+
     context.setIsLogin(false);
-    localStorage.removeItem("accessToken")
-    localStorage.removeItem("refreshToken")
-    context.setUserData([])
-    context.setCartData([])
-    context?.setMyList([])
-    navigate("/")
-  })
-}
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    context.setUserData([]);
+    context.setCartData([]);
+    context?.setMyList([]);
+    navigate("/");
+  } catch (error) {
+    console.error("Logout error:", error);
+    context?.alertBox("error", "Failed to logout. Please try again.");
+  }
+};
+
+// const logout = ()=>{
+//   setAnchorEl(null);
+//   getData(`/api/user/logout?token=${localStorage.getItem('accessToken')}`,{withCredentials: true}).then((res)=>{
+//     context.setIsLogin(false);
+//     localStorage.removeItem("accessToken")
+//     localStorage.removeItem("refreshToken")
+//     context.setUserData([])
+//     context.setCartData([])
+//     context?.setMyList([])
+//     navigate("/")
+//   })
+// }
 
 return (
   <>   

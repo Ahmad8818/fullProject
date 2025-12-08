@@ -134,22 +134,39 @@ const ProductHeader = (props) => {
     const [value, setValue] = React.useState(0);
     const [popularProData, setPopularProData] = useState([])
     const [isLoading, setIsLoading] = useState(false) // Initial state should be false
+//todo:test
+const fetchProducts = async (id) => {
+  if (!id) return; // Prevent fetching if id is not available
 
-    const fetchProducts = (id) => {
-        if (!id) return; // Prevent fetching if id is not available
+  setIsLoading(true); // Start loading
+  setPopularProData([]); // Clear previous data
 
-        setIsLoading(true); // Start loading
-        setPopularProData([]); // Clear previous data
+  try {
+    const res = await getData(`/api/product/getAllProductBYCatId/${id}`);
+    setPopularProData(res?.products || []);
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    setPopularProData([]); // Ensure data is empty on error
+  } finally {
+    setIsLoading(false); // Stop loading regardless of success/fail
+  }
+};
+
+    // const fetchProducts = (id) => {
+    //     if (!id) return; // Prevent fetching if id is not available
+
+    //     setIsLoading(true); // Start loading
+    //     setPopularProData([]); // Clear previous data
         
-        getData(`/api/product/getAllProductBYCatId/${id}`).then((res) => {
-            setPopularProData(res?.products || []);
-        }).catch(error => {
-            console.error("Error fetching products:", error);
-            setPopularProData([]); // Ensure data is empty on error
-        }).finally(() => {
-            setIsLoading(false); // Stop loading regardless of success/fail
-        });
-    }
+    //     getData(`/api/product/getAllProductBYCatId/${id}`).then((res) => {
+    //         setPopularProData(res?.products || []);
+    //     }).catch(error => {
+    //         console.error("Error fetching products:", error);
+    //         setPopularProData([]); // Ensure data is empty on error
+    //     }).finally(() => {
+    //         setIsLoading(false); // Stop loading regardless of success/fail
+    //     });
+    // }
 
     // Effect for initial load based on the first category
     useEffect(() => {

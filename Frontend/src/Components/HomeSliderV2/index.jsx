@@ -13,14 +13,28 @@ const index = (props) => {
   const [getBanners , setBanners] = useState([])
   const context = useContext(myContext)
   const [isLoading, setIsLoading] = useState(true);  
-  
-  const getBanner = async () => {
+  //todo:test
+const getBanner = async () => {
   setIsLoading(true);
-    const res = await  getData("/api/bannerV1/")
-    .then((res)=>{setBanners(res?.data)})
-    .finally(() => setIsLoading(false));  
 
+  try {
+    const res = await getData("/api/bannerV1/");
+    setBanners(res?.data || []);
+  } catch (error) {
+    console.error("Error fetching banners:", error);
+    alertBox("error", "Failed to fetch banners");
+  } finally {
+    setIsLoading(false);
   }
+};
+
+  // const getBanner = async () => {
+  // setIsLoading(true);
+  //   const res = await  getData("/api/bannerV1/")
+  //   .then((res)=>{setBanners(res?.data)})
+  //   .finally(() => setIsLoading(false));  
+
+  // }
   useEffect(()=>{
       getBanner()
   },[])

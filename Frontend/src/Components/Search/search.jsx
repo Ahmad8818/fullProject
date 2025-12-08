@@ -263,24 +263,47 @@ const Search = () => {
       console.error(err);
     }
   };
+//todo:test
+const handleSearch = async () => {
+  const query = searchVal.trim();
+  if (!query) return;
+
+  setIsLoading(true);
+  const obj = { page: 1, limit: 30, query };
+
+  try {
+    const res = await postData(`/api/product/search`, obj);
+    context?.setSearchData(res);
+
+    setTimeout(() => {
+      setIsLoading(false);
+      context?.setOpenSearchPannel(FaBullseye);
+      navigate("/searchPage");
+    }, 800);
+  } catch (error) {
+    console.error("Error searching products:", error);
+    context?.alertBox("error", "Failed to search products");
+    setIsLoading(false);
+  }
+};
 
   // Main search action
-  const handleSearch = () => {
-    const query = searchVal.trim();
-    if (!query) return;
+  // const handleSearch = () => {
+  //   const query = searchVal.trim();
+  //   if (!query) return;
 
-    setIsLoading(true);
-    const obj = { page: 1, limit: 30, query };
+  //   setIsLoading(true);
+  //   const obj = { page: 1, limit: 30, query };
 
-    postData(`/api/product/search`, obj).then((res) => {
-      context?.setSearchData(res);
-      setTimeout(() => {
-        setIsLoading(false);
-        context?.setOpenSearchPannel(FaBullseye)
-        navigate("/searchPage");
-      }, 800);
-    });
-  };
+  //   postData(`/api/product/search`, obj).then((res) => {
+  //     context?.setSearchData(res);
+  //     setTimeout(() => {
+  //       setIsLoading(false);
+  //       context?.setOpenSearchPannel(FaBullseye)
+  //       navigate("/searchPage");
+  //     }, 800);
+  //   });
+  // };
 
   // Handle Enter + Arrow key navigation
   const handleKeyDown = (e) => {

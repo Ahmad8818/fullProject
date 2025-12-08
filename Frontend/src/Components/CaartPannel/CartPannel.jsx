@@ -9,13 +9,25 @@ import { deleteData } from '../../utils/api.js';
 
 const CartPannel = (props) => {
 const context = useContext(myContext)
-const removeItem = (id)=>{
-  deleteData(`/api/cart/delete/${id}`).then((res)=>{
-    // setIsAdded(false)
-    context?.alertBox("success",res?.message)
+//todo:test
+const removeItem = async (id) => {
+  try {
+    const res = await deleteData(`/api/cart/delete/${id}`);
+    context?.alertBox("success", res?.message || "Item removed from cart");
     context?.getCartItems();
-          })
-}  
+  } catch (error) {
+    console.error("Error removing item from cart:", error);
+    context?.alertBox("error", "Failed to remove item from cart");
+  }
+};
+
+// const removeItem = (id)=>{
+//   deleteData(`/api/cart/delete/${id}`).then((res)=>{
+//     // setIsAdded(false)
+//     context?.alertBox("success",res?.message)
+//     context?.getCartItems();
+//           })
+// }  
 //   return (
     
 //     <>

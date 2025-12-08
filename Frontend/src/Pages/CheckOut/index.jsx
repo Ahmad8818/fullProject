@@ -46,35 +46,53 @@ const index = () => {
     setOpenAddressPannel(newOpen);
   };
   //  Fetch addresses on load
-  useEffect(() => {
-    if (context?.userData?._id) {
-      getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
-         const addrList = res?.address || [];
-      setAddresses(addrList);
-        // setAddresses(res?.address || []);
-        if (addrList.length > 0) {
-        setSelectedAddress(addrList[0]._id);
-        setIsChecked(0); // first radio checked
-      }
-      });
-    }
+  // useEffect(() => {
+  //   if (context?.userData?._id) {
+  //     getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
+  //        const addrList = res?.address || [];
+  //     setAddresses(addrList);
+  //       // setAddresses(res?.address || []);
+  //       if (addrList.length > 0) {
+  //       setSelectedAddress(addrList[0]._id);
+  //       setIsChecked(0); // first radio checked
+  //     }
+  //     });
+  //   }
     
-    // setSelectedAddress(Array.isArray.context?.userData?.address_details[0]?._id)
-    getData(`/api/order/orderList`).then((res)=>{
-      console.log(res)
-    })
-  }, [context?.userData?._id]);
-// useEffect(()=>{
-//   setTotalAmount(
-//     context?.cartData?.length !==0 ?
-//     context?.cartData.map((item)=> parseInt(item?.price) * item?.quantity)
-//     .reduce((total, value)=> total + value, 0) : 0
-//   )?.toLocaleString('en-US',{style: 'currency', currency: 'PKR'});
-//   localStorage.setItem('totalAmount', context?.cartData?.length !==0 ?
-//     context?.cartData.map((item)=> parseInt(item?.price)* item?.quantity)
-//     .reduce((total, value) => total + value, 0) : 0
-//   )?.toLocaleString('en-US',{style: 'currency', currency: 'PKR'});
-// },[context?.cartData])
+  //   // setSelectedAddress(Array.isArray.context?.userData?.address_details[0]?._id)
+  //   getData(`/api/order/orderList`).then((res)=>{
+  //     console.log(res)
+  //   })
+  // }, [context?.userData?._id]);
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+
+      if (context?.userData?._id) {
+        const res = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+        
+        const addrList = res?.address || [];
+        setAddresses(addrList);
+
+        if (addrList.length > 0) {
+          setSelectedAddress(addrList[0]._id);
+          setIsChecked(0); // first radio checked
+        }
+      }
+
+      // Fetch order list
+      const orderRes = await getData(`/api/order/orderList`);
+      console.log(orderRes);
+
+    } catch (error) {
+      console.error("Error inside useEffect:", error);
+    }
+  };
+
+  fetchData();
+}, [context?.userData?._id]);
+
+ 
 
 useEffect(() => {
    if (!Array.isArray(context?.cartData)) return;
@@ -100,54 +118,52 @@ useEffect(() => {
     setNewAddress((prev) => ({ ...prev, [name]: value }));
   };
   //  Add Address
-  const handleAddAddress = () => {
-    if (
-      newAddress.address_line &&
-      newAddress.city &&
-      newAddress.state &&
-      newAddress.pincode &&
-      newAddress.country &&
-      newAddress.landMark &&
-      newAddress.addressType &&
-      newAddress.mobile
-    ) {
-      setIsLoading(true);
-      postData('/api/address/addAddress', { ...newAddress, userId: context?.userData?._id })
-        .then((res) => {
-          if (res?.error !== true) {
-            context.alertBox('success', res?.message);
-            // setAddresses((prev) => [...prev, newAddress]);
-            return getData(`/api/address/get?userId=${context?.userData?._id}`);
-          } else {
-            context.alertBox('error', res?.message || 'Failed to save address');
-          }
-        })
-        .then((res) => {
-          if (res?.address) {
-            setAddresses(res.address);
-          }
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setShowAddForm(false);
-          setNewAddress({
-            address_line: '',
-            city: '',
-            state: '',
-            pincode: '',
-            country: '',
-            mobile: '',
-            landMark:'',
-            addressType:'',
-            userId: context?.userData?._id,
-          });
-        });
-    } else {
-      context.alertBox('error', 'Please fill in all address fields.');
-    }
-  };
-
-  
+  // const handleAddAddress = () => {
+  //   if (
+  //     newAddress.address_line &&
+  //     newAddress.city &&
+  //     newAddress.state &&
+  //     newAddress.pincode &&
+  //     newAddress.country &&
+  //     newAddress.landMark &&
+  //     newAddress.addressType &&
+  //     newAddress.mobile
+  //   ) {
+  //     setIsLoading(true);
+  //     postData('/api/address/addAddress', { ...newAddress, userId: context?.userData?._id })
+  //       .then((res) => {
+  //         if (res?.error !== true) {
+  //           context.alertBox('success', res?.message);
+  //           // setAddresses((prev) => [...prev, newAddress]);
+  //           return getData(`/api/address/get?userId=${context?.userData?._id}`);
+  //         } else {
+  //           context.alertBox('error', res?.message || 'Failed to save address');
+  //         }
+  //       })
+  //       .then((res) => {
+  //         if (res?.address) {
+  //           setAddresses(res.address);
+  //         }
+  //       })
+  //       .finally(() => {
+  //         setIsLoading(false);
+  //         setShowAddForm(false);
+  //         setNewAddress({
+  //           address_line: '',
+  //           city: '',
+  //           state: '',
+  //           pincode: '',
+  //           country: '',
+  //           mobile: '',
+  //           landMark:'',
+  //           addressType:'',
+  //           userId: context?.userData?._id,
+  //         });
+  //       });
+  //   } else {
+  //     context.alertBox('error', 'Please fill in all address fields.');
+  //   }
+  // };
 
   //  Edit Address
   const handleEditClick = (address) => {
@@ -157,49 +173,49 @@ useEffect(() => {
   };
 
   //  Update Address (Backend Call)
-  const handleUpdateAddress = () => {
-    if (
-      newAddress.address_line &&
-      newAddress.city &&
-      newAddress.state &&
-      newAddress.pincode &&
-      newAddress.landMark &&
-      newAddress.addressType &&
-      newAddress.mobile &&
-      newAddress.country
-    ) {
-      setIsLoading(true);
-      editData(`/api/address/update/${editingAddressId}`, newAddress, { withCredentials: true })
-        .then((res) => {
-          if (res?.error !== true) {
-            context.alertBox('success', res?.message);
-            return getData(`/api/address/get?userId=${context?.userData?._id}`);
-          } else {
-            context.alertBox('error', res?.message || 'Failed to update address');
-          }
-        })
-        .then((res) => {
-          if (res?.address) setAddresses(res.address);
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setEditingAddressId(null);
-          setNewAddress({
-            address_line: '',
-            city: '',
-            state: '',
-            pincode: '',
-            country: '',
-            mobile: '',            
-            landMark:'',
-            addressType:'',
-            userId: context?.userData?._id,
-          });
-        });
-    } else {
-      context.alertBox('error', 'Please fill in all address fields.');
-    }
-  };
+  // const handleUpdateAddress = () => {
+  //   if (
+  //     newAddress.address_line &&
+  //     newAddress.city &&
+  //     newAddress.state &&
+  //     newAddress.pincode &&
+  //     newAddress.landMark &&
+  //     newAddress.addressType &&
+  //     newAddress.mobile &&
+  //     newAddress.country
+  //   ) {
+  //     setIsLoading(true);
+  //     editData(`/api/address/update/${editingAddressId}`, newAddress, { withCredentials: true })
+  //       .then((res) => {
+  //         if (res?.error !== true) {
+  //           context.alertBox('success', res?.message);
+  //           return getData(`/api/address/get?userId=${context?.userData?._id}`);
+  //         } else {
+  //           context.alertBox('error', res?.message || 'Failed to update address');
+  //         }
+  //       })
+  //       .then((res) => {
+  //         if (res?.address) setAddresses(res.address);
+  //       })
+  //       .finally(() => {
+  //         setIsLoading(false);
+  //         setEditingAddressId(null);
+  //         setNewAddress({
+  //           address_line: '',
+  //           city: '',
+  //           state: '',
+  //           pincode: '',
+  //           country: '',
+  //           mobile: '',            
+  //           landMark:'',
+  //           addressType:'',
+  //           userId: context?.userData?._id,
+  //         });
+  //       });
+  //   } else {
+  //     context.alertBox('error', 'Please fill in all address fields.');
+  //   }
+  // };
 
   //  Cancel Edit
   const handleCancelEdit = () => {
@@ -217,14 +233,14 @@ useEffect(() => {
   };
 
   //  Delete Address
-  const handleDeleteAddress = (id) => {
-    deleteData(`/api/address/deleteAddress/${id}`).then(() => {
-      getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
-        setAddresses(res.address);
-      });
-    });
+  // const handleDeleteAddress = (id) => {
+  //   deleteData(`/api/address/deleteAddress/${id}`).then(() => {
+  //     getData(`/api/address/get?userId=${context?.userData?._id}`).then((res) => {
+  //       setAddresses(res.address);
+  //     });
+  //   });
 
-  };
+  // };
 const handleChangeAddressType = (e)=>{
 setAddressType(e.target.value)
 setNewAddress(()=>({
@@ -286,6 +302,217 @@ setNewAddress(()=>({
 
  
 
+// const checkout = async (e) => {
+//   e.preventDefault();
+
+//   if (!selectedAddress) {
+//     context?.alertBox("error", "Please select or add a delivery address.");
+//     return;
+//   }
+
+//   const cartItems = context?.cartData;
+//   if (!cartItems || cartItems.length === 0) {
+//     context?.alertBox("error", "Your cart is empty.");
+//     return;
+//   }
+
+//   const user = context?.userData;
+//   const numericTotal = Number(totalamount.replace(/[^\d.-]/g, ""));
+
+//   const payload = {
+//     products: {
+//       name: `${user?.name || "Customer"}'s Order`,
+//       images: cartItems[0]?.images,
+//       price: numericTotal,
+//     },
+//   };
+
+  
+
+//   try {
+//      localStorage.setItem(
+//         "pendingOrder",
+//         JSON.stringify({
+//           userId: user._id,
+//           products: cartItems,
+//           paymentId: "", // empty for now
+//           payment_status: "paid",
+//           delivery_address: selectedAddress,
+//           totalAmt: numericTotal,
+//           date: new Date(),
+//         })
+//       );
+//     const res = await postData("/api/order/stripe", payload);
+//     if (res?.url) {
+//       window.location.href = res.url; // redirect to Stripe Checkout
+//     } else {
+//       context?.alertBox("error", "Failed to start Stripe payment.");
+//     }
+//   } catch (error) {
+//     console.error("Stripe Checkout Error:", error);
+//     context?.alertBox("error", "Something went wrong with Stripe checkout.");
+//   }
+// };
+
+
+
+
+// const checkout = (e, ind)=>{
+// if(e.target.checked){
+//   setIsChecked(ind)
+//   setSelectedAddress(e.target.value)
+// }
+// }
+// const cashOnDelivery = async (e)=>{
+// const user = context?.userData;
+
+//   if(context?.userData?.address_details?.length !==0 )
+//     {
+//   const numericTotal = Number(totalamount.replace(/[^\d.-]/g, ""));
+//  const payload ={
+//     userId:user?._id,
+//     products: context?.cartData,
+//     paymentId:'',
+//     payment_status:"Cash On Delivery",
+//     delivery_address: selectedAddress,
+//     totalAmt: numericTotal,
+//     date: new Date().toLocaleString("en-US",{
+//       month: "short",
+//       day:"2-digit",
+//       year:"numeric"
+//     })
+
+//   };
+//  await postData(`/api/order/create`, payload).then((res)=>{
+//     if(res?.error === false){
+//     context?.alertBox("success",res?.message);
+//       deleteAllData(`/api/cart/emptyCart/${user?._id}`).then((res)=>{
+//         context?.getCartItems();
+//       })
+//       navigate("/");
+//     }
+    
+//     else{
+//       context?.alertBox("error",'please add address First')
+//     }
+//   })
+//   }else{
+//     context?.alertBox("error","please Add address")
+//   }
+
+// }
+
+
+
+
+//test api
+// ADD ADDRESS
+const handleAddAddress = async () => {
+  if (
+    newAddress.address_line &&
+    newAddress.city &&
+    newAddress.state &&
+    newAddress.pincode &&
+    newAddress.country &&
+    newAddress.landMark &&
+    newAddress.addressType &&
+    newAddress.mobile
+  ) {
+    setIsLoading(true);
+    try {
+      const res = await postData('/api/address/addAddress', { ...newAddress, userId: context?.userData?._id });
+
+      if (res?.error !== true) {
+        context.alertBox('success', res?.message);
+        const data = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+        if (data?.address) setAddresses(data.address);
+      } else {
+        context.alertBox('error', res?.message || 'Failed to save address');
+      }
+
+    } catch (error) {
+      console.error("Add Address Error:", error);
+      context.alertBox('error', 'Something went wrong while adding address');
+    } finally {
+      setIsLoading(false);
+      setShowAddForm(false);
+      setNewAddress({
+        address_line: '',
+        city: '',
+        state: '',
+        pincode: '',
+        country: '',
+        mobile: '',
+        landMark:'',
+        addressType:'',
+        userId: context?.userData?._id,
+      });
+    }
+  } else {
+    context.alertBox('error', 'Please fill in all address fields.');
+  }
+};
+
+// UPDATE ADDRESS
+const handleUpdateAddress = async () => {
+  if (
+    newAddress.address_line &&
+    newAddress.city &&
+    newAddress.state &&
+    newAddress.pincode &&
+    newAddress.landMark &&
+    newAddress.addressType &&
+    newAddress.mobile &&
+    newAddress.country
+  ) {
+    setIsLoading(true);
+    try {
+      const res = await editData(`/api/address/update/${editingAddressId}`, newAddress, { withCredentials: true });
+
+      if (res?.error !== true) {
+        context.alertBox('success', res?.message);
+        const data = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+        if (data?.address) setAddresses(data.address);
+      } else {
+        context.alertBox('error', res?.message || 'Failed to update address');
+      }
+
+    } catch (error) {
+      console.error("Update Address Error:", error);
+      context.alertBox('error', 'Something went wrong while updating address');
+    } finally {
+      setIsLoading(false);
+      setEditingAddressId(null);
+      setNewAddress({
+        address_line: '',
+        city: '',
+        state: '',
+        pincode: '',
+        country: '',
+        mobile: '',            
+        landMark:'',
+        addressType:'',
+        userId: context?.userData?._id,
+      });
+    }
+  } else {
+    context.alertBox('error', 'Please fill in all address fields.');
+  }
+};
+
+// DELETE ADDRESS
+const handleDeleteAddress = async (id) => {
+  try {
+    await deleteData(`/api/address/deleteAddress/${id}`);
+    const res = await getData(`/api/address/get?userId=${context?.userData?._id}`);
+    if (res?.address) setAddresses(res.address);
+  } catch (error) {
+    console.error("Delete Address Error:", error);
+    context.alertBox('error', 'Failed to delete address');
+  }
+};
+
+// STRIPE CHECKOUT
 const checkout = async (e) => {
   e.preventDefault();
 
@@ -311,22 +538,22 @@ const checkout = async (e) => {
     },
   };
 
-  
-
   try {
-     localStorage.setItem(
-        "pendingOrder",
-        JSON.stringify({
-          userId: user._id,
-          products: cartItems,
-          paymentId: "", // empty for now
-          payment_status: "paid",
-          delivery_address: selectedAddress,
-          totalAmt: numericTotal,
-          date: new Date(),
-        })
-      );
+    localStorage.setItem(
+      "pendingOrder",
+      JSON.stringify({
+        userId: user._id,
+        products: cartItems,
+        paymentId: "",
+        payment_status: "paid",
+        delivery_address: selectedAddress,
+        totalAmt: numericTotal,
+        date: new Date(),
+      })
+    );
+
     const res = await postData("/api/order/stripe", payload);
+
     if (res?.url) {
       window.location.href = res.url; // redirect to Stripe Checkout
     } else {
@@ -338,53 +565,50 @@ const checkout = async (e) => {
   }
 };
 
+// CASH ON DELIVERY
+const cashOnDelivery = async (e) => {
+  e.preventDefault();
 
+  const user = context?.userData;
 
+  if (!user?.address_details?.length) {
+    context?.alertBox("error", "Please add address");
+    return;
+  }
 
-// const checkout = (e, ind)=>{
-// if(e.target.checked){
-//   setIsChecked(ind)
-//   setSelectedAddress(e.target.value)
-// }
-// }
-const cashOnDelivery = async (e)=>{
-const user = context?.userData;
-
-  if(context?.userData?.address_details?.length !==0 )
-    {
   const numericTotal = Number(totalamount.replace(/[^\d.-]/g, ""));
- const payload ={
-    userId:user?._id,
+  const payload = {
+    userId: user?._id,
     products: context?.cartData,
-    paymentId:'',
-    payment_status:"Cash On Delivery",
+    paymentId: '',
+    payment_status: "Cash On Delivery",
     delivery_address: selectedAddress,
     totalAmt: numericTotal,
-    date: new Date().toLocaleString("en-US",{
+    date: new Date().toLocaleString("en-US", {
       month: "short",
       day:"2-digit",
       year:"numeric"
     })
-
   };
- await postData(`/api/order/create`, payload).then((res)=>{
-    if(res?.error === false){
-    context?.alertBox("success",res?.message);
-      deleteAllData(`/api/cart/emptyCart/${user?._id}`).then((res)=>{
-        context?.getCartItems();
-      })
-      navigate("/");
-    }
-    
-    else{
-      context?.alertBox("error",'please add address First')
-    }
-  })
-  }else{
-    context?.alertBox("error","please Add address")
-  }
 
-}
+  try {
+    const res = await postData(`/api/order/create`, payload);
+    if(res?.error === false){
+      context?.alertBox("success", res?.message);
+      await deleteAllData(`/api/cart/emptyCart/${user?._id}`);
+      context?.getCartItems();
+      navigate("/");
+    } else {
+      context?.alertBox("error", "Please add address first");
+    }
+  } catch (error) {
+    console.error("COD Error:", error);
+    context?.alertBox("error", "Something went wrong during COD order");
+  }
+};
+
+
+
   return (
     <>
 <div  className=" min-h-screen bg-gray-100  flex  items-center justify-center !p-4 font-sans"> 
@@ -635,7 +859,7 @@ const user = context?.userData;
         <p className="text-sm text-gray-500">Qty: {item?.quantity}</p>
       </div>
       <p className="font-medium text-gray-800">
-        {item?.price?.toLocaleString('en-US', { style: 'currency', currency: 'PKR' })}
+        {item?.price?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
       </p>
     </div>
   ))
@@ -654,7 +878,7 @@ const user = context?.userData;
                     Array.isArray(context?.cartData) && context.cartData.length
                       ? context?.cartData.map((item) => parseInt(item.price) * item.quantity).reduce((a, b) => a + b, 0)
                       : 0
-                  ).toLocaleString('en-US', { style: 'currency', currency: 'PKR' })}
+                  ).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
                 </span> </span>
 
               </div>

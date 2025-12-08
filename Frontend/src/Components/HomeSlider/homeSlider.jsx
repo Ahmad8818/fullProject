@@ -119,16 +119,34 @@ const HomeSlider = () => {
   const context = useContext(myContext);
   const [slideData, setSlideData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);  
-
-  useEffect(() => {
-
+//todo:test
+useEffect(() => {
+  const fetchSlides = async () => {
     setIsLoading(true);
-    
-    getData("/api/slide/")
-      .then((res) => setSlideData(res?.data))
-      .finally(() => setIsLoading(false)); // <-- FIX
 
-  }, []);
+    try {
+      const res = await getData("/api/slide/");
+      setSlideData(res?.data || []);
+    } catch (error) {
+      console.error("Error fetching slides:", error);
+      alertBox("error", "Failed to fetch slides");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  fetchSlides();
+}, []);
+
+  // useEffect(() => {
+
+  //   setIsLoading(true);
+    
+  //   getData("/api/slide/")
+  //     .then((res) => setSlideData(res?.data))
+  //     .finally(() => setIsLoading(false)); // <-- FIX
+
+  // }, []);
 
   return (
     <div className="homeSlider !py-4 !border-none">

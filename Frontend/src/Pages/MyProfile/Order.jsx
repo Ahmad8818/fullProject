@@ -24,15 +24,27 @@ const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState([]); // Use mockOrders for testing, or an empty array
 const [address, setAddress] = useState("")
   
-   
-  useEffect(() => {
+const getOrder = async (params) => {
+  try {
     setLoading(true);
-    // Use the actual getData function from props/context if available, otherwise the mock
-     
-    getData('/api/order/orderList').then((res) => {
+  await  getData('/api/order/orderList').then((res) => {
       setOrders(res?.data || []);
       setLoading(false);
-    }).catch(() => setLoading(false));
+    })
+  } catch (error) {
+    setLoading(false)
+     console.error(`error in order ${error}`)
+  }
+}
+   
+  useEffect(() => {
+    // setLoading(true);
+    // Use the actual getData function from props/context if available, otherwise the mock
+     getOrder()
+    // getData('/api/order/orderList').then((res) => {
+    //   setOrders(res?.data || []);
+    //   setLoading(false);
+    // }).catch(() => setLoading(false));
   }, []);
 
   

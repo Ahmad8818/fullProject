@@ -278,17 +278,39 @@ const handleClick = (event) => {
 const handleClose = () => {
     setAnchorEl(null);
   };
-  const handleSortBy = (name, order, product, value)=>{
-    setSeletSortVal(value);
-    postData(`/api/product/sortBy`,{
-      product:product,
-      sortBy:name,
-      order:order
-    }).then((res)=>{
-      setProductData(res)
-      setAnchorEl(null)
-    })
+
+
+  //todo:test
+  const handleSortBy = async (name, order, product, value) => {
+  setSeletSortVal(value);
+
+  try {
+    const res = await postData(`/api/product/sortBy`, {
+      product: product,
+      sortBy: name,
+      order: order,
+    });
+
+    setProductData(res);
+    setAnchorEl(null);
+
+  } catch (error) {
+    console.error("Sort Error:", error);
+    context?.alertBox?.("error", "Failed to sort products");
   }
+};
+
+  // const handleSortBy = (name, order, product, value)=>{
+  //   setSeletSortVal(value);
+  //   postData(`/api/product/sortBy`,{
+  //     product:product,
+  //     sortBy:name,
+  //     order:order
+  //   }).then((res)=>{
+  //     setProductData(res)
+  //     setAnchorEl(null)
+  //   })
+  // }
 
 
   return (

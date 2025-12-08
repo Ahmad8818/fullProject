@@ -20,79 +20,137 @@ const OtpPage = () => {
     setOtp(newOtp);
     if (message) setMessage('otp change'); // Clear message when OTP changes
   };
-useEffect(() => {
+
+
+  //todo:test
+  useEffect(() => {
   setEmail(localStorage.getItem("userEmail") || "");
 }, []);
-  const handleSubmit = (e) => {
-    e.preventDefault();
-//     if (action  !== "verifyemail" )
-//     {
-//     postData("/api/user/verifyEmail",{
-//         email:localStorage.getItem("userEmail1"),
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+
+  try {
+    const actionType = localStorage.getItem("actionType");
+
+    // Validation
+    if (otp.length !== 6) {
+      setMessage("Please enter a complete 6-digit OTP.");
+      return;
+    }
+
+    if (actionType !== "forgotPassword") {
+      // Verify email OTP
+      const res = await postData("/api/user/verifyEmail", {
+        email: localStorage.getItem("userEmail"),
+        otp: otp,
+      });
+
+      if (res?.error === false) {
+        context.alertBox("success", res?.message);
+        localStorage.removeItem("userEmail");
+        navigate("/login");
+      } else {
+        context.alertBox("error", res?.message || "OTP verification failed");
+      }
+
+    } else {
+      // Verify forgot password OTP
+      const res = await postData("/api/user/verifyForgotPasswordOtp", {
+        email: localStorage.getItem("userEmail"),
+        otp: otp,
+      });
+
+      if (res?.error === false) {
+        context.alertBox("success", res?.message);
+        navigate("/forgotPass");
+      } else {
+        context.alertBox("error", res?.message || "OTP verification failed");
+      }
+    }
+
+  } catch (error) {
+    console.error("OTP Verification Error:", error);
+    context.alertBox("error", "Something went wrong while verifying OTP");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+// useEffect(() => {
+//   setEmail(localStorage.getItem("userEmail") || "");
+// }, []);
+//   const handleSubmit = (e) => {
+//     e.preventDefault();
+// //     if (action  !== "verifyemail" )
+// //     {
+// //     postData("/api/user/verifyEmail",{
+// //         email:localStorage.getItem("userEmail1"),
+// //         otp:otp
+// //       }).then((res)=>{
+// //          if(res?.error === false){
+// //           context.alertBox("success",res?.message)
+// //            localStorage.removeItem("userEmail1") // to remove the email from localStorage but i remove in login page 
+// //           navigate("/")
+// //          }else{
+// //           context.alertBox("error",res?.message)
+
+// //          }
+// //       })
+// // }
+//   const actionType = localStorage.getItem("actionType")
+//   if(actionType !== 'forgotPassword'){
+
+// setIsLoading(true); // Show loading state
+
+//  if (otp.length === 6) {
+//       // Simulate API call for OTP verification
+//       postData("/api/user/verifyEmail",{
+//         email:localStorage.getItem("userEmail"),
 //         otp:otp
 //       }).then((res)=>{
 //          if(res?.error === false){
 //           context.alertBox("success",res?.message)
-//            localStorage.removeItem("userEmail1") // to remove the email from localStorage but i remove in login page 
-//           navigate("/")
+//            localStorage.removeItem("userEmail") // to remove the email from localStorage but i remove in login page 
+//           navigate("/login")
 //          }else{
 //           context.alertBox("error",res?.message)
 
 //          }
 //       })
-// }
-  const actionType = localStorage.getItem("actionType")
-  if(actionType !== 'forgotPassword'){
+//       setTimeout(() => {
+//         if (otp === otp) { // Replace with your actual verification logic
+//           // context.alertBox("success","OTP Verified Successfully!")
+//             // navigate("/forgotPass")
+//           // In a real app, you would navigate or proceed here
+//         } else {
+//           setMessage('Invalid OTP. Please try again.');
+//         }
+//         setIsLoading(false); // Hide loading state
+//       }, 1500); // Simulate network delay
+//     } else {
+//       setMessage('Please enter a complete 6-digit OTP.');
+//       setIsLoading(false); // Hide loading state
+//     }
 
-setIsLoading(true); // Show loading state
+//   }else{
+//     postData("/api/user/verifyForgotPasswordOtp",{
+//         email:localStorage.getItem("userEmail"),
+//         otp:otp
+//       }).then((res)=>{
+//          if(res?.error === false){
+//           context.alertBox("success",res?.message)
+//           navigate("/forgotPass")
+//          }else{
+//           context.alertBox("error",res?.message)
 
- if (otp.length === 6) {
-      // Simulate API call for OTP verification
-      postData("/api/user/verifyEmail",{
-        email:localStorage.getItem("userEmail"),
-        otp:otp
-      }).then((res)=>{
-         if(res?.error === false){
-          context.alertBox("success",res?.message)
-           localStorage.removeItem("userEmail") // to remove the email from localStorage but i remove in login page 
-          navigate("/login")
-         }else{
-          context.alertBox("error",res?.message)
-
-         }
-      })
-      setTimeout(() => {
-        if (otp === otp) { // Replace with your actual verification logic
-          // context.alertBox("success","OTP Verified Successfully!")
-            // navigate("/forgotPass")
-          // In a real app, you would navigate or proceed here
-        } else {
-          setMessage('Invalid OTP. Please try again.');
-        }
-        setIsLoading(false); // Hide loading state
-      }, 1500); // Simulate network delay
-    } else {
-      setMessage('Please enter a complete 6-digit OTP.');
-      setIsLoading(false); // Hide loading state
-    }
-
-  }else{
-    postData("/api/user/verifyForgotPasswordOtp",{
-        email:localStorage.getItem("userEmail"),
-        otp:otp
-      }).then((res)=>{
-         if(res?.error === false){
-          context.alertBox("success",res?.message)
-          navigate("/forgotPass")
-         }else{
-          context.alertBox("error",res?.message)
-
-         }
-        })
-  }
+//          }
+//         })
+//   }
     
    
-  };
+//   };
 
   const handleResendCode = () => {
     setIsLoading(true);

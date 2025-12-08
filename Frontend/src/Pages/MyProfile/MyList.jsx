@@ -155,10 +155,15 @@ import { Button } from '@mui/material';
 import { Link } from 'react-router-dom';
 const MyList = () => {
   const context = useContext(myContext) 
- const handleRemove = (id) => {
-   deleteData(`/api/myList/${id}`).then((res)=>{
+ const handleRemove = async (id) => {
+  try {
+    await deleteData(`/api/myList/${id}`).then((res)=>{
     context?.getMyList()
    })
+  } catch (error) {
+    console.error(`error in my List ${error}`)
+  }
+  
   };
   // const addToCart = (id)=>{
   //   getData(`/api/product/${id}`).then((res)=>{

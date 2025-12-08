@@ -15,13 +15,33 @@ const BlogSlider = (props) => {
     const [getBlog, setBlog]= useState([])
     const [isLoading, setIsLoading] = useState(true);  
     
-useEffect(()=>{
-  setIsLoading(true);
-    getData(`/api/blog/`)
-    .then((res)=>{setBlog(res?.data)})
-    .finally(() => setIsLoading(false));  
+// useEffect(()=>{
+//   setIsLoading(true);
+//     getData(`/api/blog/`)
+//     .then((res)=>{setBlog(res?.data)})
+//     .finally(() => setIsLoading(false));  
 
-},[])
+// },[])
+
+//todo:test
+useEffect(() => {
+  const fetchBlogs = async () => {
+    setIsLoading(true);
+
+    try {
+      const res = await getData(`/api/blog/`);
+      setBlog(res?.data || []);
+    } catch (error) {
+      console.error("Error fetching blogs:", error);
+      alertBox("error", "Failed to fetch blogs");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  fetchBlogs();
+}, []);
+
 
   return (
     <>

@@ -15,13 +15,28 @@ import {myContext} from '../../App.jsx'
 const HomeSliderV2 = () => {
   const context = useContext(myContext)
   const [productData,setProductData] = useState([])
-useEffect(()=>{
-  getData("/api/product/getAllProduct").then((res)=>{
+  //todo:test
+  useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      const res = await getData("/api/product/getAllProduct");
+      setProductData(res?.products || []);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      alertBox("error", "Failed to fetch products");
+    }
+  };
 
-    setProductData(res?.products)
+  fetchProducts();
+}, []);
 
-  })
-},[])
+// useEffect(()=>{
+//   getData("/api/product/getAllProduct").then((res)=>{
+
+//     setProductData(res?.products)
+
+//   })
+// },[])
 
 
  useEffect(() => {

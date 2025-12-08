@@ -50,12 +50,12 @@ const [openSearchPannel, setOpenSearchPannel] = useState(false)
 
 const navigate = useNavigate()
 
- const getCategory =  async () => {
-    const res = await getData(`/api/category/`).then((res)=>{
-      setCatData(res?.data)
-      // console.log( "app.js",res?.data)
-    })
-  }
+//  const getCategory =  async () => {
+//     const res = await getData(`/api/category/`).then((res)=>{
+//       setCatData(res?.data)
+//       // console.log( "app.js",res?.data)
+//     })
+//   }
   
   useEffect(()=>{
    const token = localStorage.getItem("accessToken")
@@ -156,15 +156,15 @@ const alertBox = (type, msg )=>{
     toast.error(msg)
   }
 }
- const getCartItems = async ()=>{
-const res =  await  getData("/api/cart/get").then((res)=>{
-  console.log("getCartItem", res?.data)
-        if(res?.success === true ){
-        setCartData(res?.data)
+//  const getCartItems = async ()=>{
+// const res =  await  getData("/api/cart/get").then((res)=>{
+//   console.log("getCartItem", res?.data)
+//         if(res?.success === true ){
+//         setCartData(res?.data)
 
-        }
-       })
- } 
+//         }
+//        })
+//  } 
  // In your myContext provider file
 const updateCartItem = (productId, updates) => {
   setCartData(prevCart =>
@@ -174,50 +174,170 @@ const updateCartItem = (productId, updates) => {
   );
 };
 
-const addToCart = async (product, userId, quantity, setIsAdded)=>{
-  if(userId === undefined){
+// const addToCart = async (product, userId, quantity, setIsAdded)=>{
+//   if(userId === undefined){
 
-alertBox("error","you are not login Please login first ")
-setIsAdded(false)
-return false
+// alertBox("error","you are not login Please login first ")
+// setIsAdded(false)
+// return false
 
-  }
-  const data = {
-    productTitle:product?.name,
-    images:product?.images,
-    rating:product?.rating,
-    price:product?.price,
-    quantity:quantity ,
-    subTotal:parseInt(product?.price * quantity),
-    productId:product?.productId,
-    countInStock:product?.countInStock,
-    userId:userId,
-    brand:product?.brand,
-    oldPrice:product?.oldPrice,
-    size:product?.size,
-    weight:product?.weight,
-    ram:product?.ram,
-    discount:product?.discount,
+//   }
+//   const data = {
+//     productTitle:product?.name,
+//     images:product?.images,
+//     rating:product?.rating,
+//     price:product?.price,
+//     quantity:quantity ,
+//     subTotal:parseInt(product?.price * quantity),
+//     productId:product?.productId,
+//     countInStock:product?.countInStock,
+//     userId:userId,
+//     brand:product?.brand,
+//     oldPrice:product?.oldPrice,
+//     size:product?.size,
+//     weight:product?.weight,
+//     ram:product?.ram,
+//     discount:product?.discount,
     
-  }
- await postData(`/api/cart/add`,data).then((res)=>{
-    if(res?.error === false){
-       alertBox("success",res.message)
-       getCartItems();
+//   }
+//  await postData(`/api/cart/add`,data).then((res)=>{
+//     if(res?.error === false){
+//        alertBox("success",res.message)
+//        getCartItems();
      
-    }else
-      (alertBox("error",res.message))
+//     }else
+//       (alertBox("error",res.message))
       
     
 
-  })
-}
+//   })
+// }
 
-const getMyList = async ()=>{
-  getData('/api/myList/get').then((res)=>{
-    setMyList(res?.data)
-  })
-}
+// const getMyList = async ()=>{
+//  await getData('/api/myList/get').then((res)=>{
+//     setMyList(res?.data)
+//   })
+// }
+
+
+// Get Categories
+//todo:test
+const getCategory = async () => {  //todo:test
+  try {
+    const res = await getData(`/api/category/`);
+    setCatData(res?.data || []);
+    // console.log("app.js", res?.data)
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+    alertBox("error", "Failed to fetch categories");
+  }
+};
+
+// Get Cart Items
+const getCartItems = async () => {
+  try {
+    const res = await getData("/api/cart/get");
+    console.log("getCartItem", res?.data);
+    if (res?.success === true) {
+      setCartData(res?.data || []);
+    }
+  } catch (error) {
+    console.error("Error fetching cart items:", error);
+    alertBox("error", "Failed to fetch cart items");
+  }
+};
+
+// Add to Cart
+const addToCart = async (product, userId, quantity, setIsAdded) => {
+  if (!userId) {
+    alertBox("error", "You are not logged in. Please login first");
+    setIsAdded(false);
+    return;
+  }
+
+  const data = {
+    productTitle: product?.name,
+    images: product?.images,
+    rating: product?.rating,
+    price: product?.price,
+    quantity: quantity,
+    subTotal: parseInt(product?.price * quantity),
+    productId: product?.productId,
+    countInStock: product?.countInStock,
+    userId: userId,
+    brand: product?.brand,
+    oldPrice: product?.oldPrice,
+    size: product?.size,
+    weight: product?.weight,
+    ram: product?.ram,
+    discount: product?.discount,
+  };
+
+  try {
+    const res = await postData(`/api/cart/add`, data);
+    if (res?.error === false) {
+      alertBox("success", res.message);
+      await getCartItems();
+    } else {
+      alertBox("error", res.message);
+    }
+  } catch (error) {
+    console.error("Add to cart error:", error);
+    alertBox("error", "Failed to add product to cart");
+  }
+};
+
+// Get My List
+const getMyList = async () => {
+  try {
+    const res = await getData('/api/myList/get');
+    setMyList(res?.data || []);
+  } catch (error) {
+    console.error("Error fetching my list:", error);
+    alertBox("error", "Failed to fetch your list");
+  }
+};
+
+// useEffect for initial load
+useEffect(() => {
+  const initialize = async () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+
+      if (token) {
+        setIsLogin(true);
+
+        const res = await getData(`/api/user/userDetails`);
+        setUserData(res?.data || {});
+
+        if (res?.response?.data?.error) {
+          const message = res.response.data.message;
+          if (
+            message === "jwt expired" ||
+            message === "Provide Token || You have not login"
+          ) {
+            localStorage.removeItem("accessToken");
+            localStorage.removeItem("refreshToken");
+            setIsLogin(false);
+            alertBox("error", "Your session has expired. Please login again");
+          }
+        }
+
+        await getCartItems();
+        await getMyList();
+      } else {
+        setIsLogin(false);
+      }
+
+      await getCategory();
+    } catch (error) {
+      console.error("Initialization error:", error);
+      alertBox("error", "Failed to initialize app data");
+    }
+  };
+
+  initialize();
+}, [isLogin, navigate]);
 useEffect(()=>{
   const handleResize = ()=>{
   setWindowWidth(window.innerWidth)
@@ -267,6 +387,7 @@ useEffect(()=>{
    setOpenSearchPannel,
   }
 
+
   return (
     <>
     
@@ -308,10 +429,7 @@ useEffect(()=>{
 
    <Toaster />
 {/* // ye dialog by footer ky inder ha  */}
-   
-
-
-      {/* cart pannel drawer footer ky inder ha  */}
+{/* cart pannel drawer footer ky inder ha  */}
     </>
   )
 }

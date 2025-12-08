@@ -44,11 +44,16 @@ setReview((prev)=>({
     }));
   };
   const getReview = async () => {
-  await getData(`/api/user/getReview?productId=${props?.productId}`).then((res)=>{
+    try {
+       await getData(`/api/user/getReview?productId=${props?.productId}`).then((res)=>{
     
     setData(res?.reviews)
     props.count(res?.reviews?.length)
   })
+    } catch (error) {
+       console.error("Error submitting review:", err);
+    }
+ 
 }
 const handleSubmit = async (e) => {
   e.preventDefault(); // ✅ Prevent form refresh

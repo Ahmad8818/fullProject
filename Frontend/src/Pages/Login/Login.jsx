@@ -76,178 +76,293 @@ const passwordInputRef = useRef(null);
         e.preventDefault(); // This stops the input from losing focus
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setIsLoding(true);
-        if(!emailRegex.test(formData.email) ){
-            context.alertBox("error","please enter email")
-                setIsLoding(false)
-             return flase
-             } 
-         if( formData.password.length < 5){
-            context.alertBox("error","please enter password")
-            setIsLoding(false)
-             return flase
-        }
-        postData("/api/user/login", formData, { withCredentials: true}).then((res) => {
-            console.log("loginData", res?.message)
+//     const handleSubmit = (e) => {
+//         e.preventDefault();
+//         setIsLoding(true);
+//         if(!emailRegex.test(formData.email) ){
+//             context.alertBox("error","please enter email")
+//                 setIsLoding(false)
+//              return flase
+//              } 
+//          if( formData.password.length < 5){
+//             context.alertBox("error","please enter password")
+//             setIsLoding(false)
+//              return flase
+//         }
+//         postData("/api/user/login", formData, { withCredentials: true}).then((res) => {
+//             console.log("loginData", res?.message)
 
-             if(res?.error !== true){
-            setIsLoding(false)
-            context.alertBox("success", res?.message );
+//              if(res?.error !== true){
+//             setIsLoding(false)
+//             context.alertBox("success", res?.message );
             
-            setFormData({
-                email:"",
-                password:"",
-            });
-            localStorage.setItem("accessToken", res?.data?.accessToken);
-            localStorage.setItem("refreshToken", res?.data?.refreshToken);
-           context.setIsLogin(true)
-            navigate("/")
-            }else{
-                context.alertBox("error", res?.message);
-                //  localStorage.setItem("userEmail1", formData?.email)
-                // localStorage.setItem("action", "verifyEmail")
-                // navigate("/verify")
-                setIsLoding(false)
-            }
+//             setFormData({
+//                 email:"",
+//                 password:"",
+//             });
+//             localStorage.setItem("accessToken", res?.data?.accessToken);
+//             localStorage.setItem("refreshToken", res?.data?.refreshToken);
+//            context.setIsLogin(true)
+//             navigate("/")
+//             }else{
+//                 context.alertBox("error", res?.message);
+//                 //  localStorage.setItem("userEmail1", formData?.email)
+//                 // localStorage.setItem("action", "verifyEmail")
+//                 // navigate("/verify")
+//                 setIsLoding(false)
+//             }
             
            
-        })
+//         })
 
-        console.log('Login form submitted:', formData);
+//         console.log('Login form submitted:', formData);
        
+//     };
+
+//     // Handle Google Sign-up/Login
+//     // const handleGoogleLogin = () => {
+//     //     signInWithPopup(auth, googleProvider)
+//     //   .then((result) => {
+//     //     // This gives you a Google Access Token. You can use it to access the Google API.
+//     //     const credential = GoogleAuthProvider.credentialFromResult(result);
+//     //     const token = credential.accessToken;
+//     //     // The signed-in user info.
+//     //     const user = result.user;
+//     //     const field={
+//     //         name: user.providerData[0].displayName,
+//     //         email: user.providerData[0].email,
+//     //         password:null,
+//     //         avatar:user.providerData[0].photoURL,
+//     //         mobile:user.providerData[0].phoneNumber,
+//     //         // signUpWithGoogle:true,
+//     //     }
+    
+//     //       postData("/api/user/authWithGoogle",field).then((res)=>{
+    
+//     //             console.log(res)
+//     //             if(res?.error !== true){
+//     //             setIsLoding(false)
+//     //             context.alertBox("success", res?.message);
+//     //             localStorage.setItem("userEmail",field.email)
+//     //             localStorage.setItem("userName",field.name)
+//     //             localStorage.setItem("accessToken",res?.data?.accessToken)
+//     //             localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
+//     //             context?.setIsLogin(true)
+    
+    
+                
+//     //             navigate("/")
+//     //             }else{
+//     //                 context.alertBox("error", res?.message);
+//     //                 setIsLoding(false)
+//     //             }
+                
+//     //         })
+//     //     console.log(user)
+//     //     // IdP data available using getAdditionalUserInfo(result)
+//     //     // ...
+//     //   }).catch((error) => {
+//     //     // Handle Errors here.
+//     //     const errorCode = error.code;
+//     //     const errorMessage = error.message;
+//     //     // The email of the user's account used.
+//     //     const email = error.customData.email;
+//     //     // The AuthCredential type that was used.
+//     //     const credential = GoogleAuthProvider.credentialFromError(error);
+//     //     // ...
+//     //   });    
+        
+//     //         console.log('Google Sign-up/Login clicked!');
+            
+//     //     };
+// const handleGoogleLogin = () => {
+//   const provider = new GoogleAuthProvider();
+//   provider.setCustomParameters({ prompt: "select_account" }); // force account chooser
+
+//   signInWithPopup(auth, provider)
+//     .then((result) => {
+//       const user = result.user;
+//       const field = {
+//         name: user.providerData[0].displayName,
+//         email: user.providerData[0].email,
+//         password: null,
+//         avatar: user.providerData[0].photoURL,
+//         mobile: user.providerData[0].phoneNumber,
+//         role: "User",
+//       };
+
+//       postData("/api/user/authWithGoogle", field)
+//         .then((res) => {
+//           if (!res?.error) {
+//             context.alertBox("success", res?.massage);
+//             localStorage.setItem("userEmail", field.email);
+//             localStorage.setItem("userName", field.name);
+//             localStorage.setItem("accessToken", res.data.accessToken);
+//             localStorage.setItem("refreshToken", res.data.refreshToken);
+//             context.setIsLogin(true);
+//             navigate("/");
+//           } else {
+//             context.alertBox("error", res?.massage);
+//           }
+//         });
+//     })
+//     .catch((error) => console.error("Google login error:", error));
+// };
+
+
+//      const forgotPassword = ()=>
+//         {
+//            if(formData.email === ""  ){
+//                 context.alertBox("error", "Please enter email id first");
+//             return false
+//             }else{
+//                 context.alertBox("success", `Otp send `);
+//                 localStorage.setItem("userEmail", formData.email)
+//                 localStorage.setItem("actionType", "forgotPassword")
+               
+//                // if (otp.length === 6) {
+//       // Simulate API call for OTP verification
+//       postData("/api/user/forgotPassword",{
+        
+//         email: formData.email
+//       }).then((res)=>{
+//          if(res?.error === false){
+//           context.alertBox("success",res?.message)
+//           navigate("/verify")
+//          }else{
+//           context.alertBox("error",res?.message)
+
+//          }
+//       })
+//       setTimeout(() => {
+//        //if (otp === otp) { 
+//        // } else {
+//         //  setMessage('Invalid OTP. Please try again.');
+//        // }
+//         setIsLoding(false); // Hide loading state
+//       }, 1500); // Simulate network delay
+//     //} else {
+//       setMessage('Please enter a complete 6-digit OTP.');
+//       setIsLoding(false); // Hide loading state
+//     //}  
+//             }
+//         }
+    
+// LOGIN
+const handleSubmit = async (e) => { // Note:test
+  e.preventDefault();
+  setIsLoding(true);
+
+  try {
+    // Validation
+    if (!emailRegex.test(formData.email)) {
+      context.alertBox("error", "Please enter a valid email");
+      return;
+    }
+
+    if (formData.password.length < 5) {
+      context.alertBox("error", "Password must be at least 5 characters");
+      return;
+    }
+
+    // API call
+    const res = await postData("/api/user/login", formData, { withCredentials: true });
+    console.log("loginData", res?.message);
+
+    if (res?.error !== true) {
+      context.alertBox("success", res?.message);
+      setFormData({ email: "", password: "" });
+      localStorage.setItem("accessToken", res?.data?.accessToken);
+      localStorage.setItem("refreshToken", res?.data?.refreshToken);
+      context.setIsLogin(true);
+      navigate("/");
+    } else {
+      context.alertBox("error", res?.message);
+    }
+
+  } catch (error) {
+    console.error("Login Error:", error);
+    context.alertBox("error", "Something went wrong during login");
+  } finally {
+    setIsLoding(false);
+  }
+
+  console.log('Login form submitted:', formData);
+};
+
+// GOOGLE LOGIN
+const handleGoogleLogin = async () => {// Note:test
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    const field = {
+      name: user.providerData[0].displayName,
+      email: user.providerData[0].email,
+      password: null,
+      avatar: user.providerData[0].photoURL,
+      mobile: user.providerData[0].phoneNumber,
+      role: "User",
     };
 
-    // Handle Google Sign-up/Login
-    // const handleGoogleLogin = () => {
-    //     signInWithPopup(auth, googleProvider)
-    //   .then((result) => {
-    //     // This gives you a Google Access Token. You can use it to access the Google API.
-    //     const credential = GoogleAuthProvider.credentialFromResult(result);
-    //     const token = credential.accessToken;
-    //     // The signed-in user info.
-    //     const user = result.user;
-    //     const field={
-    //         name: user.providerData[0].displayName,
-    //         email: user.providerData[0].email,
-    //         password:null,
-    //         avatar:user.providerData[0].photoURL,
-    //         mobile:user.providerData[0].phoneNumber,
-    //         // signUpWithGoogle:true,
-    //     }
-    
-    //       postData("/api/user/authWithGoogle",field).then((res)=>{
-    
-    //             console.log(res)
-    //             if(res?.error !== true){
-    //             setIsLoding(false)
-    //             context.alertBox("success", res?.message);
-    //             localStorage.setItem("userEmail",field.email)
-    //             localStorage.setItem("userName",field.name)
-    //             localStorage.setItem("accessToken",res?.data?.accessToken)
-    //             localStorage.setItem("refreshToken",field.res?.data?.refreshToken)
-    //             context?.setIsLogin(true)
-    
-    
-                
-    //             navigate("/")
-    //             }else{
-    //                 context.alertBox("error", res?.message);
-    //                 setIsLoding(false)
-    //             }
-                
-    //         })
-    //     console.log(user)
-    //     // IdP data available using getAdditionalUserInfo(result)
-    //     // ...
-    //   }).catch((error) => {
-    //     // Handle Errors here.
-    //     const errorCode = error.code;
-    //     const errorMessage = error.message;
-    //     // The email of the user's account used.
-    //     const email = error.customData.email;
-    //     // The AuthCredential type that was used.
-    //     const credential = GoogleAuthProvider.credentialFromError(error);
-    //     // ...
-    //   });    
-        
-    //         console.log('Google Sign-up/Login clicked!');
-            
-    //     };
-const handleGoogleLogin = () => {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" }); // force account chooser
+    const res = await postData("/api/user/authWithGoogle", field);
 
-  signInWithPopup(auth, provider)
-    .then((result) => {
-      const user = result.user;
-      const field = {
-        name: user.providerData[0].displayName,
-        email: user.providerData[0].email,
-        password: null,
-        avatar: user.providerData[0].photoURL,
-        mobile: user.providerData[0].phoneNumber,
-        role: "User",
-      };
+    if (!res?.error) {
+      context.alertBox("success", res?.massage);
+      localStorage.setItem("userEmail", field.email);
+      localStorage.setItem("userName", field.name);
+      localStorage.setItem("accessToken", res.data.accessToken);
+      localStorage.setItem("refreshToken", res.data.refreshToken);
+      context.setIsLogin(true);
+      navigate("/");
+    } else {
+      context.alertBox("error", res?.massage);
+    }
 
-      postData("/api/user/authWithGoogle", field)
-        .then((res) => {
-          if (!res?.error) {
-            context.alertBox("success", res?.massage);
-            localStorage.setItem("userEmail", field.email);
-            localStorage.setItem("userName", field.name);
-            localStorage.setItem("accessToken", res.data.accessToken);
-            localStorage.setItem("refreshToken", res.data.refreshToken);
-            context.setIsLogin(true);
-            navigate("/");
-          } else {
-            context.alertBox("error", res?.massage);
-          }
-        });
-    })
-    .catch((error) => console.error("Google login error:", error));
+  } catch (error) {
+    console.error("Google login error:", error);
+    context.alertBox("error", "Google login failed");
+  }
+};
+
+// FORGOT PASSWORD
+const forgotPassword = async () => {// Note:test
+  if (formData.email === "") {
+    context.alertBox("error", "Please enter email id first");
+    return;
+  }
+
+  setIsLoding(true);
+
+  try {
+    context.alertBox("success", "OTP sent");
+    localStorage.setItem("userEmail", formData.email);
+    localStorage.setItem("actionType", "forgotPassword");
+
+    const res = await postData("/api/user/forgotPassword", { email: formData.email });
+
+    if (res?.error === false) {
+      context.alertBox("success", res?.message);
+      navigate("/verify");
+    } else {
+      context.alertBox("error", res?.message);
+    }
+
+  } catch (error) {
+    console.error("Forgot Password Error:", error);
+    context.alertBox("error", "Something went wrong while sending OTP");
+  } finally {
+    setIsLoding(false);
+  }
 };
 
 
-     const forgotPassword = ()=>
-        {
-           if(formData.email === ""  ){
-                context.alertBox("error", "Please enter email id first");
-            return false
-            }else{
-                context.alertBox("success", `Otp send `);
-                localStorage.setItem("userEmail", formData.email)
-                localStorage.setItem("actionType", "forgotPassword")
-               
-               // if (otp.length === 6) {
-      // Simulate API call for OTP verification
-      postData("/api/user/forgotPassword",{
-        
-        email: formData.email
-      }).then((res)=>{
-         if(res?.error === false){
-          context.alertBox("success",res?.message)
-          navigate("/verify")
-         }else{
-          context.alertBox("error",res?.message)
 
-         }
-      })
-      setTimeout(() => {
-       //if (otp === otp) { 
-       // } else {
-        //  setMessage('Invalid OTP. Please try again.');
-       // }
-        setIsLoding(false); // Hide loading state
-      }, 1500); // Simulate network delay
-    //} else {
-      setMessage('Please enter a complete 6-digit OTP.');
-      setIsLoding(false); // Hide loading state
-    //}  
-            }
-        }
-    
+
+
 
     return (
         // Tailwind CSS for body-like styling

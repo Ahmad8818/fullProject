@@ -57,7 +57,7 @@ const handleChange = (e) => {
 
              if(res?.error !== true){
             setIsLoding(false)
-            alertBox("success", res?.message);
+            alertBox("success", res?.message );
             
             setFormData({
                 email:"",

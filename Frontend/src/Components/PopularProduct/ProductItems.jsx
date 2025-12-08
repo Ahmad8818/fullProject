@@ -119,52 +119,52 @@ useEffect(() => {
      
   // },[ props?.item?._id])
 
-  const removeQty = ()=>{
- if(quantity !== 1 && quantity > 1){
-    setQuantity(quantity - 1)
-    }else{
-      setQuantity(1)
-    }
-    if(quantity === 1){
-      deleteData(`/api/cart/delete/${ cartItem[0]?._id}`).then((res)=>{
-       setIsAdded(false)
-       setIsShowTab(false)
-       setProductActionInd(null)
+//   const removeQty = ()=>{
+//  if(quantity !== 1 && quantity > 1){
+//     setQuantity(quantity - 1)
+//     }else{
+//       setQuantity(1)
+//     }
+//     if(quantity === 1){
+//       deleteData(`/api/cart/delete/${ cartItem[0]?._id}`).then((res)=>{
+//        setIsAdded(false)
+//        setIsShowTab(false)
+//        setProductActionInd(null)
        
-        context?.alertBox("success",  "item delete Successfully")
-         context?.getCartItems();
+//         context?.alertBox("success",  "item delete Successfully")
+//          context?.getCartItems();
 
 
-      })
-    }else{
-       const obj = {
-      _id:cartItem[0]?._id,
-      quantity:quantity - 1,
-      subTotal: props?.item?.price * (quantity -1)
+//       })
+//     }else{
+//        const obj = {
+//       _id:cartItem[0]?._id,
+//       quantity:quantity - 1,
+//       subTotal: props?.item?.price * (quantity -1)
 
 
-    }
-    editData(`/api/cart/update`,obj).then((res)=>{
+//     }
+//     editData(`/api/cart/update`,obj).then((res)=>{
 
-    })
-    }
-  }
-  const addQty = ()=>{
-    setQuantity(quantity  + 1)
-    const obj = {
-      _id:cartItem[0]?._id,
-      quantity:quantity + 1,
-      subTotal: props?.item?.price * ( quantity + 1 )
+//     })
+//     }
+//   }
+//   const addQty = ()=>{
+//     setQuantity(quantity  + 1)
+//     const obj = {
+//       _id:cartItem[0]?._id,
+//       quantity:quantity + 1,
+//       subTotal: props?.item?.price * ( quantity + 1 )
 
 
-    }
-    editData(`/api/cart/update`,obj).then((res)=>{
-         context?.alertBox("success",res?.data?.message)
-         context?.getCartItems();
-    })
+//     }
+//     editData(`/api/cart/update`,obj).then((res)=>{
+//          context?.alertBox("success",res?.data?.message)
+//          context?.getCartItems();
+//     })
 
             
-  }
+//   }
 const handleClickActiveTab=(ind ,name)=>{
   setProductActionInd(ind)
   setSelectedTab(name)
@@ -174,35 +174,126 @@ const handleClickActiveTab=(ind ,name)=>{
 //    context?.handleAddToList(item);
 // }
 
-const handleAddToList = (item)=>{
-  if( context?.userData?._id === undefined || null){
-alertBox('error',"you are not Login Please Login first")
-return false
-  }else{
-const obj = {
-  productId:item?._id,
-  userId:context?.userData?._id,
-  productTitle:item?.name,
-  images:item?.images[0],
-  rating:item?.rating,
-  price:item?.price,
-  oldPrice:item?.oldPrice,
-  brand:item?.brand,
-  discount:item?.discount,
-}
-console.log("listObj", obj)
-postData(`/api/myList/addList`,obj).then((res)=>{
-  if(res?.success === true){
-    context?.alertBox("success", 'item Successfully Add in MyList')
-    setIsAddedMyList(true);
-    context?.getMyList();
-  }else{
-    context?.alertBox("error",res?.message || 'item AlReady Add in MyList')
+// const handleAddToList = (item)=>{
+//   if( context?.userData?._id === undefined || null){
+// alertBox('error',"you are not Login Please Login first")
+// return false
+//   }else{
+// const obj = {
+//   productId:item?._id,
+//   userId:context?.userData?._id,
+//   productTitle:item?.name,
+//   images:item?.images[0],
+//   rating:item?.rating,
+//   price:item?.price,
+//   oldPrice:item?.oldPrice,
+//   brand:item?.brand,
+//   discount:item?.discount,
+// }
+// console.log("listObj", obj)
+// postData(`/api/myList/addList`,obj).then((res)=>{
+//   if(res?.success === true){
+//     context?.alertBox("success", 'item Successfully Add in MyList')
+//     setIsAddedMyList(true);
+//     context?.getMyList();
+//   }else{
+//     context?.alertBox("error",res?.message || 'item AlReady Add in MyList')
+//   }
+// })
+//   }
+
+// }
+
+
+//todo:test
+const removeQty = async () => {
+  if (quantity > 1) {
+    setQuantity(quantity - 1);
+
+    const obj = {
+      _id: cartItem[0]?._id,
+      quantity: quantity - 1,
+      subTotal: props?.item?.price * (quantity - 1),
+    };
+
+    try {
+      await editData(`/api/cart/update`, obj);
+    } catch (error) {
+      console.error("Error updating cart quantity:", error);
+      context?.alertBox("error", "Failed to update quantity");
+    }
+  } else {
+    setQuantity(1);
+    try {
+      await deleteData(`/api/cart/delete/${cartItem[0]?._id}`);
+      setIsAdded(false);
+      setIsShowTab(false);
+      setProductActionInd(null);
+      context?.alertBox("success", "Item deleted successfully");
+      context?.getCartItems();
+    } catch (error) {
+      console.error("Error deleting cart item:", error);
+      context?.alertBox("error", "Failed to delete item");
+    }
   }
-})
+};
+
+const addQty = async () => {
+  setQuantity(quantity + 1);
+
+  const obj = {
+    _id: cartItem[0]?._id,
+    quantity: quantity + 1,
+    subTotal: props?.item?.price * (quantity + 1),
+  };
+
+  try {
+    const res = await editData(`/api/cart/update`, obj);
+    context?.alertBox("success", res?.data?.message || "Quantity updated");
+    context?.getCartItems();
+  } catch (error) {
+    console.error("Error updating cart quantity:", error);
+    context?.alertBox("error", "Failed to update quantity");
+  }
+};
+
+const handleAddToList = async (item) => {
+  if (!context?.userData?._id) {
+    alertBox("error", "You are not logged in. Please login first.");
+    return false;
   }
 
-}
+  const obj = {
+    productId: item?._id,
+    userId: context?.userData?._id,
+    productTitle: item?.name,
+    images: item?.images[0],
+    rating: item?.rating,
+    price: item?.price,
+    oldPrice: item?.oldPrice,
+    brand: item?.brand,
+    discount: item?.discount,
+  };
+
+  console.log("listObj", obj);
+
+  try {
+    const res = await postData(`/api/myList/addList`, obj);
+    if (res?.success) {
+      context?.alertBox("success", "Item successfully added to MyList");
+      setIsAddedMyList(true);
+      context?.getMyList();
+    } else {
+      context?.alertBox(
+        "error",
+        res?.message || "Item is already in MyList"
+      );
+    }
+  } catch (error) {
+    console.error("Error adding item to MyList:", error);
+    context?.alertBox("error", "Failed to add item to MyList");
+  }
+};
 
 
 

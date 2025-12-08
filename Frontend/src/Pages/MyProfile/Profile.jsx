@@ -70,15 +70,15 @@ for(var i = 0 ; i < files.length; i++){
       selectedImages.push(file)
       formData.append('avatar', file)
       
-      uploadImages("/api/user/userAvatar", formData).then((res)=>{
+    await uploadImages("/api/user/userAvatar", formData).then((res)=>{
         setuploading(false)
         let avator = []
-        console.log(res)
+        console.log("userAvatar",res)
         avator.push(res?.data?.avator)
         setPreview(avator)
       })
     }else{
-      context.alertBOx("error","please select a valid jpg & png image file ")
+      context.alertBox("error","please select a valid jpg & png image file ")
       setuploading(false)
       return false;
     
@@ -88,6 +88,8 @@ for(var i = 0 ; i < files.length; i++){
     console.log(error)
   }
 }
+ 
+
   // Function to render the main content based on the active section
   const renderContent = () => {
     switch (activeSection) {

@@ -59,7 +59,6 @@ setIsAdded(false)
      const productItem = {
     // name:product?.name,
     productTitle:product?.name,
-
     images:product?.images[0],
     rating:product?.rating,
     price:product?.price,
@@ -76,8 +75,6 @@ setIsAdded(false)
     discount:product?.discount,
      }
 
-
-  
   
   // context?.addToCart(productItem,  userId, quantity, setIsAdded  )
     if(props?.item?.size?.length !==0 || props?.item?.proCatRam?.length !==0  || props?.item?.productWeight?.length !==0 ){
@@ -115,51 +112,100 @@ await postData(`/api/cart/add`,productItem).then((res)=>{
     
 
   }
-const removeQty = ()=>{
- if(quantity !== 1 && quantity > 1){
-    setQuantity(quantity - 1)
-    }else{
-      setQuantity(1)
+//Todo: test
+const removeQty = async () => {
+  try {
+    // Decrease quantity but keep minimum 1
+    const newQty = quantity > 1 ? quantity - 1 : 1;
+    setQuantity(newQty);
+
+    if (newQty === 0) {
+      // Remove item from cart if quantity becomes 0
+      const res = await deleteData(`/api/cart/delete/${cartItem[0]?._id}`);
+      context?.alertBox("success", res?.message);
+      context?.getCartItems();
+    } else {
+      // Update quantity and subtotal
+      const obj = {
+        _id: cartItem[0]?._id,
+        quantity: newQty,
+        subTotal: props.item.price * newQty,
+      };
+      await editData(`/api/cart/update`, obj);
     }
-    if(quantity === 0){
-      deleteData(`/api/cart/delete/${ cartItem[0]?._id}`).then((res)=>{
-      //  setIsAdded(false)
-       
-        context?.alertBox("success",res?.message)
-        context?.getCartItems();
 
-
-
-      })
-    }else{
-       const obj = {
-      _id:cartItem[0]?._id,
-      quantity:quantity - 1,
-      subTotal: props.item.price * (quantity -1)
-
-
-    }
-    editData(`/api/cart/update`,obj).then((res)=>{
-
-    })
-    }
+  } catch (error) {
+    console.error("Remove Quantity Error:", error);
+    context?.alertBox("error", "Failed to update cart item");
   }
-  const addQty = ()=>{
-    setQuantity(quantity  + 1)
+};
+
+const addQty = async () => {
+  try {
+    const newQty = quantity + 1;
+    setQuantity(newQty);
+
     const obj = {
-      _id:cartItem[0]?._id,
-      quantity:quantity + 1,
-      subTotal: props.item.price * ( quantity + 1 )
+      _id: cartItem[0]?._id,
+      quantity: newQty,
+      subTotal: props.item.price * newQty,
+    };
+
+    const res = await editData(`/api/cart/update`, obj);
+    context?.alertBox("success", res?.data?.message || "Cart updated");
+    context?.getCartItems();
+
+  } catch (error) {
+    console.error("Add Quantity Error:", error);
+    context?.alertBox("error", "Failed to update cart item");
+  }
+};
+
+// const removeQty =  ()=>{
+//  if(quantity !== 1 && quantity > 1){
+//     setQuantity(quantity - 1)
+//     }else{
+//       setQuantity(1)
+//     }
+//     if(quantity === 0){
+//       deleteData(`/api/cart/delete/${ cartItem[0]?._id}`).then((res)=>{
+//       //  setIsAdded(false)
+       
+//         context?.alertBox("success",res?.message)
+//         context?.getCartItems();
 
 
-    }
-    editData(`/api/cart/update`,obj).then((res)=>{
-         context?.alertBox("success",res?.data?.message)
-         context?.getCartItems();
-    })
+
+//       })
+//     }else{
+//        const obj = {
+//       _id:cartItem[0]?._id,
+//       quantity:quantity - 1,
+//       subTotal: props.item.price * (quantity -1)
+
+
+//     }
+//     editData(`/api/cart/update`,obj).then((res)=>{
+
+//     })
+//     }
+//   }
+//   const addQty = ()=>{
+//     setQuantity(quantity  + 1)
+//     const obj = {
+//       _id:cartItem[0]?._id,
+//       quantity:quantity + 1,
+//       subTotal: props.item.price * ( quantity + 1 )
+
+
+//     }
+//     editData(`/api/cart/update`,obj).then((res)=>{
+//          context?.alertBox("success",res?.data?.message)
+//          context?.getCartItems();
+//     })
 
             
-  }
+//   }
   const handleClickActiveTab=(ind ,name)=>{
   setProductActionInd(ind)
   setSelectedTab(name)

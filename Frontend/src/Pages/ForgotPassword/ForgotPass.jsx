@@ -84,48 +84,91 @@ const validValue = Object.values(formData).every(el =>el)
     };
 
     // Handle form submission (currently just logs data)
-    const handleSubmit =  (e) => {
-        e.preventDefault();
+    // const handleSubmit =  (e) => {
+    //     e.preventDefault();
 
-        setIsLoding(true)
-            if( formData.email === "" ){
-                context.alertBox("error","please enter email")
-                setIsLoding(false)
-                 return flase
+    //     setIsLoding(true)
+    //         if( formData.email === "" ){
+    //             context.alertBox("error","please enter email")
+    //             setIsLoding(false)
+    //              return flase
     
     
-            }
-             if(formData.newPassword <6  ){
-                context.alertBox("error","please enter password at least 6 digit")
-                    setIsLoding(false)
-                 return flase
-            }
-            if( formData.confirmPassword !== formData.newPassword ){
-                context.alertBox("error"," confirmPassword not match")
-                setIsLoding(false)
-                 return false
-            }
+    //         }
+    //          if(formData.newPassword <6  ){
+    //             context.alertBox("error","please enter password at least 6 digit")
+    //                 setIsLoding(false)
+    //              return flase
+    //         }
+    //         if( formData.confirmPassword !== formData.newPassword ){
+    //             context.alertBox("error"," confirmPassword not match")
+    //             setIsLoding(false)
+    //              return false
+    //         }
             
-            postData(`/api/user/forgetResetPassword ` ,formData).then((res)=>{
+    //         postData(`/api/user/forgetResetPassword ` ,formData).then((res)=>{
     
-                console.log(res)
-                localStorage.removeItem("userEmail")
-                localStorage.removeItem("actionType")
-                if(res?.error !== true){
-                setIsLoding(false)
-                context.alertBox("success", res?.message);
-                localStorage.setItem("userEmail",formData.email)
+    //             console.log(res)
+    //             localStorage.removeItem("userEmail")
+    //             localStorage.removeItem("actionType")
+    //             if(res?.error !== true){
+    //             setIsLoding(false)
+    //             context.alertBox("success", res?.message);
+    //             localStorage.setItem("userEmail",formData.email)
                
-                navigate("/login")
-                }else{
-                    context.alertBox("error", res?.message);
-                    setIsLoding(false)
-                }
-            })
+    //             navigate("/login")
+    //             }else{
+    //                 context.alertBox("error", res?.message);
+    //                 setIsLoding(false)
+    //             }
+    //         })
 
 
         
-    };
+    // };
+const handleSubmit = async (e) => {  // test
+  e.preventDefault();
+  setIsLoding(true);
+
+  try {
+    // Validation
+    if (formData.email === "") {
+      context.alertBox("error", "Please enter email");
+      return;
+    }
+
+    if (formData.newPassword.length < 6) {
+      context.alertBox("error", "Password must be at least 6 characters");
+      return;
+    }
+
+    if (formData.confirmPassword !== formData.newPassword) {
+      context.alertBox("error", "Confirm password does not match");
+      return;
+    }
+
+    // API call
+    const res = await postData(`/api/user/forgetResetPassword`, formData);
+    console.log(res);
+
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("actionType");
+
+    if (res?.error !== true) {
+      context.alertBox("success", res?.message);
+      localStorage.setItem("userEmail", formData.email);
+      navigate("/login");
+    } else {
+      context.alertBox("error", res?.message || "Failed to reset password");
+    }
+
+  } catch (error) {
+    console.error("Reset Password Error:", error);
+    context.alertBox("error", "Something went wrong. Please try again.");
+  } finally {
+    setIsLoding(false);
+  }
+};
 
     return (
        

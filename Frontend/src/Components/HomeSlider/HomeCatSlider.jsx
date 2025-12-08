@@ -15,13 +15,7 @@ const context = useContext(myContext)
 const [catData , setCatData] = useState([])
 const [isLoading, setIsLoading] = useState(true);  
 
-// const getCategory =  async () => {
-//   setIsLoading(true);
-// const res = await getData(`/api/category/`)
-// .then((res)=>{setCatData(res?.data)})
-// .finally(() => setIsLoading(false));  
-
-//   }
+ 
 const getCategory = async () => {
   try {
     setIsLoading(true);

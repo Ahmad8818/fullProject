@@ -22,7 +22,12 @@ const getCategory =  async () => {
     })
   }
   useEffect(()=>{
+    try {
     getCategory();
+      
+    } catch (error) {
+      console.error(`navigation get category ${error}`)
+    }
   },[])
   const toggleCategory = (ind) => {
     setOpenCategory(openCategory === ind ? null : ind);
@@ -48,7 +53,7 @@ const opencatPan = ()=>{
 
            }
             
-            <div className="col2 w-[100%] lg:w-[60%]  ">
+            <div className="col2 w-[100%] lg:w-[60%] lg:overflow-hidden  ">
                 <ul className='flex items-center gap-2 menu ' >
                     <li className='list-none'>
                         <Link to ='/' className='link  transition text-[14px] font-[500] '>

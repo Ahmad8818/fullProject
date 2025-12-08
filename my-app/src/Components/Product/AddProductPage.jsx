@@ -72,29 +72,81 @@ const AddProductPage = ({ onBackClick }) => {
   //     [name]: value,
   //   }));
   // };
+// const onChangeInput = (e) => {
+//   const { name, value } = e.target;
+
+//   setFormData((prev) => {
+// const updatedData = { ...prev, [name]: value };
+
+// // Convert to numbers explicitly
+// const price = parseFloat(updatedData.price);
+// const oldPrice = parseFloat(updatedData.oldPrice);
+
+// if (!isNaN(price) && !isNaN(oldPrice) && oldPrice > 0) {
+//   if (price > oldPrice) {
+//     updatedData.discount = "";
+//     updatedData.error = "Price cannot be greater than old price";
+//   } else if (price < oldPrice) {
+//     const discount = ((oldPrice - price) / oldPrice) * 100;
+//     updatedData.discount = Math.round(discount);
+//     updatedData.error = "";
+//   } else {
+//     // price == oldPrice
+//     updatedData.discount = 0;
+//     updatedData.error = "";
+//   }
+// }
+
+// return updatedData;
+
+
+
+//     // const updatedData = { ...prev, [name]: value };
+
+//     // // Convert to numbers
+//     // const price = parseFloat(updatedData.price);
+//     // const oldPrice = parseFloat(updatedData.oldPrice);
+
+//     // // Only calculate if both are valid numbers
+//     // if (!isNaN(price) && !isNaN(oldPrice) && oldPrice > 0 && price < oldPrice) {
+//     //   const discount = ((oldPrice - price) / oldPrice) * 100;
+//     //   updatedData.discount =  Math.round(discount);
+//     // } else {
+//     //   updatedData.discount = "";
+//     // }
+
+//     // return updatedData;
+//   });
+// };
 const onChangeInput = (e) => {
   const { name, value } = e.target;
 
   setFormData((prev) => {
+    // Update the state first
     const updatedData = { ...prev, [name]: value };
 
-    // Convert to numbers
+    // Parse price and oldPrice as numbers
     const price = parseFloat(updatedData.price);
     const oldPrice = parseFloat(updatedData.oldPrice);
 
+    // Reset discount and error by default
+    updatedData.discount = "";
+    updatedData.error = "";
+
     // Only calculate if both are valid numbers
-    if (!isNaN(price) && !isNaN(oldPrice) && oldPrice > 0 && price < oldPrice) {
-      const discount = ((oldPrice - price) / oldPrice) * 100;
-      updatedData.discount =  Math.round(discount);
-    } else {
-      updatedData.discount = "";
+    if (!isNaN(price) && !isNaN(oldPrice) && oldPrice > 0) {
+      if (price > oldPrice) {
+        updatedData.error = "Price cannot be greater than old price";
+      } else {
+        // price <= oldPrice
+        const discount = ((oldPrice - price) / oldPrice) * 100;
+        updatedData.discount = Math.round(discount);
+      }
     }
 
     return updatedData;
   });
 };
-
-
   const handleChangeProCat = (e) => {
     const selectedId = e.target.value;
     setProductCategory(selectedId);
@@ -397,11 +449,12 @@ if (preview?.length === 0){
     context.alertBox("error", "please select Product images");
     setIsLoading(false)
 }
-
-if(formData?.price > formData?.oldPrice){
-  context?.alertBox("error","the price is greater then oldPrice ")
-  setIsLoading(false)
-  return false 
+const price = Number(formData?.price);
+const oldPrice = Number(formData?.oldPrice);
+if (price > oldPrice) {
+  context?.alertBox("error", "The price cannot be greater than the old price");
+  setIsLoading(false);
+  return false;
 }
 
     // setIsLoading(true)

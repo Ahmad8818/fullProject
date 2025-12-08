@@ -21,7 +21,12 @@ const navigate  = useNavigate();
     })
   }
   useEffect(()=>{
+    try {
     getCategory();
+      
+    } catch (error) {
+      console.log(`error in category collapse ${error}`)
+    }
   },[])
   
 
@@ -40,7 +45,7 @@ const navigate  = useNavigate();
   
   return (
   <>
-     <div className="scroll">
+     <div className="scroll ">
         <ul className='w-full'>
           
           {
