@@ -127,32 +127,56 @@ const selectCatByName = (name) =>
 
   const selectThirdCatByName = (name) =>
     setFormData((prev) => ({ ...prev, thirdSubCat: name }));
-  const handleSubmit = (e) => {
-      e.preventDefault();
-      setIsLoading(true);
-  console.log("Submitting formData:", formData);
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+
+  try {
+    if (!preview?.length) {
+      context?.alertBox("error", "Please select at least one image for the banner");
+      return;
+    }
+
+    const res = await postData(`/api/banner/createBanner`, formData);
+    console.log(res);
+
+    context?.alertBox("success", "Banner created successfully");
+    navigate("/banners");
+  } catch (error) {
+    console.error("Error creating banner:", error);
+    context?.alertBox("error", "Failed to create banner");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+  // const handleSubmit = (e) => {
+
+  //     e.preventDefault();
+  //     setIsLoading(true);
   
-  if(preview?.length === 0){
+  // if(preview?.length === 0){
          
-      context?.alertBox("error", "please select image for category ")
-      setIsLoading(false);
+  //     context?.alertBox("error", "please select image for category ")
+  //     setIsLoading(false);
   
-        return false
+  //       return false
   
-      }
+  //     }
       
-  postData(`/api/banner/createBanner` , formData).then((res)=>{
-    console.log(res)
+  // postData(`/api/banner/createBanner` , formData).then((res)=>{
+  //   console.log(res)
   
   
-  setIsLoading(false)
+  // setIsLoading(false)
   
-  navigate("/banners")
-  })
+  // navigate("/banners")
+  // })
   
       
   
-    };
+  //   };
  
 return (
   <section className="bg-white shadow-md p-4 sm:p-6 rounded-lg w-full mx-auto">

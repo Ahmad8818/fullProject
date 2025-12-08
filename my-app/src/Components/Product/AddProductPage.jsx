@@ -159,18 +159,41 @@ const onChangeInput = (e) => {
       category: selectedId,
     }));
   };
-const getAllProductRam = async () => {
-  const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
-    setRamsData(res?.productRams)
-    console.log(res)
-  })
-}
+  //todo:test
+  const getAllProductRam = async () => {
+  try {
+    const res = await getData(`/api/product/getAllProRam/get`);
+    setRamsData(res?.productRams || []);
+    console.log("Product RAM data:", res);
+  } catch (error) {
+    console.error("Error fetching product RAM data:", error);
+    context?.alertBox("error", "Failed to fetch RAM data");
+  }
+};
+
 const getAllProductWeight = async () => {
-  const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
-    setWeightData(res?.productWeight)
-    console.log(res)
-  })
-}
+  try {
+    const res = await getData(`/api/product/getAllProWeight/get`);
+    setWeightData(res?.productWeight || []);
+    console.log("Product weight data:", res);
+  } catch (error) {
+    console.error("Error fetching product weight data:", error);
+    context?.alertBox("error", "Failed to fetch weight data");
+  }
+};
+
+// const getAllProductRam = async () => {
+//   const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
+//     setRamsData(res?.productRams)
+//     console.log(res)
+//   })
+// }
+// const getAllProductWeight = async () => {
+//   const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
+//     setWeightData(res?.productWeight)
+//     console.log(res)
+//   })
+// }
   useEffect(()=>{
   getAllProductRam();
   getAllProductWeight();
@@ -439,38 +462,80 @@ const onChangeFile2 = async (e, apiEndPoint) => {
     setUploading(false);
   }
 };
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-// if (formData.name === ""){
-//     context.alertBox("error", "please enter Product Name");
-// }
-if (preview?.length === 0){
-    context.alertBox("error", "please select Product images");
-    setIsLoading(false)
-}
-const price = Number(formData?.price);
-const oldPrice = Number(formData?.oldPrice);
-if (price > oldPrice) {
-  context?.alertBox("error", "The price cannot be greater than the old price");
-  setIsLoading(false);
-  return false;
-}
+  try {
+    if (preview?.length === 0) {
+      context.alertBox("error", "Please select product images");
+      setIsLoading(false);
+      return;
+    }
 
-    // setIsLoading(true)
-    console.log(" Submitting Form Data:", formData);
-    postData(`/api/product/createProduct`, formData).then((res) => {
-      if (res?.success) {
-        context.alertBox("success", res?.message);
-        setTimeout(()=>{
-        setIsLoading(false)
+    const price = Number(formData?.price);
+    const oldPrice = Number(formData?.oldPrice);
+
+    if (price > oldPrice) {
+      context?.alertBox("error", "The price cannot be greater than the old price");
+      setIsLoading(false);
+      return;
+    }
+
+    console.log("Submitting Form Data:", formData);
+
+    const res = await postData(`/api/product/createProduct`, formData);
+
+    if (res?.success) {
+      context.alertBox("success", res?.message);
+      setTimeout(() => {
+        setIsLoading(false);
         navigate("/products");
+      }, 1000);
+    } else {
+      context.alertBox("error", res?.message || "Failed to create product");
+      setIsLoading(false);
+    }
 
-        },1000)
+  } catch (error) {
+    console.error("Error submitting product:", error);
+    context.alertBox("error", "Something went wrong while creating the product");
+    setIsLoading(false);
+  }
+};
 
-      }
-    });
-  };
+//   const handleSubmit = (e) => {
+//     e.preventDefault();
+// // if (formData.name === ""){
+// //     context.alertBox("error", "please enter Product Name");
+// // }
+// if (preview?.length === 0){
+//     context.alertBox("error", "please select Product images");
+//     setIsLoading(false)
+// }
+// const price = Number(formData?.price);
+// const oldPrice = Number(formData?.oldPrice);
+// if (price > oldPrice) {
+//   context?.alertBox("error", "The price cannot be greater than the old price");
+//   setIsLoading(false);
+//   return false;
+// }
+
+//     // setIsLoading(true)
+//     console.log(" Submitting Form Data:", formData);
+//     postData(`/api/product/createProduct`, formData).then((res) => {
+//       if (res?.success) {
+//         context.alertBox("success", res?.message);
+//         setTimeout(()=>{
+//         setIsLoading(false)
+//         navigate("/products");
+
+//         },1000)
+
+//       }
+//     });
+//   };
 
   
   const sizes = ["S", "M", "L", "XL","XXL"];

@@ -76,64 +76,130 @@ const selectSubCatFun = (catName) => {
     parentCatName: catName
   }));
 };
+//todo:test
+const handleSubmitSubCategory = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
 
-  // Sub Category Submit
-  const handleSubmitSubCategory = (e) => {
-    e.preventDefault();
-     setIsLoading(true);
-        if(formData.name === ""){
-           
-          alertBox("error", "please enter category name ")
-        setIsLoading(false);
-          return false
-    
-        }
-        if(mainCategory === ""){
-           
-        alertBox("error", "please select Product category ")
-        setIsLoading(false);
-    
-          return false
-    
-        }
-    postData(`/api/category/createCategory` , formData).then((res)=>{
-    
-    
-    setIsLoading(false)
-    onBackClick()
-    })
-    context?.getCat()
-  };
+  if (!formData.name.trim()) {
+    alertBox("error", "Please enter category name");
+    setIsLoading(false);
+    return;
+  }
 
-  // Third Level Category Submit
-  const handleSubmitThirdLevelCategory = (e) => {
-     e.preventDefault();
-     setIsSubLoading(true);
-        if(formData2.name === ""){
-           
-          alertBox("error", "please enter category name ")
-        setIsSubLoading(false);
-          return false
-    
-        }
-        if(subCategory === ""){
-           
-        alertBox("error", "please select Product category ")
-        setIsSubLoading(false);
-    
-          return false
-    
-        }
-    postData(`/api/category/createCategory` , formData2).then((res)=>{
-    
-    
-    setIsSubLoading(false)
-    onBackClick()
+  if (!mainCategory) {
+    alertBox("error", "Please select a Product category");
+    setIsLoading(false);
+    return;
+  }
 
-    // Navigate("/subCategoriesShow")
-    })
-    context?.getCat()
-  };
+  try {
+    const res = await postData(`/api/category/createCategory`, formData);
+    if (res?.success) {
+      alertBox("success", res?.message || "Subcategory created successfully");
+      onBackClick();
+      context?.getCat();
+    } else {
+      alertBox("error", res?.message || "Failed to create subcategory");
+    }
+  } catch (error) {
+    console.error("Error creating subcategory:", error);
+    alertBox("error", "Something went wrong");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+const handleSubmitThirdLevelCategory = async (e) => {
+  e.preventDefault();
+  setIsSubLoading(true);
+
+  if (!formData2.name.trim()) {
+    alertBox("error", "Please enter category name");
+    setIsSubLoading(false);
+    return;
+  }
+
+  if (!subCategory) {
+    alertBox("error", "Please select a Product category");
+    setIsSubLoading(false);
+    return;
+  }
+
+  try {
+    const res = await postData(`/api/category/createCategory`, formData2);
+    if (res?.success) {
+      alertBox("success", res?.message || "Third-level category created successfully");
+      onBackClick();
+      context?.getCat();
+    } else {
+      alertBox("error", res?.message || "Failed to create category");
+    }
+  } catch (error) {
+    console.error("Error creating third-level category:", error);
+    alertBox("error", "Something went wrong");
+  } finally {
+    setIsSubLoading(false);
+  }
+};
+
+  // // Sub Category Submit
+  // const handleSubmitSubCategory = (e) => {
+  //   e.preventDefault();
+  //    setIsLoading(true);
+  //       if(formData.name === ""){
+           
+  //         alertBox("error", "please enter category name ")
+  //       setIsLoading(false);
+  //         return false
+    
+  //       }
+  //       if(mainCategory === ""){
+           
+  //       alertBox("error", "please select Product category ")
+  //       setIsLoading(false);
+    
+  //         return false
+    
+  //       }
+  //   postData(`/api/category/createCategory` , formData).then((res)=>{
+    
+    
+  //   setIsLoading(false)
+  //   onBackClick()
+  //   })
+  //   context?.getCat()
+  // };
+
+  // // Third Level Category Submit
+  // const handleSubmitThirdLevelCategory = (e) => {
+  //    e.preventDefault();
+  //    setIsSubLoading(true);
+  //       if(formData2.name === ""){
+           
+  //         alertBox("error", "please enter category name ")
+  //       setIsSubLoading(false);
+  //         return false
+    
+  //       }
+  //       if(subCategory === ""){
+           
+  //       alertBox("error", "please select Product category ")
+  //       setIsSubLoading(false);
+    
+  //         return false
+    
+  //       }
+  //   postData(`/api/category/createCategory` , formData2).then((res)=>{
+    
+    
+  //   setIsSubLoading(false)
+  //   onBackClick()
+
+  //   // Navigate("/subCategoriesShow")
+  //   })
+  //   context?.getCat()
+  // };
 
   // Available sub-categories by main category
   const subCategoriesForThirdLevel = {

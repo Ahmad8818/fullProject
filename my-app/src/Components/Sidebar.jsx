@@ -23,9 +23,9 @@ const navigate = useNavigate();
   const isOpenSubmenu = (index) => {
     setOpenDropdown(openDropdown === index ? null : index);
   };
-const logout = ()=>{
+const logout = async ()=>{
   setAnchorEl(null);
-  getData(`/api/user/logout?token=${localStorage.getItem('accessToken')}`,{withCredentials: true}).then((res)=>{
+  await getData(`/api/user/logout?token=${localStorage.getItem('accessToken')}`,{withCredentials: true}).then((res)=>{
     setIsAuthenticated(false);
     localStorage.removeItem("accessToken")
     localStorage.removeItem("refreshToken")

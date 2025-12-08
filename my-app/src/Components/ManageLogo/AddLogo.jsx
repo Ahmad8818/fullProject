@@ -93,31 +93,56 @@ const removeImage = async (image, index) => {
     console.error("Error deleting image:", error);
   }
 };
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-console.log("Submitting formData:", formData);
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+  console.log("Submitting formData:", formData);
 
-if(preview?.length === 0){
-       
-    context?.alertBox("error", "please select image for category ")
+  if (!preview?.length) {
+    context?.alertBox("error", "Please select at least one image");
     setIsLoading(false);
+    return;
+  }
 
-      return false
+  try {
+    const res = await postData(`/api/logo/createLogo`, formData);
+    console.log(res);
+    context?.alertBox("success", "Logo created successfully");
+    navigate("/logo");
+  } catch (error) {
+    console.error("Error creating logo:", error);
+    context?.alertBox("error", "Failed to create logo");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
-    }
+//   const handleSubmit = (e) => {
+//     e.preventDefault();
+//     setIsLoading(true);
+// console.log("Submitting formData:", formData);
+
+// if(preview?.length === 0){
+       
+//     context?.alertBox("error", "please select image for category ")
+//     setIsLoading(false);
+
+//       return false
+
+//     }
     
-postData(`/api/logo/createLogo` , formData).then((res)=>{
+// postData(`/api/logo/createLogo` , formData).then((res)=>{
 
 
-setIsLoading(false)
+// setIsLoading(false)
 
-navigate("/logo")
-})
+// navigate("/logo")
+// })
 
     
 
-  };
+//   };
 
    
 

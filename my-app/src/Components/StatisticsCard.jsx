@@ -16,22 +16,52 @@ const StatisticsCards = ({ stats }) => {
   const [allOrder, setAllOrder] = useState("")
   const [allPro, setAllPro] = useState("")
 
+//todo:test
+// Fetch all users
+const getAlluser = async () => {
+  try {
+    const res = await getData('/api/user/getAllUser');
+    setAllUser(res?.user || []);
+  } catch (error) {
+    console.error("Error fetching users:", error);
+  }
+};
 
-  const getAlluser = async ()=>{
-   await getData('/api/user/getAllUser').then((res)=>{
-      setAllUser(res?.user)
-    })
+// Fetch all orders
+const getAllOrder = async () => {
+  try {
+    const res = await getData('/api/order/orderList');
+    setAllOrder(res?.data || []);
+  } catch (error) {
+    console.error("Error fetching orders:", error);
   }
-  const getAllOrder = async ()=>{
-   await getData('/api/order/orderList').then((res)=>{
-      setAllOrder(res?.data)
-    })
+};
+
+// Fetch all products
+const getAllProduct = async () => {
+  try {
+    const res = await getData('/api/product/getAllProduct');
+    setAllPro(res?.products || []);
+  } catch (error) {
+    console.error("Error fetching products:", error);
   }
-  const getAllProduct = async ()=>{
-   await getData('/api/product/getAllProduct').then((res)=>{
-      setAllPro(res?.products)
-    })
-  }
+};
+
+  // const getAlluser = async ()=>{
+  //  await getData('/api/user/getAllUser').then((res)=>{
+  //     setAllUser(res?.user)
+  //   })
+  // }
+  // const getAllOrder = async ()=>{
+  //  await getData('/api/order/orderList').then((res)=>{
+  //     setAllOrder(res?.data)
+  //   })
+  // }
+  // const getAllProduct = async ()=>{
+  //  await getData('/api/product/getAllProduct').then((res)=>{
+  //     setAllPro(res?.products)
+  //   })
+  // }
 
 
   useEffect(()=>{

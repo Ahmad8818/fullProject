@@ -21,12 +21,23 @@ import { deleteData, getData } from '../../utils/api';
 
 const BannerList = () => {
 const [getBanner , setBanner] = useState([])
+//todo:test
 const bannerData = async () => {
-  const res = await getData("/api/banner/").then((res)=>{
-    console.log( "BannerData",res?.data)
-    setBanner(res?.data)
-  })
-}
+  try {
+    const res = await getData("/api/banner/");
+    console.log("BannerData", res?.data);
+    setBanner(res?.data || []);
+  } catch (error) {
+    console.error("Error fetching banners:", error);
+  }
+};
+
+// const bannerData = async () => {
+//   const res = await getData("/api/banner/").then((res)=>{
+//     console.log( "BannerData",res?.data)
+//     setBanner(res?.data)
+//   })
+// }
   const navigate = useNavigate();
   
   useEffect(()=>{

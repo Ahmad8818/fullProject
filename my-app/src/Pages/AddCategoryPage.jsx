@@ -98,64 +98,121 @@ for(var i = 0 ; i < files.length; i++){
       images:previewArr
     }))
   };
- 
-
-const removeImage = async (image, index) => {
+ //todo:test
+ const removeImage = async (image, index) => {
   try {
-    //  First remove from Cloudinary
+    // Remove image from Cloudinary
     const res = await deleteImages(`/api/category/deleteImage?img=${image}`);
     console.log(res.data);
 
     if (res.data?.result?.result === "ok") {
-      //  Then remove from preview state so <img> doesn't show
+      // Remove from preview state so <img> doesn't show
       setPreview((prev) => prev.filter((_, i) => i !== index));
 
-      //  Also update formData images
+      // Update formData images
       setFormData((prev) => ({
         ...prev,
         images: prev.images.filter((_, i) => i !== index),
       }));
     } else {
       console.warn("Failed to delete image:", res.data);
+      alertBox("error", "Failed to delete image. Please try again.");
     }
   } catch (error) {
     console.error("Error deleting image:", error);
+    alertBox("error", "Error deleting image. Please try again.");
   }
 };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    if(formData.name === ""){
-       
-      alertBox("error", "please enter category name ")
-    setIsLoading(false);
-      return false
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
 
+  try {
+    if (!formData.name || formData.name.trim() === "") {
+      alertBox("error", "Please enter category name");
+      return;
     }
-    if(preview?.length === 0){
-       
-    alertBox("error", "please select image for category ")
-    setIsLoading(false);
 
-      return false
-
+    if (!preview || preview.length === 0) {
+      alertBox("error", "Please select at least one image for the category");
+      return;
     }
-postData(`/api/category/createCategory` , formData).then((res)=>{
-  console.log(res)
+
+    const res = await postData(`/api/category/createCategory`, formData);
+    console.log(res);
+
+    if (res?.error !== true) {
+      alertBox("success", res?.message || "Category created successfully");
+      navigate("/categoriesSection");
+    } else {
+      alertBox("error", res?.message || "Failed to create category");
+    }
+  } catch (error) {
+    console.error("Error creating category:", error);
+    alertBox("error", "Something went wrong. Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
 
-setIsLoading(false)
-// onBackClick()
+// const removeImage = async (image, index) => {
+//   try {
+//     //  First remove from Cloudinary
+//     const res = await deleteImages(`/api/category/deleteImage?img=${image}`);
+//     console.log(res.data);
 
-navigate("/categoriesSection")
-})
+//     if (res.data?.result?.result === "ok") {
+//       //  Then remove from preview state so <img> doesn't show
+//       setPreview((prev) => prev.filter((_, i) => i !== index));
+
+//       //  Also update formData images
+//       setFormData((prev) => ({
+//         ...prev,
+//         images: prev.images.filter((_, i) => i !== index),
+//       }));
+//     } else {
+//       console.warn("Failed to delete image:", res.data);
+//     }
+//   } catch (error) {
+//     console.error("Error deleting image:", error);
+//   }
+// };
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+//     setIsLoading(true);
+//     if(formData.name === ""){
+       
+//       alertBox("error", "please enter category name ")
+//     setIsLoading(false);
+//       return false
+
+//     }
+//     if(preview?.length === 0){
+       
+//     alertBox("error", "please select image for category ")
+//     setIsLoading(false);
+
+//       return false
+
+//     }
+// postData(`/api/category/createCategory` , formData).then((res)=>{
+//   console.log(res)
+
+
+// setIsLoading(false)
+// // onBackClick()
+
+// navigate("/categoriesSection")
+// })
 
     
 
 
   
-   };
+//    };
 
   return (
     <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">

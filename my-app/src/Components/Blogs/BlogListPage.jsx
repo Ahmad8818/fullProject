@@ -11,12 +11,23 @@ import { useState } from 'react';
 
 const BlogListPage = () => {
 const [getBlog , setBlog] = useState([])
+//todo:test
 const blogData = async () => {
-  const res = await getData("/api/blog/").then((res)=>{
-    console.log( "BlogData",res?.data)
-    setBlog(res?.data)
-  })
-}
+  try {
+    const res = await getData("/api/blog/");
+    console.log("BlogData", res?.data);
+    setBlog(res?.data || []);
+  } catch (error) {
+    console.error("Error fetching blog data:", error);
+  }
+};
+
+// const blogData = async () => {
+//   const res = await getData("/api/blog/").then((res)=>{
+//     console.log( "BlogData",res?.data)
+//     setBlog(res?.data)
+//   })
+// }
   const navigate = useNavigate();
   
   useEffect(()=>{
@@ -24,13 +35,9 @@ const blogData = async () => {
   },[])
  
 const handleDelete = async (id) => {
-
   try {
-   
-    const res = await deleteData(`/api/blog/${id}`);
-    blogData();
-
-    
+   const res = await deleteData(`/api/blog/${id}`);
+    blogData();  
   } catch (error) {
     console.error("Delete error:", error);
     // alert( "Something went wrong while deleting category.");

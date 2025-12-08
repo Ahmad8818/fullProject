@@ -14,20 +14,32 @@ const navigate = useNavigate()
     navigate(`/editHomeSlide/${sliderId}`);
   };
 const [sliderData,setSliderData] = useState([])
-useEffect(()=>{
-getData("/api/slide/").then((res)=>{
-setSliderData(res?.data)
-})
-},[id])
+//todo:test
+  const fetchSlides = async () => {
+    try {
+      const res = await getData("/api/slide/");
+      setSliderData(res?.data || []);
+    } catch (error) {
+      console.error("Error fetching slides:", error);
+      context?.alertBox("error", "Failed to fetch slides");
+    }
+  };
+useEffect(() => {
+  fetchSlides();
+}, [id]);
+
+// useEffect(()=>{
+// getData("/api/slide/").then((res)=>{
+// setSliderData(res?.data)
+// })
+// },[id])
 const handleDelete = async (id) => {
 
   try {
    
     const res = await deleteData(`/api/slide/${id}`);
     
-getData("/api/slide/").then((res)=>{
-setSliderData(res?.data)
-})
+fetchSlides();
     
   } catch (error) {
     console.error("Delete error:", error);

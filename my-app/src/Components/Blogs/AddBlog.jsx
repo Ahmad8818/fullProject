@@ -79,21 +79,47 @@ const AddBlog = () => {
   const onchangeDescription = (e) => {
     setFormData((prev) => ({ ...prev, description: e.target.value }));
   };
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    if (preview.length === 0) {
-      context?.alertBox("error", "Please select at least one image.");
-      setIsLoading(false);
-      return;
-    }
-
-    const res = await postData(`/api/blog/createBlog`, formData);
-    if (res) navigate("/blogs");
+  if (preview.length === 0) {
+    context?.alertBox("error", "Please select at least one image.");
     setIsLoading(false);
-  };
+    return;
+  }
+
+  try {
+    const res = await postData(`/api/blog/createBlog`, formData);
+    if (res?.error !== true) {
+      context?.alertBox("success", res?.message || "Blog created successfully");
+      navigate("/blogs");
+    } else {
+      context?.alertBox("error", res?.message || "Failed to create blog");
+    }
+  } catch (error) {
+    console.error("Error creating blog:", error);
+    context?.alertBox("error", "An unexpected error occurred");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setIsLoading(true);
+
+  //   if (preview.length === 0) {
+  //     context?.alertBox("error", "Please select at least one image.");
+  //     setIsLoading(false);
+  //     return;
+  //   }
+
+  //   const res = await postData(`/api/blog/createBlog`, formData);
+  //   if (res) navigate("/blogs");
+  //   setIsLoading(false);
+  // };
 
   return (
     <section className="bg-white shadow-md !p-4 sm:!p-6 rounded-lg w-full mx-auto">

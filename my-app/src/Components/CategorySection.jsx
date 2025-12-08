@@ -25,11 +25,25 @@ const handleEditCategory = (categoryId) => {
     navigate(`/editCategories/${categoryId}`);
   };
 const [catData,setCatData] = useState([])
-useEffect(()=>{
-getData("/api/category/").then((res)=>{
-setCatData(res?.data)
-})
-},[id])
+  const fetchCategories = async () => {
+    try {
+      const res = await getData("/api/category/");
+      setCatData(res?.data || []);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+    }
+  };
+useEffect(() => {
+
+
+  fetchCategories();
+}, []); // No need to depend on `id` if fetching all categories
+
+// useEffect(()=>{
+// getData("/api/category/").then((res)=>{
+// setCatData(res?.data)
+// })
+// },[id])
 
   
 
@@ -37,9 +51,8 @@ const handleDelete = async (id) => {
 
   try {
     const res = await deleteData(`/api/category/${id}`);
-getData("/api/category/").then((res)=>{
-setCatData(res?.data)
-})
+  fetchCategories();
+
     
   } catch (error) {
     console.error("Delete error:", error);

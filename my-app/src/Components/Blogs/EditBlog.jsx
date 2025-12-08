@@ -30,19 +30,40 @@ const [formData , setFormData] = useState({
   description:""
   
   })
-  
-  useEffect(()=>{
-  getData(`/api/blog/${id}`).then((res)=>{
-    const data = res?.data || {};
-setFormData({
-      images: data?.images || [],
-      title: data?.title || "",
-      description:data?.description,
-    });
-    setPreview(data?.images || []);
+  //todo:test
+  useEffect(() => {
+  const fetchBlog = async () => {
+    try {
+      const res = await getData(`/api/blog/${id}`);
+      const data = res?.data || {};
 
-    })
-  },[id])
+      setFormData({
+        images: data?.images || [],
+        title: data?.title || "",
+        description: data?.description || "",
+      });
+
+      setPreview(data?.images || []);
+    } catch (error) {
+      console.error("Error fetching blog data:", error);
+      context?.alertBox("error", "Failed to load blog data");
+    }
+  };
+
+  fetchBlog();
+}, [id]);
+//   useEffect(()=>{
+//   getData(`/api/blog/${id}`).then((res)=>{
+//     const data = res?.data || {};
+// setFormData({
+//       images: data?.images || [],
+//       title: data?.title || "",
+//       description:data?.description,
+//     });
+//     setPreview(data?.images || []);
+
+//     })
+//   },[id])
   const onChangeInput = (e) => {
       const { name, value } = e.target;
       setFormData((prev) => ({
@@ -120,34 +141,58 @@ const onchangeDescription = (e) => {
     description: e.target.value,
   }));
 };
+//todo:test
 
 
-  const handleSubmit = (e) => {
-        e.preventDefault();
-        setIsLoading(true);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+
+  try {
     console.log("Submitting formData:", formData);
+
+    if (!preview?.length) {
+      context?.alertBox("error", "Please select at least one image for the blog");
+      return;
+    }
+
+    await editData(`/api/blog/${id}`, formData);
+    context?.alertBox("success", "Blog updated successfully");
+    navigate("/blogs");
+  } catch (error) {
+    console.error("Error updating blog:", error);
+    context?.alertBox("error", "Failed to update blog");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+  // const handleSubmit = (e) => {
+  //       e.preventDefault();
+  //       setIsLoading(true);
+  //   console.log("Submitting formData:", formData);
     
-    if(preview?.length === 0){
+  //   if(preview?.length === 0){
            
-        context?.alertBox("error", "please select image for category ")
-        setIsLoading(false);
+  //       context?.alertBox("error", "please select image for category ")
+  //       setIsLoading(false);
     
-          return false
+  //         return false
     
-        }
+  //       }
         
-    editData(`/api/blog/${id}` , formData).then((res)=>{
-      console.log(res)
+  //   editData(`/api/blog/${id}` , formData).then((res)=>{
+  //     console.log(res)
     
     
-    setIsLoading(false)
+  //   setIsLoading(false)
     
-    navigate("/blogs")
-    })
+  //   navigate("/blogs")
+  //   })
     
         
     
-      };
+  //     };
  
 return (
   <section className="bg-white shadow-md p-4 sm:p-6 rounded-lg w-full mx-auto">

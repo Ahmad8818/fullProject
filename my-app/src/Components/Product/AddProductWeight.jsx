@@ -26,12 +26,23 @@ const AddProductWeight = () => {
     const [name,setName] = useState()
     const [editId , setEditId] = useState("")
   const [weightData, setWeightData] = useState([]);
-const getAllProductWeight = async () => {
-  const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
-    setWeightData(res?.productWeight)
-    console.log(res)
-  })
-}
+  //todo:test
+  const getAllProductWeight = async () => {
+  try {
+    const res = await getData(`/api/product/getAllProWeight/get`);
+    setWeightData(res?.productWeight || []);
+    console.log("Fetched Weights:", res);
+  } catch (error) {
+    console.error("Error fetching product weights:", error);
+  }
+};
+
+// const getAllProductWeight = async () => {
+//   const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
+//     setWeightData(res?.productWeight)
+//     console.log(res)
+//   })
+// }
   useEffect(()=>{
   getAllProductWeight();
 },[])
@@ -41,54 +52,109 @@ const getAllProductWeight = async () => {
       setRamValue('');
     }
   };
-
-  const handleDelete = (id) => {
-    setIsLoading(true)
-    deleteData(`/api/product/deleteProWeight/${id}`,weightData).then((res)=>{
-     getAllProductWeight();
-setIsLoading(false)
-    })
-    const newRams = rams.filter((_, i) => i !== index);
-    setRams(newRams);
-  };
-
-  // Note: Edit functionality is left as a placeholder as it requires more complex state management.
-  const handleEdit = (id) => {
-    setIsLoading(true)
-getData(`/api/product/getProWeight/${id}`).then((res)=>{
-  setName(res?.productWeight?.name)
-  setEditId(res?.productWeight?._id)
-  
-})
-
-  };
-  const handleSubmit = (e)=>{
-       e.preventDefault();
-    setIsLoading(true)
-
-if(name === ""){
-    context.alertBox("error","please Add Product Weight ")
-    return false
-}
-if(editId === ""){
-postData(`/api/product/createProWeight`,{name:name}).then((res)=>{
-context.alertBox("success",res?.message)
-    setIsLoading(false)
-getAllProductWeight();
-setName("")
-})
-}
-if(editId !== ""){
-  editData(`/api/product/updateProWeight/${editId}`,{name:name}).then((res)=>{
-context.alertBox("success",res?.message)
-    setIsLoading(false)
-getAllProductWeight();
-setName("")
-})
-}
-
-
+//todo:test
+const handleDelete = async (id) => {
+  setIsLoading(true);
+  try {
+    await deleteData(`/api/product/deleteProWeight/${id}`);
+    context.alertBox("success", "Weight deleted successfully");
+    await getAllProductWeight();
+  } catch (error) {
+    console.error("Error deleting weight:", error);
+    context.alertBox("error", "Failed to delete weight");
+  } finally {
+    setIsLoading(false);
   }
+};
+
+const handleEdit = async (id) => {
+  setIsLoading(true);
+  try {
+    const res = await getData(`/api/product/getProWeight/${id}`);
+    setName(res?.productWeight?.name || "");
+    setEditId(res?.productWeight?._id || "");
+  } catch (error) {
+    console.error("Error fetching weight:", error);
+    context.alertBox("error", "Failed to fetch weight");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  if (!name.trim()) {
+    context.alertBox("error", "Please add product weight");
+    return;
+  }
+
+  setIsLoading(true);
+  try {
+    if (!editId) {
+      const res = await postData(`/api/product/createProWeight`, { name });
+      context.alertBox("success", res?.message);
+    } else {
+      const res = await editData(`/api/product/updateProWeight/${editId}`, { name });
+      context.alertBox("success", res?.message);
+    }
+    setName("");
+    setEditId("");
+    await getAllProductWeight();
+  } catch (error) {
+    console.error("Error saving weight:", error);
+    context.alertBox("error", "Failed to save weight");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+//   const handleDelete = (id) => {
+//     setIsLoading(true)
+//     deleteData(`/api/product/deleteProWeight/${id}`,weightData).then((res)=>{
+//      getAllProductWeight();
+// setIsLoading(false)
+//     })
+//     const newRams = rams.filter((_, i) => i !== index);
+//     setRams(newRams);
+//   };
+
+//   // Note: Edit functionality is left as a placeholder as it requires more complex state management.
+//   const handleEdit = (id) => {
+//     setIsLoading(true)
+// getData(`/api/product/getProWeight/${id}`).then((res)=>{
+//   setName(res?.productWeight?.name)
+//   setEditId(res?.productWeight?._id)
+  
+// })
+
+//   };
+//   const handleSubmit = (e)=>{
+//        e.preventDefault();
+//     setIsLoading(true)
+
+// if(name === ""){
+//     context.alertBox("error","please Add Product Weight ")
+//     return false
+// }
+// if(editId === ""){
+// postData(`/api/product/createProWeight`,{name:name}).then((res)=>{
+// context.alertBox("success",res?.message)
+//     setIsLoading(false)
+// getAllProductWeight();
+// setName("")
+// })
+// }
+// if(editId !== ""){
+//   editData(`/api/product/updateProWeight/${editId}`,{name:name}).then((res)=>{
+// context.alertBox("success",res?.message)
+//     setIsLoading(false)
+// getAllProductWeight();
+// setName("")
+// })
+// }
+
+
+//   }
 
    
 return (

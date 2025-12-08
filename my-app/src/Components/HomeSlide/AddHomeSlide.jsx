@@ -94,32 +94,57 @@ const removeImage = async (image, index) => {
     console.error("Error deleting image:", error);
   }
 };
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-console.log("Submitting formData:", formData);
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+  console.log("Submitting formData:", formData);
 
-if(preview?.length === 0){
-       
-    context?.alertBox("error", "please select image for category ")
+  if (!preview?.length) {
+    context?.alertBox("error", "Please select at least one image");
     setIsLoading(false);
+    return;
+  }
 
-      return false
+  try {
+    const res = await postData(`/api/slide/createSlider`, formData);
+    console.log(res);
+    context?.alertBox("success", res?.message || "Slider created successfully");
+    navigate("/slides");
+  } catch (error) {
+    console.error("Error creating slider:", error);
+    context?.alertBox("error", "Failed to create slider");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
-    }
+//   const handleSubmit = (e) => {
+//     e.preventDefault();
+//     setIsLoading(true);
+// console.log("Submitting formData:", formData);
+
+// if(preview?.length === 0){
+       
+//     context?.alertBox("error", "please select image for category ")
+//     setIsLoading(false);
+
+//       return false
+
+//     }
     
-postData(`/api/slide/createSlider` , formData).then((res)=>{
-  console.log(res)
+// postData(`/api/slide/createSlider` , formData).then((res)=>{
+//   console.log(res)
 
 
-setIsLoading(false)
+// setIsLoading(false)
 
-navigate("/slides")
-})
+// navigate("/slides")
+// })
 
     
 
-  };
+//   };
 
    
 

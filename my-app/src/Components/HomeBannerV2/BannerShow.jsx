@@ -8,13 +8,23 @@ const BannerShow = () => {
   const {id} = useParams();
 
     const [getBanners , setBanners] = useState()
+//todo:test
+const getBanner = async () => {
+  try {
+    const res = await getData(`/api/bannerV1/${id}`);
+    console.log("Banner data:", res);
+    setBanners(res?.data);
+  } catch (error) {
+    console.error("Error fetching banner:", error);
+  }
+};
 
-    const getBanner = async () => {
-       const res = await  getData(`/api/bannerV1/${id}`).then((res)=>{
-        console.log(res)
-            setBanners(res?.data)
-        })
-    }
+    // const getBanner = async () => {
+    //    const res = await  getData(`/api/bannerV1/${id}`).then((res)=>{
+    //     console.log(res)
+    //         setBanners(res?.data)
+    //     })
+    // }
     useEffect(()=>{
         getBanner()
     },[id])

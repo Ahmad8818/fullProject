@@ -18,15 +18,35 @@ const [uploading, setuploading] = useState(false)
 const selectedImages = [];
 const [showBannerImagesToggle, setShowBannerImagesToggle] = useState(false);
 const [formData , setFormData] = useState({images:[]})
-
-   useEffect(() => {
-      getData(`/api/logo/${id}`).then((res) => {
-        setFormData({
-          images: res?.data?.images || [],
-        });
-        setPreview(res?.data?.images || []);
+//todo:test
+useEffect(() => {
+  const fetchLogo = async () => {
+    try {
+      const res = await getData(`/api/logo/${id}`);
+      const data = res?.data || {};
+      setFormData({
+        images: data.images || [],
       });
-    }, [id]);
+      setPreview(data.images || []);
+    } catch (error) {
+      console.error("Error fetching logo:", error);
+      context?.alertBox("error", "Failed to fetch logo data");
+    }
+  };
+
+  if (id) {
+    fetchLogo();
+  }
+}, [id]);
+
+  //  useEffect(() => {
+  //     getData(`/api/logo/${id}`).then((res) => {
+  //       setFormData({
+  //         images: res?.data?.images || [],
+  //       });
+  //       setPreview(res?.data?.images || []);
+  //     });
+  //   }, [id]);
     const updatePreview = (newImages) => {
     setPreview(newImages);
     setFormData((prev) => ({
@@ -111,31 +131,62 @@ const removeImage = async (image, index) => {
     console.error("Error deleting image:", error);
   }
 };
-  const handleSubmit = async (e) => {
-      e.preventDefault();
-      setIsLoading(true);
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+
+  if (!preview || preview.length === 0) {
+    context.alertBox("error", "Please select at least one image");
+    setIsLoading(false);
+    return;
+  }
+
+  try {
+    const res = await editData(`/api/logo/${id}`, {
+      ...formData,
+      images: preview, // ensure latest preview is sent
+    });
+
+    if (res?.error) {
+      context.alertBox("error", res.message || "Failed to update category");
+    } else {
+      context.alertBox("success", "Category updated successfully");
+      navigate("/logo");
+    }
+  } catch (error) {
+    console.error("Error updating category:", error);
+    context.alertBox("error", "Failed to update category");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+  // const handleSubmit = async (e) => {
+  //     e.preventDefault();
+  //     setIsLoading(true);
   
        
-      if (preview.length === 0) {
-        alertBox("error", "Please select at least one image");
-        setIsLoading(false);
-        return;
-      }
+  //     if (preview.length === 0) {
+  //       alertBox("error", "Please select at least one image");
+  //       setIsLoading(false);
+  //       return;
+  //     }
   
-      try {
-        await editData(`/api/logo/${id}`, {
-          ...formData,
-          images: preview, // make sure latest preview is sent
-        });
-        context.alertBox("success", "Category updated successfully");
-        navigate("/logo");
-      } catch (error) {
-        console.error("Error updating category:", error);
-        context.alertBox("error", "Failed to update category");
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  //     try {
+  //       await editData(`/api/logo/${id}`, {
+  //         ...formData,
+  //         images: preview, // make sure latest preview is sent
+  //       });
+  //       context.alertBox("success", "Category updated successfully");
+  //       navigate("/logo");
+  //     } catch (error) {
+  //       console.error("Error updating category:", error);
+  //       context.alertBox("error", "Failed to update category");
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
 
   return (
     <section className="bg-white shadow-md !p-6 rounded-lg w-full mx-auto">

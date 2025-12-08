@@ -2,6 +2,8 @@
 //idea:github code 
 import axios from "axios";
 const apiUrl = import.meta.env.VITE_API_URL;
+
+
 export const postData = async (url, formData) => {
     try {
       const response = await fetch(apiUrl + url, {
@@ -39,122 +41,243 @@ export const getData = async (url, formData) => {
       return error
     }
 }
+//todo:test
+// Upload new images (POST)
+export const postImages = async (url, formData) => {
+  const token = localStorage.getItem("accessToken");
+  const params = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "multipart/form-data",
+    },
+  };
 
-export const uploadImages = async (url , updateData) => {
-  const token = localStorage.getItem("accessToken")
-   const params = {
-         headers:{
-        'Authorization': `Bearer ${token}`, // include your api
-        'Content-Type':'multipart/form-data', //adjust the content type as method
-      },
-}
-     var response;
-    await  axios.put(apiUrl + url, updateData, params).then((res)=>{
-        response = res;
-      console.log(response)
+  try {
+    const response = await axios.post(apiUrl + url, formData, params);
+    console.log("postImages response:", response);
+    return response;
+  } catch (error) {
+    console.error("postImages failed:", error);
+    return { error, message: "Image upload failed" };
+  }
+};
 
-    })
-     return response;
+// Update existing images (PUT)
+export const uploadImages = async (url, updateData) => {
+  const token = localStorage.getItem("accessToken");
+  const params = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "multipart/form-data",
+    },
+  };
 
+  try {
+    const response = await axios.put(apiUrl + url, updateData, params);
+    console.log("uploadImages response:", response);
+    return response;
+  } catch (error) {
+    console.error("uploadImages failed:", error);
+    return { error, message: "Image update failed" };
+  }
+};
 
+// Update JSON data (PUT)
+export const editData = async (url, updateData) => {
+  const token = localStorage.getItem("accessToken");
+  const params = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  };
 
- }
-export const postImages = async (url , formData) => {
-  const token = localStorage.getItem("accessToken")
-   const params = {
-         headers:{
-        'Authorization': `Bearer ${token}`, // include your api
-        'Content-Type':'multipart/form-data', //adjust the content type as method
-      },
-}
-     var response;
-    await  axios.post(apiUrl + url, formData, params).then((res)=>{
-        response = res;
-      console.log(response)
+  try {
+    const response = await axios.put(apiUrl + url, updateData, params);
+    console.log("editData response:", response);
+    return response;
+  } catch (error) {
+    console.error("editData failed:", error);
+    return { error, message: "Data update failed" };
+  }
+};
 
-    })
-     return response;
+// Delete JSON data (DELETE)
+export const deleteData = async (url) => {
+  const token = localStorage.getItem("accessToken");
+  const params = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  };
 
+  try {
+    const response = await axios.delete(apiUrl + url, params);
+    console.log("deleteData response:", response);
+    return response;
+  } catch (error) {
+    console.error("deleteData failed:", error);
+    return { error, message: "Delete failed" };
+  }
+};
 
-
- }
- export const editData = async (url , updateData) => {
-  const token = localStorage.getItem("accessToken")
-   const params = {
-         headers:{
-        'Authorization': `Bearer ${token}`, // include your api
-        'Content-Type':'application/json', //adjust the content type as method
-      },
-}
-     var response;
-    await  axios.put(apiUrl + url, updateData,  params).then((res)=>{
-        response = res;
-      console.log(response)
-
-    })
-     return response;
-
-
-
- }
- export const deleteData = async (url , updateData) => {
-  const token = localStorage.getItem("accessToken")
-   const params = {
-         headers:{
-        'Authorization': `Bearer ${token}`, // include your api
-        'Content-Type':'application/json', //adjust the content type as method
-      },
-}
-     var response;
-    await  axios.delete(apiUrl + url,  params).then((res)=>{
-        response = res;
-      console.log(response)
-
-    })
-     return response;
-
-
-
- }
- export const deleteAllData = async (url, updateData = {}) => {
+// Delete with request body (DELETE)
+export const deleteAllData = async (url, updateData = {}) => {
   const token = localStorage.getItem("accessToken");
 
   try {
     const response = await axios.delete(apiUrl + url, {
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
-      data: updateData, 
+      data: updateData,
     });
 
+    console.log("deleteAllData response:", response);
     return response.data;
   } catch (err) {
-    console.error("Delete error:", err.response?.data || err.message);
-    throw err;
+    console.error("deleteAllData failed:", err.response?.data || err.message);
+    return { error: err, message: "Delete failed" };
   }
 };
 
+// Delete images (DELETE)
+export const deleteImages = async (url) => {
+  const token = localStorage.getItem("accessToken");
+  const params = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  };
 
- export const deleteImages = async (url , image) => {
-  const token = localStorage.getItem("accessToken")
-   const params = {
-         headers:{
-        'Authorization': `Bearer ${token}`, // include your api
-        'Content-Type':'application/json', //adjust the content type as method
-      },
-}
-     var response;
-    await  axios.delete(apiUrl + url,  params).then((res)=>{
-        response = res;
-      console.log(response)
+  try {
+    const response = await axios.delete(apiUrl + url, params);
+    console.log("deleteImages response:", response);
+    return response;
+  } catch (error) {
+    console.error("deleteImages failed:", error);
+    return { error, message: "Image deletion failed" };
+  }
+};
 
-    })
-     return response;
+// export const uploadImages = async (url , updateData) => {
+//   const token = localStorage.getItem("accessToken")
+//    const params = {
+//          headers:{
+//         'Authorization': `Bearer ${token}`, // include your api
+//         'Content-Type':'multipart/form-data', //adjust the content type as method
+//       },
+// }
+//      var response;
+//     await  axios.put(apiUrl + url, updateData, params).then((res)=>{
+//         response = res;
+//       console.log(response)
+
+//     })
+//      return response;
 
 
 
- }
+//  }
+// export const postImages = async (url , formData) => {
+//   const token = localStorage.getItem("accessToken")
+//    const params = {
+//          headers:{
+//         'Authorization': `Bearer ${token}`, // include your api
+//         'Content-Type':'multipart/form-data', //adjust the content type as method
+//       },
+// }
+//      var response;
+//     await  axios.post(apiUrl + url, formData, params).then((res)=>{
+//         response = res;
+//       console.log(response)
+
+//     })
+//      return response;
 
 
+
+//  }
+//  export const editData = async (url , updateData) => {
+//   const token = localStorage.getItem("accessToken")
+//    const params = {
+//          headers:{
+//         'Authorization': `Bearer ${token}`, // include your api
+//         'Content-Type':'application/json', //adjust the content type as method
+//       },
+// }
+//      var response;
+//     await  axios.put(apiUrl + url, updateData,  params).then((res)=>{
+//         response = res;
+//       console.log(response)
+
+//     })
+//      return response;
+
+
+
+//  }
+//  export const deleteData = async (url , updateData) => {
+//   const token = localStorage.getItem("accessToken")
+//    const params = {
+//          headers:{
+//         'Authorization': `Bearer ${token}`, // include your api
+//         'Content-Type':'application/json', //adjust the content type as method
+//       },
+// }
+//      var response;
+//     await  axios.delete(apiUrl + url,  params).then((res)=>{
+//         response = res;
+//       console.log(response)
+
+//     })
+//      return response;
+
+
+
+//  }
+//  export const deleteAllData = async (url, updateData = {}) => {
+//   const token = localStorage.getItem("accessToken");
+
+//   try {
+//     const response = await axios.delete(apiUrl + url, {
+//       headers: {
+//         "Authorization": `Bearer ${token}`,
+//         "Content-Type": "application/json",
+//       },
+//       data: updateData, 
+//     });
+
+//     return response.data;
+//   } catch (err) {
+//     console.error("Delete error:", err.response?.data || err.message);
+//     throw err;
+//   }
+// };
+
+
+//  export const deleteImages = async (url , image) => {
+//   const token = localStorage.getItem("accessToken")
+//    const params = {
+//          headers:{
+//         'Authorization': `Bearer ${token}`, // include your api
+//         'Content-Type':'application/json', //adjust the content type as method
+//       },
+// }
+//      var response;
+//     await  axios.delete(apiUrl + url,  params).then((res)=>{
+//         response = res;
+//       console.log(response)
+
+//     })
+//      return response;
+
+
+
+//  }
+
+//todo:test
  

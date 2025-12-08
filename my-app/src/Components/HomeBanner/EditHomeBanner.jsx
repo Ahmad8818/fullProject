@@ -22,14 +22,35 @@ const [uploading, setuploading] = useState(false)
 const selectedImages = [];
 const context = useContext(myContext)
 const navigate = useNavigate();
- useEffect(() => {
-      getData(`/api/banner/${id}`).then((res) => {
-        setFormData({
-          images: res?.data?.images || [],
-        });
-        setPreview(res?.data?.images || []);
-      });
-    }, [id]);
+//todo:test
+useEffect(() => {
+  const fetchBanner = async () => {
+    try {
+      const res = await getData(`/api/banner/${id}`);
+      const images = res?.data?.images || [];
+      setFormData({ images });
+      setPreview(images);
+    } catch (error) {
+      console.error("Error fetching banner data:", error);
+      context.alertBox("error", "Failed to load banner data");
+    }
+  };
+
+  if (id) {
+    fetchBanner();
+  }
+}, [id, context]);
+
+
+
+//  useEffect(() => {
+//       getData(`/api/banner/${id}`).then((res) => {
+//         setFormData({
+//           images: res?.data?.images || [],
+//         });
+//         setPreview(res?.data?.images || []);
+//       });
+//     }, [id]);
 
 const onChangeFile = async (e, apiEndPoint) => {
     try {
@@ -98,32 +119,56 @@ const removeImage = async (image, index) => {
       setBannerImage(e.target.files[0]);
     }
   };
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
 
- const handleSubmit = async (e) => {
-       e.preventDefault();
-       setIsLoading(true);
+  if (preview.length === 0) {
+    context.alertBox("error", "Please select at least one image");
+    setIsLoading(false);
+    return;
+  }
+
+  try {
+    await editData(`/api/banner/${id}`, {
+      ...formData,
+      images: preview, // send the latest preview images
+    });
+    context.alertBox("success", "Banner updated successfully");
+    navigate("/banners");
+  } catch (error) {
+    console.error("Error updating banner:", error);
+    context.alertBox("error", "Failed to update banner");
+  } finally {
+    setIsLoading(false);
+  }
+};
+//  const handleSubmit = async (e) => {
+//        e.preventDefault();
+//        setIsLoading(true);
    
         
-       if (preview.length === 0) {
-         alertBox("error", "Please select at least one image");
-         setIsLoading(false);
-         return;
-       }
+//        if (preview.length === 0) {
+//          alertBox("error", "Please select at least one image");
+//          setIsLoading(false);
+//          return;
+//        }
    
-       try {
-         await editData(`/api/banner/${id}`, {
-           ...formData,
-           images: preview, // make sure latest preview is sent
-         });
-         context.alertBox("success", "Category updated successfully");
-         navigate("/banners");
-       } catch (error) {
-         console.error("Error updating category:", error);
-         context.alertBox("error", "Failed to update category");
-       } finally {
-         setIsLoading(false);
-       }
-     };
+//        try {
+//          await editData(`/api/banner/${id}`, {
+//            ...formData,
+//            images: preview, // make sure latest preview is sent
+//          });
+//          context.alertBox("success", "Category updated successfully");
+//          navigate("/banners");
+//        } catch (error) {
+//          console.error("Error updating category:", error);
+//          context.alertBox("error", "Failed to update category");
+//        } finally {
+//          setIsLoading(false);
+//        }
+//      };
  
 return (
   <section className="bg-white shadow-md p-4 sm:p-6 rounded-lg w-full mx-auto">

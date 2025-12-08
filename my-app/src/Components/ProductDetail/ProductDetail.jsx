@@ -17,20 +17,48 @@ const ProductDetail = () => {
 const [showMore, setShowMore] = useState(false);
 const [data, setData]=useState([])
 const [activeTab,setAvtiveTab] =useState(0)
+//todo:test
 const getReview = async () => {
-  await getData(`/api/user/getReview?productId=${id}`).then((res)=>{
+  try {
+    const res = await getData(`/api/user/getReview?productId=${id}`);
+    setData(res?.reviews || []);
+    // props.count(res?.reviews?.length) // Uncomment if needed
+  } catch (error) {
+    console.error("Error fetching reviews:", error);
+  }
+};
+
+useEffect(() => {
+  const fetchProductAndReviews = async () => {
+    try {
+      const res = await getData(`/api/product/${id}`);
+      if (res?.product) {
+        setProduct(res.product);
+        console.log(res.product);
+        await getReview(); // fetch reviews after product
+      }
+    } catch (error) {
+      console.error("Error fetching product:", error);
+    }
+  };
+
+  if (id) fetchProductAndReviews();
+}, [id]);
+
+// const getReview = async () => {
+//   await getData(`/api/user/getReview?productId=${id}`).then((res)=>{
     
-    setData(res?.reviews)
-    // props.count(res?.reviews?.length)
-  })
-}
-    useEffect(()=>{
-   getData(`/api/product/${id}`).then((res)=>{
-    setProduct(res?.product)
-    console.log(res?.product)
-    getReview()
-   })
-    },[id])
+//     setData(res?.reviews)
+//     // props.count(res?.reviews?.length)
+//   })
+// }
+//     useEffect(()=>{
+//    getData(`/api/product/${id}`).then((res)=>{
+//     setProduct(res?.product)
+//     console.log(res?.product)
+//     getReview()
+//    })
+//     },[id])
 
   const navigate = useNavigate();
   

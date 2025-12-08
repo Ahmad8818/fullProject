@@ -26,12 +26,23 @@ const AddProductRam = () => {
     const [name,setName] = useState()
     const [editId , setEditId] = useState("")
   const [ramsData, setRamsData] = useState([]);
-const getAllProductRam = async () => {
-  const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
-    setRamsData(res?.productRams)
-    console.log(res)
-  })
-}
+  //todo:test
+  const getAllProductRam = async () => {
+  try {
+    const res = await getData(`/api/product/getAllProRam/get`);
+    setRamsData(res?.productRams || []);
+    console.log("Fetched RAMs:", res);
+  } catch (error) {
+    console.error("Error fetching RAMs:", error);
+  }
+};
+
+// const getAllProductRam = async () => {
+//   const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
+//     setRamsData(res?.productRams)
+//     console.log(res)
+//   })
+// }
   useEffect(()=>{
   getAllProductRam();
 },[])
@@ -41,53 +52,117 @@ const getAllProductRam = async () => {
       setRamValue('');
     }
   };
+//todo:test
+const handleDelete = async (id, index) => {
+  try {
+    setIsLoading(true);
+    await deleteData(`/api/product/deleteProRam/${id}`, ramsData);
+    context.alertBox("success", "RAM deleted successfully");
+    getAllProductRam();
 
-  const handleDelete = (id) => {
-    setIsLoading(true)
-    deleteData(`/api/product/deleteProRam/${id}`,ramsData).then((res)=>{
-     getAllProductRam();
-setIsLoading(false)
-    })
+    // Remove from local state
     const newRams = rams.filter((_, i) => i !== index);
     setRams(newRams);
-  };
-
-  const handleEdit = (id) => {
-    setIsLoading(true)
-getData(`/api/product/getProRam/${id}`).then((res)=>{
-  setName(res?.productRams?.name)
-  setEditId(res?.productRams?._id)
-  
-})
-
-  };
-  const handleSubmit = (e)=>{
-       e.preventDefault();
-    setIsLoading(true)
-
-if(name === ""){
-    context.alertBox("error","please Add Product Ram ")
-    return false
-}
-if(editId === ""){
-postData(`/api/product/createProRam`,{name:name}).then((res)=>{
-context.alertBox("success",res?.message)
-    setIsLoading(false)
-getAllProductRam();
-setName("")
-})
-}
-if(editId !== ""){
-  editData(`/api/product/updateProRam/${editId}`,{name:name}).then((res)=>{
-context.alertBox("success",res?.message)
-    setIsLoading(false)
-getAllProductRam();
-setName("")
-})
-}
-
-
+  } catch (error) {
+    console.error("Error deleting RAM:", error);
+    context.alertBox("error", "Failed to delete RAM");
+  } finally {
+    setIsLoading(false);
   }
+};
+
+const handleEdit = async (id) => {
+  try {
+    setIsLoading(true);
+    const res = await getData(`/api/product/getProRam/${id}`);
+    setName(res?.productRams?.name || "");
+    setEditId(res?.productRams?._id || "");
+  } catch (error) {
+    console.error("Error fetching RAM data:", error);
+    context.alertBox("error", "Failed to fetch RAM data");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (!name.trim()) {
+    context.alertBox("error", "Please add Product RAM");
+    return;
+  }
+
+  try {
+    setIsLoading(true);
+
+    if (!editId) {
+      // Create new RAM
+      const res = await postData(`/api/product/createProRam`, { name });
+      context.alertBox("success", res?.message || "RAM created successfully");
+    } else {
+      // Update existing RAM
+      const res = await editData(`/api/product/updateProRam/${editId}`, { name });
+      context.alertBox("success", res?.message || "RAM updated successfully");
+    }
+
+    getAllProductRam();
+    setName("");
+    setEditId("");
+  } catch (error) {
+    console.error("Error submitting RAM:", error);
+    context.alertBox("error", "Failed to submit RAM");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+//   const handleDelete = (id) => {
+//     setIsLoading(true)
+//     deleteData(`/api/product/deleteProRam/${id}`,ramsData).then((res)=>{
+//      getAllProductRam();
+// setIsLoading(false)
+//     })
+//     const newRams = rams.filter((_, i) => i !== index);
+//     setRams(newRams);
+//   };
+
+//   const handleEdit = (id) => {
+//     setIsLoading(true)
+// getData(`/api/product/getProRam/${id}`).then((res)=>{
+//   setName(res?.productRams?.name)
+//   setEditId(res?.productRams?._id)
+  
+// })
+
+//   };
+//   const handleSubmit = (e)=>{
+//        e.preventDefault();
+//     setIsLoading(true)
+
+// if(name === ""){
+//     context.alertBox("error","please Add Product Ram ")
+//     return false
+// }
+// if(editId === ""){
+// postData(`/api/product/createProRam`,{name:name}).then((res)=>{
+// context.alertBox("success",res?.message)
+//     setIsLoading(false)
+// getAllProductRam();
+// setName("")
+// })
+// }
+// if(editId !== ""){
+//   editData(`/api/product/updateProRam/${editId}`,{name:name}).then((res)=>{
+// context.alertBox("success",res?.message)
+//     setIsLoading(false)
+// getAllProductRam();
+// setName("")
+// })
+// }
+
+
+//   }
 
    
 

@@ -145,33 +145,58 @@ const handleChangeAlignInfo = (event) => {
       alignInfo: selected,
     }));
   };
-
-const handleSubmit = (e) => {
-      e.preventDefault();
-      setIsLoading(true);
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
   console.log("Submitting formData:", formData);
+
+  if (!preview || preview.length === 0) {
+    context?.alertBox("error", "Please select at least one image");
+    setIsLoading(false);
+    return;
+  }
+
+  try {
+    const res = await postData(`/api/bannerV1/createBannerV1`, formData);
+    console.log("Banner create response:", res);
+    context?.alertBox("success", "Banner created successfully");
+    navigate("/bannersV2");
+  } catch (error) {
+    console.error("Error creating banner:", error);
+    context?.alertBox("error", "Failed to create banner");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+// const handleSubmit = (e) => {
+//       e.preventDefault();
+//       setIsLoading(true);
+//   console.log("Submitting formData:", formData);
   
-  if(preview?.length === 0){
+//   if(preview?.length === 0){
          
-      context?.alertBox("error", "please select image for category ")
-      setIsLoading(false);
+//       context?.alertBox("error", "please select image for category ")
+//       setIsLoading(false);
   
-        return false
+//         return false
   
-      }
+//       }
       
-  postData(`/api/bannerV1/createBannerV1` , formData).then((res)=>{
-    console.log(res)
+//   postData(`/api/bannerV1/createBannerV1` , formData).then((res)=>{
+//     console.log(res)
   
   
-  setIsLoading(false)
+//   setIsLoading(false)
   
-  navigate("/bannersV2")
-  })
+//   navigate("/bannersV2")
+//   })
   
       
   
-    };
+//     };
+
   const align = ["left" , "right"];
 
  

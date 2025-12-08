@@ -23,12 +23,26 @@ const SubCategoryShow = ({ onAddSubCategoryClick }) => {
 
   const [openCategory, setOpenCategory] = useState(null);
   const [openSubCategory, setOpenSubCategory] = useState(null); // NEW state for 2nd level collapse
+//todo:test
+useEffect(() => {
+  const fetchCategories = async () => {
+    try {
+      const res = await getData("/api/category/");
+      context?.setCatData(res?.data || []);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      alertBox("error", "Failed to load categories");
+    }
+  };
 
-  useEffect(() => {
-    getData("/api/category/").then((res) => {
-      context?.setCatData(res?.data);
-    });
-  }, []);
+  fetchCategories();
+}, []);
+
+  // useEffect(() => {
+  //   getData("/api/category/").then((res) => {
+  //     context?.setCatData(res?.data);
+  //   });
+  // }, []);
 
   const catData = Array.isArray(context?.catData) ? context.catData : [];
 

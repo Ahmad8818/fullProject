@@ -33,31 +33,65 @@ const [formData , setFormData] = useState({
   alignInfo:[]
   
   })
+  //todo:test
   useEffect(() => {
-  getData(`/api/bannerV1/${id}`).then((res) => {
-    const data = res?.data || {};
+  const fetchBannerV1 = async () => {
+    try {
+      const res = await getData(`/api/bannerV1/${id}`);
+      const data = res?.data || {};
 
-    console.log("Fetched BannerV1 data:", data);
+      console.log("Fetched BannerV1 data:", data);
 
-    // Set main form data
-    setFormData({
-      images: data?.images || [],
-      catId: data?.catId || "",
-      subCatId: data?.subCatId || "",
-      thirdSubCatId: data?.thirdSubCatId || "",
-      bannerTitle: data?.bannerTitle || "",
-      price: data?.price || "",
-      alignInfo: Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo],
-    });
+      // Set main form data
+      setFormData({
+        images: data?.images || [],
+        catId: data?.catId || "",
+        subCatId: data?.subCatId || "",
+        thirdSubCatId: data?.thirdSubCatId || "",
+        bannerTitle: data?.bannerTitle || "",
+        price: data?.price || "",
+        alignInfo: Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo],
+      });
 
-    // Sync state for selects & preview
-    setPreview(data?.images || []);
-    setProductCategory(data?.catId || "");
-    setProductSubCategory(data?.subCatId || "");
-    setProductThirdLevelCategory(data?.thirdSubCatId || "");
-    setAlignInfo(Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo]);
-  });
+      // Sync state for selects & preview
+      setPreview(data?.images || []);
+      setProductCategory(data?.catId || "");
+      setProductSubCategory(data?.subCatId || "");
+      setProductThirdLevelCategory(data?.thirdSubCatId || "");
+      setAlignInfo(Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo]);
+    } catch (error) {
+      console.error("Error fetching BannerV1 data:", error);
+    }
+  };
+
+  fetchBannerV1();
 }, [id]);
+
+//   useEffect(() => {
+//   getData(`/api/bannerV1/${id}`).then((res) => {
+//     const data = res?.data || {};
+
+//     console.log("Fetched BannerV1 data:", data);
+
+//     // Set main form data
+//     setFormData({
+//       images: data?.images || [],
+//       catId: data?.catId || "",
+//       subCatId: data?.subCatId || "",
+//       thirdSubCatId: data?.thirdSubCatId || "",
+//       bannerTitle: data?.bannerTitle || "",
+//       price: data?.price || "",
+//       alignInfo: Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo],
+//     });
+
+//     // Sync state for selects & preview
+//     setPreview(data?.images || []);
+//     setProductCategory(data?.catId || "");
+//     setProductSubCategory(data?.subCatId || "");
+//     setProductThirdLevelCategory(data?.thirdSubCatId || "");
+//     setAlignInfo(Array.isArray(data?.alignInfo) ? data.alignInfo : [data.alignInfo]);
+//   });
+// }, [id]);
 
   
 

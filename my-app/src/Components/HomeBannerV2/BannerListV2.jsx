@@ -27,12 +27,23 @@ const BannerListV2 = () => {
   
 const [getBanner , setBanner] = useState([])
 const context =useContext(myContext)
+// const bannerData = async () => {
+//   const res = await getData("/api/bannerV1/").then((res)=>{
+//     console.log( "BannerDataWithInfo",res?.data)
+//     setBanner(res?.data)
+//   })
+// }
+//todo:test
 const bannerData = async () => {
-  const res = await getData("/api/bannerV1/").then((res)=>{
+  try {
+   const res = await getData("/api/bannerV1/").then((res)=>{
     console.log( "BannerDataWithInfo",res?.data)
     setBanner(res?.data)
   })
-}
+  } catch (error) {
+    console.error("Error fetching banners:", error);
+  }
+};
   const navigate = useNavigate();
   
   useEffect(()=>{

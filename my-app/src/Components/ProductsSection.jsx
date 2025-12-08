@@ -28,30 +28,61 @@ const ProductsSection = () => {
 const [loading , setIsLoading]= useState(false)
   const context = useContext(myContext)
   const {id} = useParams();
-
+//todo:test
 const getProducts = async () => {
-
-  getData("/api/product/getAllProduct").then((res)=>{
+  try {
+    const res = await getData("/api/product/getAllProduct");
     setProducts(res?.products || []);
-    
-})
-}
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    setProducts([]);
+  }
+};
+
 const getAllProducts = async () => {
-  setIsLoading(true)
-  getData("/api/product/getAllProduct").then((res)=>{
-    let productArr = []
-    if(res?.success === true){
-      for(let i = 0 ; i < res?.products?.length; i++ ){
-        productArr[i] = res?.products[i];
-        productArr[i].checked = false;
-
-      }
-setProducts(productArr || []);
-setIsLoading(false)
-
+  setIsLoading(true);
+  try {
+    const res = await getData("/api/product/getAllProduct");
+    if (res?.success && Array.isArray(res.products)) {
+      const productArr = res.products.map((product) => ({
+        ...product,
+        checked: false, // add checked property without mutating original
+      }));
+      setProducts(productArr);
+    } else {
+      setProducts([]);
     }
-})
-}
+  } catch (error) {
+    console.error("Error fetching all products:", error);
+    setProducts([]);
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+// const getProducts = async () => {
+
+//   getData("/api/product/getAllProduct").then((res)=>{
+//     setProducts(res?.products || []);
+    
+// })
+// }
+// const getAllProducts = async () => {
+//   setIsLoading(true)
+//   getData("/api/product/getAllProduct").then((res)=>{
+//     let productArr = []
+//     if(res?.success === true){
+//       for(let i = 0 ; i < res?.products?.length; i++ ){
+//         productArr[i] = res?.products[i];
+//         productArr[i].checked = false;
+
+//       }
+// setProducts(productArr || []);
+// setIsLoading(false)
+
+//     }
+// })
+// }
 useEffect(()=>{
   getAllProducts();
 },[])

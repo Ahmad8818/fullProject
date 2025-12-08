@@ -30,16 +30,36 @@ const EditCategoryPage = ({ onBackClick }) => {
   const [preview, setPreview] = useState([]);
   const [loading, setIsLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-
-  useEffect(() => {
-    getData(`/api/category/${id}`).then((res) => {
+//todo:test
+useEffect(() => {
+  const fetchCategory = async () => {
+    try {
+      const res = await getData(`/api/category/${id}`);
       setFormData({
         name: res?.data?.name || "",
         images: res?.data?.images || [],
       });
       setPreview(res?.data?.images || []);
-    });
-  }, [id]);
+    } catch (error) {
+      console.error("Error fetching category data:", error);
+      alertBox("error", "Failed to fetch category data. Please try again.");
+    }
+  };
+
+  if (id) {
+    fetchCategory();
+  }
+}, [id]);
+
+  // useEffect(() => {
+  //   getData(`/api/category/${id}`).then((res) => {
+  //     setFormData({
+  //       name: res?.data?.name || "",
+  //       images: res?.data?.images || [],
+  //     });
+  //     setPreview(res?.data?.images || []);
+  //   });
+  // }, [id]);
 
   const updatePreview = (newImages) => {
     setPreview(newImages);

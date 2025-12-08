@@ -20,55 +20,106 @@ const OtpPage = ({onForgotPass , alertBox  }) => {
 useEffect(() => {
   setEmail(localStorage.getItem("userEmail") || "");
 }, []);
-  const handleSubmit = (e) => {
-    e.preventDefault();
-  const actionType = localStorage.getItem("actionType")
-if(actionType !== 'forgotPassword'){ 
-    setIsLoading(true); 
-    if (otp.length === 6) {
-      // Simulate API call for OTP verification
-            postData("/api/user/verifyEmail",{
-        email:localStorage.getItem("userEmail"),
-        otp:otp
-      }).then((res)=>{
-         if(res?.error === false){
-          alertBox("success",res?.message)
-           localStorage.removeItem("userEmail") // to remove the email from localStorage but i remove in login page 
-          navigate("/login")
-         }else{
-          alertBox("error",res?.message)
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  const actionType = localStorage.getItem("actionType");
 
-         }
-      })
-      setTimeout(() => {
-        if (otp === otp) { 
-          setMessage('OTP Verified Successfully!');
-              // onForgotPass();
-            
-        } else {
-          setMessage('Invalid OTP. Please try again.');
-        }
-        setIsLoading(false); // Hide loading state
-      }, 1500); // Simulate network delay
-    } else {
-      setMessage('Please enter a complete 6-digit OTP.');
-      setIsLoading(false); // Hide loading state
+  try {
+    setIsLoading(true);
+
+    if (otp.length !== 6) {
+      setMessage("Please enter a complete 6-digit OTP.");
+      return;
     }
-  }else{
-    postData("/api/user/verifyForgotPasswordOtp",{
-        email:localStorage.getItem("userEmail"),
-        otp:otp
-      }).then((res)=>{
-         if(res?.error === false){
-          alertBox("success",res?.message)
-          navigate("/forgot-password")
-         }else{
-          alertBox("error",res?.message)
 
-         }
-        })
+    let res;
+    if (actionType !== "forgotPassword") {
+      // Verify email OTP
+      res = await postData("/api/user/verifyEmail", {
+        email: localStorage.getItem("userEmail"),
+        otp: otp,
+      });
+
+      if (res?.error === false) {
+        alertBox("success", res?.message);
+        localStorage.removeItem("userEmail");
+        setMessage("OTP Verified Successfully!");
+        navigate("/login");
+      } else {
+        alertBox("error", res?.message);
+      }
+    } else {
+      // Verify forgot password OTP
+      res = await postData("/api/user/verifyForgotPasswordOtp", {
+        email: localStorage.getItem("userEmail"),
+        otp: otp,
+      });
+
+      if (res?.error === false) {
+        alertBox("success", res?.message);
+        navigate("/forgot-password");
+      } else {
+        alertBox("error", res?.message);
+      }
+    }
+  } catch (error) {
+    console.error("OTP verification error:", error);
+    alertBox("error", "Something went wrong. Please try again.");
+  } finally {
+    setIsLoading(false);
   }
-}
+};
+
+//   const handleSubmit = (e) => {
+//     e.preventDefault();
+//   const actionType = localStorage.getItem("actionType")
+// if(actionType !== 'forgotPassword'){ 
+//     setIsLoading(true); 
+//     if (otp.length === 6) {
+//       // Simulate API call for OTP verification
+//             postData("/api/user/verifyEmail",{
+//         email:localStorage.getItem("userEmail"),
+//         otp:otp
+//       }).then((res)=>{
+//          if(res?.error === false){
+//           alertBox("success",res?.message)
+//            localStorage.removeItem("userEmail") // to remove the email from localStorage but i remove in login page 
+//           navigate("/login")
+//          }else{
+//           alertBox("error",res?.message)
+
+//          }
+//       })
+//       setTimeout(() => {
+//         if (otp === otp) { 
+//           setMessage('OTP Verified Successfully!');
+//               // onForgotPass();
+            
+//         } else {
+//           setMessage('Invalid OTP. Please try again.');
+//         }
+//         setIsLoading(false); // Hide loading state
+//       }, 1500); // Simulate network delay
+//     } else {
+//       setMessage('Please enter a complete 6-digit OTP.');
+//       setIsLoading(false); // Hide loading state
+//     }
+//   }else{
+//     postData("/api/user/verifyForgotPasswordOtp",{
+//         email:localStorage.getItem("userEmail"),
+//         otp:otp
+//       }).then((res)=>{
+//          if(res?.error === false){
+//           alertBox("success",res?.message)
+//           navigate("/forgot-password")
+//          }else{
+//           alertBox("error",res?.message)
+
+//          }
+//         })
+//   }
+// }
 
   const handleResendCode = () => {
     setIsLoading(true);

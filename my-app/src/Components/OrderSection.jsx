@@ -32,22 +32,47 @@ const [orderData, setOrderData] = useState([])
 
 
   const searchInp = useRef();
+  //todo:test
   useEffect(() => {
+  const fetchOrders = async () => {
     setLoading(true);
-    // Use the actual getData function from props/context if available, otherwise the mock
-    getData(`/api/order/orderList?page=${pageOrder}&limit=5`).then((res) => {
+    try {
+      // Fetch paginated orders
+      const res = await getData(`/api/order/orderList?page=${pageOrder}&limit=5`);
       setOrders(res?.data || []);
-      setOrderData(res?.data)
+      setOrderData(res?.data || []);
 
-      setLoading(false);
-    })
-    getData(`/api/order/orderList`).then((res)=>{
-      if(res?.error === false){
-        setTotalOrdersData(res.data)
+      // Fetch all orders for total count
+      const totalRes = await getData(`/api/order/orderList`);
+      if (totalRes?.error === false) {
+        setTotalOrdersData(totalRes.data || []);
       }
-    })
-    .catch(() => setLoading(false));
-  }, [orderStatus,pageOrder]);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchOrders();
+}, [orderStatus, pageOrder]);
+
+  // useEffect(() => {
+  //   setLoading(true);
+  //   // Use the actual getData function from props/context if available, otherwise the mock
+  //   getData(`/api/order/orderList?page=${pageOrder}&limit=5`).then((res) => {
+  //     setOrders(res?.data || []);
+  //     setOrderData(res?.data)
+
+  //     setLoading(false);
+  //   })
+  //   getData(`/api/order/orderList`).then((res)=>{
+  //     if(res?.error === false){
+  //       setTotalOrdersData(res.data)
+  //     }
+  //   })
+  //   .catch(() => setLoading(false));
+  // }, [orderStatus,pageOrder]);
 
 
 // useEffect(()=>{
@@ -149,30 +174,57 @@ useEffect(() => {
     setOrderStatus(e.target.value)
 
   }; 
-
-  const handleStatusChange = (orderId, newStatus) => {
-  // Update UI instantly
+//todo:test
+const handleStatusChange = async (orderId, newStatus) => {
+  // Optimistically update the UI
   setOrders((prevOrders) =>
     prevOrders.map((order) =>
-      order._id === orderId
-        ? { ...order, order_status: newStatus }
-        : order
+      order._id === orderId ? { ...order, order_status: newStatus } : order
     )
   );
-const obj ={
-  id:orderId,
-  order_status: newStatus
-}
-  editData(`/api/order/updateOrderStatus/${orderId}`,obj).then((res)=>{
-    // setOrderStatus(res?.data)
-    if(res.data.error === false){
-      context?.alertBox("success",res?.message || "status Update")
-    }else{
-      context?.alertBox("error",res?.message)
 
+  const payload = {
+    id: orderId,
+    order_status: newStatus,
+  };
+
+  try {
+    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
+    
+    if (res?.data?.error === false) {
+      context?.alertBox("success", res.data.message || "Status updated successfully");
+    } else {
+      context?.alertBox("error", res?.data?.message || "Failed to update status");
     }
-  })
+  } catch (error) {
+    console.error("Error updating order status:", error);
+    context?.alertBox("error", "Something went wrong while updating status");
   }
+};
+
+//   const handleStatusChange = (orderId, newStatus) => {
+//   // Update UI instantly
+//   setOrders((prevOrders) =>
+//     prevOrders.map((order) =>
+//       order._id === orderId
+//         ? { ...order, order_status: newStatus }
+//         : order
+//     )
+//   );
+// const obj ={
+//   id:orderId,
+//   order_status: newStatus
+// }
+//   editData(`/api/order/updateOrderStatus/${orderId}`,obj).then((res)=>{
+//     // setOrderStatus(res?.data)
+//     if(res.data.error === false){
+//       context?.alertBox("success",res?.message || "status Update")
+//     }else{
+//       context?.alertBox("error",res?.message)
+
+//     }
+//   })
+//   }
   // const handleDelete = (orderId) => {
   //   console.log(`Delete order ${orderId}`);
   //   // TODO: trigger API call or confirm dialog

@@ -14,21 +14,32 @@ const navigate = useNavigate()
     navigate(`/editLogo/${sliderId}`);
   };
 const [sliderData,setSliderData] = useState([])
-useEffect(()=>{
-getData("/api/logo/").then((res)=>{
-setSliderData(res?.data)
-})
-},[id])
+const fetchLogos = async () => {
+    try {
+      const res = await getData("/api/logo/");
+      setSliderData(res?.data || []);
+    } catch (error) {
+      console.error("Error fetching logos:", error);
+      context?.alertBox("error", "Failed to fetch logos");
+    }
+  };
+useEffect(() => {
+  fetchLogos();
+}, [id]);
+
+// useEffect(()=>{
+// getData("/api/logo/").then((res)=>{
+// setSliderData(res?.data)
+// })
+// },[id])
 const handleDelete = async (id) => {
 
   try {
    
     const res = await deleteData(`/api/logo/${id}`);
     
-getData("/api/logo/").then((res)=>{
-setSliderData(res?.data)
-})
-    
+  fetchLogos();
+ 
   } catch (error) {
     console.error("Delete error:", error);
     alert( "Something went wrong while deleting category.");

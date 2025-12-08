@@ -78,72 +78,153 @@ const updatePreview = (newImages) => {
     productWeight: [],
 isFeaturedBanner:false
   });
+  //todo:test
   const getAllProductRam = async () => {
-    const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
-      setRamsData(res?.productRams)
-      console.log(res)
-    })
+  try {
+    const res = await getData(`/api/product/getAllProRam/get`);
+    setRamsData(res?.productRams || []);
+    console.log("RAMs data:", res);
+  } catch (error) {
+    console.error("Error fetching RAMs:", error);
+    context?.alertBox("error", "Failed to fetch RAMs");
   }
-  const getAllProductWeight = async () => {
-    const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
-      setWeightData(res?.productWeight)
-      console.log(res)
-    })
+};
+
+const getAllProductWeight = async () => {
+  try {
+    const res = await getData(`/api/product/getAllProWeight/get`);
+    setWeightData(res?.productWeight || []);
+    console.log("Weight data:", res);
+  } catch (error) {
+    console.error("Error fetching weights:", error);
+    context?.alertBox("error", "Failed to fetch product weights");
   }
+};
+
+  // const getAllProductRam = async () => {
+  //   const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
+  //     setRamsData(res?.productRams)
+  //     console.log(res)
+  //   })
+  // }
+  // const getAllProductWeight = async () => {
+  //   const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
+  //     setWeightData(res?.productWeight)
+  //     console.log(res)
+  //   })
+  // }
     useEffect(()=>{
     getAllProductRam();
     getAllProductWeight();
   },[])
-useEffect(() => {
-  getData(`/api/product/${id}`).then((res) => {
-    console.log(res);
+  //todo:test
+  useEffect(() => {
+  const fetchProductDetails = async () => {
+    try {
+      const res = await getData(`/api/product/${id}`);
+      console.log("Product data:", res);
 
-    if (res?.success && res?.product) {
-      const product = res.product;
+      if (res?.success && res?.product) {
+        const product = res.product;
 
-      setFormData({
-        name: product.name || "",
-        description: product.description || "",
-        images: product.images || [],
-        bannerImages:product.bannerImages || [],
-        bannerTitle:product.bannerTitle || [],
-        brand: product.brand || "",
-        price: product.price || "",
-        oldPrice: product.oldPrice || "",
-        category: product.catId || "",
-        catName: product.catName || "",
-        catId: product.catId || "",
-        subCat: product.subCat || "",
-        subCatId: product.subCatId || "",
-        thirdSubCat: product.thirdSubCat || "",
-        thirdSubCatId: product.thirdSubCatId || "",
-        countInStock: product.countInStock || "",
-        rating: product.rating || "",
-        isFeatured: product.isFeatured || false,
-        discount: product.discount || "",
-        proCatRam: product.proCatRam || [],
-        size: product.size || [],
-        productWeight: product.productWeight || [],
-        showBannerImagesToggle: product.isFeaturedBanner || []
+        setFormData({
+          name: product.name || "",
+          description: product.description || "",
+          images: product.images || [],
+          bannerImages: product.bannerImages || [],
+          bannerTitle: product.bannerTitle || [],
+          brand: product.brand || "",
+          price: product.price || "",
+          oldPrice: product.oldPrice || "",
+          category: product.catId || "",
+          catName: product.catName || "",
+          catId: product.catId || "",
+          subCat: product.subCat || "",
+          subCatId: product.subCatId || "",
+          thirdSubCat: product.thirdSubCat || "",
+          thirdSubCatId: product.thirdSubCatId || "",
+          countInStock: product.countInStock || "",
+          rating: product.rating || "",
+          isFeatured: product.isFeatured || false,
+          discount: product.discount || "",
+          proCatRam: product.proCatRam || [],
+          size: product.size || [],
+          productWeight: product.productWeight || [],
+          showBannerImagesToggle: product.isFeaturedBanner || false
+        });
 
-      });
-
-      setPreview(product.images || []);
-      setBannerPreview(product.bannerImages ||[])
-
-      setProductCategory(product.catId || "");
-      setProductSubCategory(product.subCatId || "");
-      setProductThirdLevelCategory(product.thirdSubCatId || "");
-      setProductRams(product.proCatRam || []);
-      setProductWeight(product.productWeight || []);
-      setProductSize(product.size || []);
-      setIsFeatured(product.isFeatured || false);
-      setShowBannerImagesToggle(product.isFeaturedBanner || false)
+        setPreview(product.images || []);
+        setBannerPreview(product.bannerImages || []);
+        setProductCategory(product.catId || "");
+        setProductSubCategory(product.subCatId || "");
+        setProductThirdLevelCategory(product.thirdSubCatId || "");
+        setProductRams(product.proCatRam || []);
+        setProductWeight(product.productWeight || []);
+        setProductSize(product.size || []);
+        setIsFeatured(product.isFeatured || false);
+        setShowBannerImagesToggle(product.isFeaturedBanner || false);
+      }
+    } catch (error) {
+      console.error("Error fetching product details:", error);
+      context?.alertBox("error", "Failed to fetch product details");
     }
-  });
+  };
+
+  fetchProductDetails();
   getAllProductRam();
   getAllProductWeight();
 }, [id]);
+
+// useEffect(() => {
+//   getData(`/api/product/${id}`).then((res) => {
+//     console.log(res);
+
+//     if (res?.success && res?.product) {
+//       const product = res.product;
+
+//       setFormData({
+//         name: product.name || "",
+//         description: product.description || "",
+//         images: product.images || [],
+//         bannerImages:product.bannerImages || [],
+//         bannerTitle:product.bannerTitle || [],
+//         brand: product.brand || "",
+//         price: product.price || "",
+//         oldPrice: product.oldPrice || "",
+//         category: product.catId || "",
+//         catName: product.catName || "",
+//         catId: product.catId || "",
+//         subCat: product.subCat || "",
+//         subCatId: product.subCatId || "",
+//         thirdSubCat: product.thirdSubCat || "",
+//         thirdSubCatId: product.thirdSubCatId || "",
+//         countInStock: product.countInStock || "",
+//         rating: product.rating || "",
+//         isFeatured: product.isFeatured || false,
+//         discount: product.discount || "",
+//         proCatRam: product.proCatRam || [],
+//         size: product.size || [],
+//         productWeight: product.productWeight || [],
+//         showBannerImagesToggle: product.isFeaturedBanner || []
+
+//       });
+
+//       setPreview(product.images || []);
+//       setBannerPreview(product.bannerImages ||[])
+
+//       setProductCategory(product.catId || "");
+//       setProductSubCategory(product.subCatId || "");
+//       setProductThirdLevelCategory(product.thirdSubCatId || "");
+//       setProductRams(product.proCatRam || []);
+//       setProductWeight(product.productWeight || []);
+//       setProductSize(product.size || []);
+//       setIsFeatured(product.isFeatured || false);
+//       setShowBannerImagesToggle(product.isFeaturedBanner || false)
+//     }
+//   });
+//   getAllProductRam();
+//   getAllProductWeight();
+// }, [id]);
   // const onChangeInput = (e) => {
   //   const { name, value } = e.target;
   //   setFormData((prev) => ({
@@ -378,37 +459,78 @@ const onChangeInput = (e) => {
       console.error("Error deleting image:", error);
     }
   };
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  //todo:test
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
 
-if (preview?.length === 0){
-    context.alertBox("error", "please select Product images");
-      setIsLoading(false)
-      return false
-}
-
-if(formData?.price > formData?.oldPrice){
-  context?.alertBox("error","the price is greater then oldPrice ")
-  setIsLoading(false)
-  return false 
-}
-
-    // setIsLoading(true)
-    console.log(" Submitting Form Data:", formData);
-    editData(`/api/product/updatePro/${id}`, { ...formData, images:preview, }).then((res) => {
-      if (res?.data?.success) { 
-    context.alertBox("success", res?.data?.message || "Product updated successfully");
-    setTimeout(() => {
-      setIsLoading(false);
-      navigate("/products");
-    }, 1000);
-  } else {
-    context.alertBox("error", res?.data?.message || "Failed to update product");
+  // Validation
+  if (!preview?.length) {
+    context.alertBox("error", "Please select product images");
     setIsLoading(false);
+    return;
   }
 
+  if (Number(formData?.price) > Number(formData?.oldPrice)) {
+    context.alertBox("error", "The price cannot be greater than the old price");
+    setIsLoading(false);
+    return;
+  }
+
+  try {
+    const res = await editData(`/api/product/updatePro/${id}`, {
+      ...formData,
+      images: preview,
     });
-  };
+
+    if (res?.data?.success) {
+      context.alertBox("success", res?.data?.message || "Product updated successfully");
+      setTimeout(() => {
+        setIsLoading(false);
+        navigate("/products");
+      }, 1000);
+    } else {
+      context.alertBox("error", res?.data?.message || "Failed to update product");
+      setIsLoading(false);
+    }
+  } catch (error) {
+    console.error("Error updating product:", error);
+    context.alertBox("error", "An error occurred while updating the product");
+    setIsLoading(false);
+  }
+};
+
+//   const handleSubmit = (e) => {
+//     e.preventDefault();
+
+// if (preview?.length === 0){
+//     context.alertBox("error", "please select Product images");
+//       setIsLoading(false)
+//       return false
+// }
+
+// if(formData?.price > formData?.oldPrice){
+//   context?.alertBox("error","the price is greater then oldPrice ")
+//   setIsLoading(false)
+//   return false 
+// }
+
+//     // setIsLoading(true)
+//     console.log(" Submitting Form Data:", formData);
+//     editData(`/api/product/updatePro/${id}`, { ...formData, images:preview, }).then((res) => {
+//       if (res?.data?.success) { 
+//     context.alertBox("success", res?.data?.message || "Product updated successfully");
+//     setTimeout(() => {
+//       setIsLoading(false);
+//       navigate("/products");
+//     }, 1000);
+//   } else {
+//     context.alertBox("error", res?.data?.message || "Failed to update product");
+//     setIsLoading(false);
+//   }
+
+//     });
+//   };
 const onChangeFile = async (e, apiEndPoint) => {
   try {
     const files = e.target.files;

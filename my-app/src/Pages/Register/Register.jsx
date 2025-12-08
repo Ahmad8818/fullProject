@@ -93,58 +93,115 @@ const [isLoading, setIsLoding] = useState(false)
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoding(true);
+
+  try {
+    // Input validations
+    if (!formData.name || formData.name.length < 3) {
+      alertBox("error", "Please enter full name");
+      return;
+    }
+
+    if (!emailRegex.test(formData.email)) {
+      alertBox("error", "Please enter a valid email");
+      return;
+    }
+
+    if (!formData.password || formData.password.length < 5) {
+      alertBox("error", "Please enter a password of at least 5 characters");
+      return;
+    }
+
+    if (formData.confirmPassword !== formData.password) {
+      alertBox("error", "Confirm password does not match");
+      return;
+    }
+
+    // API call
+    const res = await postData("/api/user/register", formData);
+    console.log(res);
+
+    if (res?.error !== true) {
+      alertBox("success", res?.message);
+      localStorage.setItem("userEmail", formData.email);
+      localStorage.setItem("userName", formData.name);
+
+      // Reset form
+      setFormData({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+      });
+
+      navigate("/verify");
+    } else {
+      alertBox("error", res?.message);
+    }
+  } catch (error) {
+    console.error("Registration error:", error);
+    alertBox("error", "Something went wrong during registration");
+  } finally {
+    setIsLoding(false);
+  }
+
+  console.log("Form submitted:", formData);
+};
 
   // Handle form submit
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  // const handleSubmit = (e) => {
+  //   e.preventDefault();
 
-     if( formData.name.length<3 ){
-            alertBox("error","please enter fullName")
-            setIsLoding(false)
-             return false
-        }
-         if(!emailRegex.test(formData.email) ){
-            alertBox("error","please enter email")
-                setIsLoding(false)
-             return false
-        }
-         if( formData.password.length < 5){
-            alertBox("error","please enter password")
-            setIsLoding(false)
-             return false
-        }
-        if( formData.confirmPassword!==formData.password ){
-            alertBox("error","please confirmpassword not match")
-            setIsLoding(false)
-             return false
-        }
+  //    if( formData.name.length<3 ){
+  //           alertBox("error","please enter fullName")
+  //           setIsLoding(false)
+  //            return false
+  //       }
+  //        if(!emailRegex.test(formData.email) ){
+  //           alertBox("error","please enter email")
+  //               setIsLoding(false)
+  //            return false
+  //       }
+  //        if( formData.password.length < 5){
+  //           alertBox("error","please enter password")
+  //           setIsLoding(false)
+  //            return false
+  //       }
+  //       if( formData.confirmPassword!==formData.password ){
+  //           alertBox("error","please confirmpassword not match")
+  //           setIsLoding(false)
+  //            return false
+  //       }
         
-        postData("/api/user/register",formData).then((res)=>{
+  //       postData("/api/user/register",formData).then((res)=>{
 
-            console.log(res)
-            if(res?.error !== true){
-            setIsLoding(false)
-            alertBox("success", res?.message);
-            localStorage.setItem("userEmail",formData.email)
-            localStorage.setItem("userName",formData.name)
-            setFormData({
-                name:"",
-                email:"",
-                password:"",
-            confirmPassword:""
-            })
-            navigate("/verify")
-            }else{
-                alertBox("error", res?.message);
-                setIsLoding(false)
-            }
+  //           console.log(res)
+  //           if(res?.error !== true){
+  //           setIsLoding(false)
+  //           alertBox("success", res?.message);
+  //           localStorage.setItem("userEmail",formData.email)
+  //           localStorage.setItem("userName",formData.name)
+  //           setFormData({
+  //               name:"",
+  //               email:"",
+  //               password:"",
+  //           confirmPassword:""
+  //           })
+  //           navigate("/verify")
+  //           }else{
+  //               alertBox("error", res?.message);
+  //               setIsLoding(false)
+  //           }
             
-        })
+  //       })
 
-    console.log("Form submitted:", formData);
+  //   console.log("Form submitted:", formData);
 
     
-  };
+  // };
 return (
   <>
     <div className="font-inter bg-gray-100 flex items-center justify-center  p-4 sm:p-6 md:p-8 lg:p-10">

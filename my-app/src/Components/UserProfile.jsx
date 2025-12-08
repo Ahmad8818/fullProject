@@ -132,82 +132,159 @@ const handleChange = (e) => {
             [name]: value
         }));
     };
+    //todo:test
+const handleUpdateProfile = async (e) => {
+  e.preventDefault();
+  setIsLoding(true);
 
-  const handleUpdateProfile = (e) => {
-    e.preventDefault();
-        setIsLoding(true)
-            if( formData.name.length < 3 ){
-                 alertBox("error","please enter fullName")
-                setIsLoding(false)
-                 return flase
-              }
-             if(!emailRegex.test(formData.email) ){
-                 alertBox("error","please enter email")
-                    setIsLoding(false)
-                 return false
-              }
-            if( formData.mobile.length < 12){
-                 alertBox("error","please enter mobile no ")
-                setIsLoding(false)
-                 return flase
-            }
+  try {
+    // VALIDATION
+    if (formData.name.length < 3) {
+      alertBox("error", "please enter full name");
+      return setIsLoding(false);
+    }
+
+    if (!emailRegex.test(formData.email)) {
+      alertBox("error", "please enter a valid email");
+      return setIsLoding(false);
+    }
+
+    if (formData.mobile.length < 12) {
+      alertBox("error", "please enter mobile no");
+      return setIsLoding(false);
+    }
+
+    // API CALL
+    const res = await editData(`/api/user/${userId}`, formData);
+    console.log(res);
+
+    if (res?.error !== true) {
+      alertBox("success", res?.data?.message);
+      navigate("/");
+    } else {
+      alertBox("error", res?.message);
+    }
+  } catch (error) {
+    console.error(error);
+    alertBox("error", "Something went wrong");
+  } finally {
+    setIsLoding(false);
+  }
+};
+const handleSubmitChangePassword = async (e) => {
+  e.preventDefault();
+  setIsLoding2(true);
+
+  try {
+    // VALIDATION
+    if (changePassword.oldPassword.length < 6) {
+      alertBox("error", "please enter correct old password");
+      return setIsLoding2(false);
+    }
+
+    if (changePassword.newPassword.length < 6) {
+      alertBox("error", "password must be 6 characters");
+      return setIsLoding2(false);
+    }
+
+    if (changePassword.confirmPassword !== changePassword.newPassword) {
+      alertBox("error", "confirm password not match");
+      return setIsLoding2(false);
+    }
+
+    // API CALL
+    const res = await postData(`/api/user/resetPassword`, changePassword);
+    console.log(res);
+
+    if (res?.error !== true) {
+      alertBox("success", res?.message);
+      navigate("/profile");
+    } else {
+      alertBox("error", res?.message);
+    }
+  } catch (error) {
+    console.error(error);
+    alertBox("error", "Something went wrong");
+  } finally {
+    setIsLoding2(false);
+  }
+};//todo:yaha tak
+
+  // const handleUpdateProfile = (e) => {
+  //   e.preventDefault();
+  //       setIsLoding(true)
+  //           if( formData.name.length < 3 ){
+  //                alertBox("error","please enter fullName")
+  //               setIsLoding(false)
+  //                return flase
+  //             }
+  //            if(!emailRegex.test(formData.email) ){
+  //                alertBox("error","please enter email")
+  //                   setIsLoding(false)
+  //                return false
+  //             }
+  //           if( formData.mobile.length < 12){
+  //                alertBox("error","please enter mobile no ")
+  //               setIsLoding(false)
+  //                return flase
+  //           }
             
             
-            editData(`/api/user/${userId}`,formData).then((res)=>{
+  //           editData(`/api/user/${userId}`,formData).then((res)=>{
     
-                console.log(res)
-                if(res?.error !== true){
-                setIsLoding(false)
-                 alertBox("success", res?.data?.message);
+  //               console.log(res)
+  //               if(res?.error !== true){
+  //               setIsLoding(false)
+  //                alertBox("success", res?.data?.message);
                 
-                navigate("/")
-                }else{
-                       alertBox("error", res?.message);
-                    setIsLoding(false)
-                }
+  //               navigate("/")
+  //               }else{
+  //                      alertBox("error", res?.message);
+  //                   setIsLoding(false)
+  //               }
                 
-            })
-  };
-const handleSubmitChangePassword =  (e) => {
-            e.preventDefault();
-               setIsLoding2(true)
+  //           })
+  // };
+// const handleSubmitChangePassword =  (e) => {
+//             e.preventDefault();
+//                setIsLoding2(true)
               
-            if( changePassword.oldPassword.length < 6 ){
-                 alertBox("error","please enter oldPassword Correct")
-                setIsLoding2(false)
-                 return false
+//             if( changePassword.oldPassword.length < 6 ){
+//                  alertBox("error","please enter oldPassword Correct")
+//                 setIsLoding2(false)
+//                  return false
     
     
-            }
-             if(changePassword.newPassword.length < 6 ){
-                 alertBox("error","please enter new Password atleast 6 chracter")
-                    setIsLoding2(false)
-                 return false
+//             }
+//              if(changePassword.newPassword.length < 6 ){
+//                  alertBox("error","please enter new Password atleast 6 chracter")
+//                     setIsLoding2(false)
+//                  return false
     
     
                
-            }
-            if( changePassword.confirmPassword !== changePassword.newPassword){
-                 alertBox("error","confirm Password not match" )
-                setIsLoding2(false)
-                 return false
-            }
+//             }
+//             if( changePassword.confirmPassword !== changePassword.newPassword){
+//                  alertBox("error","confirm Password not match" )
+//                 setIsLoding2(false)
+//                  return false
+//             }
             
             
-            postData(`/api/user/resetPassword`,changePassword).then((res)=>{
+//             postData(`/api/user/resetPassword`,changePassword).then((res)=>{
     
-                console.log(res)
-                if(res?.error !== true){
-                setIsLoding2(false)
-                 alertBox("success", res?.message);
-                navigate("/profile")
-                }else{
-                    alertBox("error", res?.message);
-                    setIsLoding2(false)
-                    return false
-                }
+//                 console.log(res)
+//                 if(res?.error !== true){
+//                 setIsLoding2(false)
+//                  alertBox("success", res?.message);
+//                 navigate("/profile")
+//                 }else{
+//                     alertBox("error", res?.message);
+//                     setIsLoding2(false)
+//                     return false
+//                 }
                 
-            })}
+//             })}
   
 
   const toggleCountryDropdown = () => {

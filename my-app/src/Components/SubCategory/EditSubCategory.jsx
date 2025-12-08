@@ -69,11 +69,27 @@ const handleSubmit = async (e) => {
     setLoading(false);
   }
 };
-const deleteCat = (id)=>{
-    deleteData(`/api/category/${id}`).then((res)=>{
-        context?.getCat();
-    })
-}
+//todo:test
+const deleteCat = async (id) => {
+  try {
+    const res = await deleteData(`/api/category/${id}`);
+    if (res?.success) {
+      context?.alertBox("success", res?.message || "Category deleted successfully");
+      context?.getCat();
+    } else {
+      context?.alertBox("error", res?.message || "Failed to delete category");
+    }
+  } catch (error) {
+    console.error("Error deleting category:", error);
+    context?.alertBox("error", "Something went wrong while deleting category");
+  }
+};
+
+// const deleteCat = (id)=>{
+//     deleteData(`/api/category/${id}`).then((res)=>{
+//         context?.getCat();
+//     })
+// }
   return (
    <form onSubmit={handleSubmit} className='w-full flex items-center gap-3 p-0 px-4 '>
     {

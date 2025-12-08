@@ -70,47 +70,95 @@ const validValue = Object.values(formData).every(el =>el)
 
   // Prevent blur on eye icon click
   const preventBlur = (e) => e.preventDefault();
+//todo:test
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoding(true);
+
+  try {
+    // Validation checks
+    if (!formData.email) {
+      alertBox("error", "Please enter email");
+      setIsLoding(false);
+      return false;
+    }
+
+    if (!formData.newPassword || formData.newPassword.length < 6) {
+      alertBox("error", "Please enter password with at least 6 characters");
+      setIsLoding(false);
+      return false;
+    }
+
+    if (formData.confirmPassword !== formData.newPassword) {
+      alertBox("error", "Confirm password does not match");
+      setIsLoding(false);
+      return false;
+    }
+
+    // API call
+    const res = await postData(`/api/user/resetPassword`, formData);
+
+    console.log(res);
+
+    // Clear previous localStorage values
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("actionType");
+
+    if (res?.error !== true) {
+      alertBox("success", res?.message);
+      localStorage.setItem("userEmail", formData.email);
+      navigate("/login");
+    } else {
+      alertBox("error", res?.message || "Failed to reset password");
+    }
+  } catch (error) {
+    console.error("Reset password error:", error);
+    alertBox("error", "Something went wrong while resetting password");
+  } finally {
+    setIsLoding(false);
+  }
+};
 
   // Form submit
-  const handleSubmit = (e) => {
-    e.preventDefault();
-   setIsLoding(true)
-            if( formData.email === "" ){
-                 alertBox("error","please enter email")
-                setIsLoding(false)
-                 return flase
+  // const handleSubmit = (e) => {
+  //   e.preventDefault();
+  //  setIsLoding(true)
+  //           if( formData.email === "" ){
+  //                alertBox("error","please enter email")
+  //               setIsLoding(false)
+  //                return flase
     
     
-            }
-             if(formData.newPassword <6  ){
-               alertBox("error","please enter password at least 6 digit")
-                    setIsLoding(false)
-                 return flase
-            }
-            if( formData.confirmPassword !== formData.newPassword ){
-                 alertBox("error"," confirmPassword not match")
-                setIsLoding(false)
-                 return false
-            }
+  //           }
+  //            if(formData.newPassword <6  ){
+  //              alertBox("error","please enter password at least 6 digit")
+  //                   setIsLoding(false)
+  //                return flase
+  //           }
+  //           if( formData.confirmPassword !== formData.newPassword ){
+  //                alertBox("error"," confirmPassword not match")
+  //               setIsLoding(false)
+  //                return false
+  //           }
             
-            postData(`/api/user/resetPassword ` ,formData).then((res)=>{
+  //           postData(`/api/user/resetPassword ` ,formData).then((res)=>{
     
-                console.log(res)
-                localStorage.removeItem("userEmail")
-                localStorage.removeItem("actionType")
-                if(res?.error !== true){
-                setIsLoding(false)
-                 alertBox("success", res?.message);
-                localStorage.setItem("userEmail",formData.email)
+  //               console.log(res)
+  //               localStorage.removeItem("userEmail")
+  //               localStorage.removeItem("actionType")
+  //               if(res?.error !== true){
+  //               setIsLoding(false)
+  //                alertBox("success", res?.message);
+  //               localStorage.setItem("userEmail",formData.email)
                
-                navigate("/login")
-                }else{
-                     alertBox("error", res?.message);
-                    setIsLoding(false)
-                }
-            })
+  //               navigate("/login")
+  //               }else{
+  //                    alertBox("error", res?.message);
+  //                   setIsLoding(false)
+  //               }
+  //           })
 
-  };
+  // };
 
   return (
     <div className="font-inter bg-gray-100 flex items-center justify-center min-h-screen p-4">
