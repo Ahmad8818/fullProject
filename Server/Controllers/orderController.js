@@ -91,8 +91,8 @@ if(page> totalPages){
   })
 }
 const orders = await productModel
-     .find()
-     .populate("delivery_address userId")
+     .find({userId:userId})
+     .populate('delivery_address  userId') 
      .skip((page - 1)*perPage)
      .limit(perPage)
      .exec();
