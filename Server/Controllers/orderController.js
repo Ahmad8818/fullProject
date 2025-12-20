@@ -57,25 +57,62 @@ export const createOrder = async (req, res)=>{
       })  
     }
 }
-export const getOrderDetail = async (req,res) => {
-    try {
-        const userId = req.userId;
-        const orderList = await orderModel.find({  userId:userId }).sort({ createdAt: -1 }).populate('delivery_address  userId')    
-        return res.status(200).json({
-        message:"order list  ",
-        error:false,
-        success:true,
-        data:orderList
-    }) 
-    } catch (error) {
-       console.error('togetCart not find:', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during gettoCartitemController   .',
-error: true,
-success: false,
-});  
-    }
-}
+// export const getOrderDetail = async (req,res) => {
+//     try {
+      
+//         const userId = req.userId;
+//         const orderList = await orderModel.find({  userId:userId }).sort({ createdAt: -1 }).populate('delivery_address  userId')    
+//         return res.status(200).json({
+//         message:"order list  ",
+//         error:false,
+//         success:true,
+//         data:orderList
+//     }) 
+//     } catch (error) {
+//        console.error('togetCart not find:', error);
+// return res.status(500).json({
+// message: error.message || 'An unexpected error occurred during gettoCartitemController   .',
+// error: true,
+// success: false,
+// });  
+//     }
+// }
+export const getOrderDetail = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 5;
+    const skip = (page - 1) * limit;
+
+    const orders = await orderModel
+      .find({ userId })
+      .sort({ createdAt: -1 })
+      .skip(skip)          // ✅ FIRST skip
+      .limit(limit)        // ✅ THEN limit
+      .populate("delivery_address userId");
+
+    const totalOrders = await orderModel.countDocuments({ userId });
+
+    return res.status(200).json({
+      message: "order list",
+      error: false,
+      success: true,
+      data: orders,
+      totalPages: Math.ceil(totalOrders / limit),
+      currentPage: page
+    });
+
+  } catch (error) {
+    console.error("getOrderDetail error:", error);
+    return res.status(500).json({
+      message: error.message || "Server error",
+      error: true,
+      success: false
+    });
+  }
+};
+
 export const updateOrderDetail = async (req,res) => {
     try {
       const {order_status, id} = req.body  ;
@@ -536,6 +573,49 @@ export const stripeWebhook = async (req, res) => {
 
   res.json({ received: true });
 };
+export const adminOrderList = async (req, res) => {
+  try {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 5;
+    const search = req.query.search || "";
+    const skip = (page - 1) * limit;
+
+    const searchQuery = {
+      $or: [
+        { _id: search },
+        { order_status: { $regex: search, $options: "i" } }
+      ]
+    };
+
+    const orders = await orderModel
+      .find(search ? searchQuery : {})
+      .populate("userId delivery_address")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const totalOrders = await orderModel.countDocuments(
+      search ? searchQuery : {}
+    );
+
+    res.status(200).json({
+      error: false,
+      success: true,
+      data: orders,
+      totalPages: Math.ceil(totalOrders / limit),
+      currentPage: page
+    });
+
+  } catch (error) {
+    console.error("Admin order list error:", error);
+    res.status(500).json({
+      error: true,
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 
 
  
