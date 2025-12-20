@@ -32,20 +32,15 @@ const [orderData, setOrderData] = useState([])
 
 
   const searchInp = useRef();
-  //todo:test
-  useEffect(() => {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      // Fetch paginated orders
+      // Note: We use the limit from your backend logic (5)
       const res = await getData(`/api/order/orderList?page=${pageOrder}&limit=5`);
-      setOrders(res?.data || []);
-      setOrderData(res?.data || []);
-
-      // Fetch all orders for total count
-      const totalRes = await getData(`/api/order/orderList`);
-      if (totalRes?.error === false) {
-        setTotalOrdersData(totalRes.data || []);
+      if (res?.error === false) {
+        setOrders(res.data || []);
+        // Make sure your backend sends 'totalPages'
+        setTotalPages(res.totalPages || 1); 
       }
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -53,94 +48,36 @@ const [orderData, setOrderData] = useState([])
       setLoading(false);
     }
   };
+  //todo:test
+  useEffect(() => {
+//   const fetchOrders = async () => {
+//     setLoading(true);
+//     try {
+//       // Fetch paginated orders
+//       const res = await getData(`/api/order/orderList?page=${pageOrder}&limit=5`);
+//       if (res?.error === false) {
+//     setOrderData(res.data || []);
+//     setTotalPages(res.totalPages || 1); // Get this from your backend controller
+// }
+//       setOrders(res?.data || []);
+//       setOrderData(res?.data || []);
+
+//       // Fetch all orders for total count
+//       const totalRes = await getData(`/api/order/orderList`);
+//       if (totalRes?.error === false) {
+//         setTotalOrdersData(totalRes.data || []);
+//       }
+//     } catch (error) {
+//       console.error("Error fetching orders:", error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
 
   fetchOrders();
 }, [orderStatus, pageOrder]);
 
-  // useEffect(() => {
-  //   setLoading(true);
-  //   // Use the actual getData function from props/context if available, otherwise the mock
-  //   getData(`/api/order/orderList?page=${pageOrder}&limit=5`).then((res) => {
-  //     setOrders(res?.data || []);
-  //     setOrderData(res?.data)
-
-  //     setLoading(false);
-  //   })
-  //   getData(`/api/order/orderList`).then((res)=>{
-  //     if(res?.error === false){
-  //       setTotalOrdersData(res.data)
-  //     }
-  //   })
-  //   .catch(() => setLoading(false));
-  // }, [orderStatus,pageOrder]);
-
-
-// useEffect(()=>{
-//   if(searchQuery !== "" ){
-//     const filterOrders = totalOrdersData?.data?.filter((orders)=>
-//     orders?._id?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-//     orders?.userId?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-//     orders?.userId?.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-//     orders?.createdAt.includes(searchQuery) 
-    
-//     );
-//     setOrders(filterOrders)
-//   }else{
-//     getData(`/api/order/orderList?page=${pageOrder}&limit=5`).then((res)=>{
-//       if(res?.error === false){
-//         setOrders(res)
-//         setOrderData(res?.data)
-//       }
-//     })
-//   }
-// },[])
-  
-  // useEffect(() => {
-  //   setLoading(true);
-  //   // Use the actual getData function from props/context if available, otherwise the mock
-  //   getData('/api/order/orderList').then((res) => {
-  //     setOrders(res?.data || []);
-  //     setLoading(false);
-  //   }).catch(() => setLoading(false));
-  // }, [orderStatus]);
-
-
-  // Sample orders (same as yours)
-  // const orders = [
-  //   {
-  //     id: "6887b583228bdb479bba3d66a",
-  //     paymentId: "CASH ON DELIVERY",
-  //     name: "Ayush Kumar Mishra",
-  //     phone: "919827886636",
-  //     address:
-  //       "Home\nAPJ Abdul Kalam Hall Of Residence\nBhubaneswar, Odisha - 751029 India\n919827886636",
-  //     pincode: "751029",
-  //     totalAmount: 2049,
-  //     email: "amish***",
-  //     userId: "68851af0228db479bb9ee08a",
-  //     orderStatus: "Pending",
-  //     date: "2025-07-28",
-  //     products: [
-  //       {
-  //         productId: "68862fe9228bdb479bba7374",
-  //         title: "Polo Collar Pure Cotton T-shirt",
-  //         image:
-  //           "https://placehold.co/40x40/E0F2F7/000000?text=T1",
-  //         quantity: 1,
-  //         price: "₹599.00",
-  //       },
-  //       {
-  //         productId: "6887654228bdb479bba1f67a",
-  //         title: "Men Opaque Casual Shirt",
-  //         image:
-  //           "https://placehold.co/40x40/E0F2F7/000000?text=S1",
-  //         quantity: 1,
-  //         price: "₹1,450.00",
-  //       },
-  //     ],
-  //   },
-  //   // ... your other orders
-  // ];
+ 
 useEffect(() => {
   if (searchQuery.trim() !== "") {
     // check structure of totalOrdersData
@@ -175,60 +112,59 @@ useEffect(() => {
 
   }; 
 //todo:test
-const handleStatusChange = async (orderId, newStatus) => {
-  // Optimistically update the UI
-  setOrders((prevOrders) =>
-    prevOrders.map((order) =>
-      order._id === orderId ? { ...order, order_status: newStatus } : order
-    )
-  );
-
-  const payload = {
-    id: orderId,
-    order_status: newStatus,
-  };
-
-  try {
-    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
-    
-    if (res?.data?.error === false) {
-      context?.alertBox("success", res.data.message || "Status updated successfully");
-    } else {
-      context?.alertBox("error", res?.data?.message || "Failed to update status");
-    }
-  } catch (error) {
-    console.error("Error updating order status:", error);
-    context?.alertBox("error", "Something went wrong while updating status");
-  }
-};
-
-//   const handleStatusChange = (orderId, newStatus) => {
-//   // Update UI instantly
+// const handleStatusChange = async (orderId, newStatus) => {
+//   // Optimistically update the UI
 //   setOrders((prevOrders) =>
 //     prevOrders.map((order) =>
-//       order._id === orderId
-//         ? { ...order, order_status: newStatus }
-//         : order
+//       order._id === orderId ? { ...order, order_status: newStatus } : order
 //     )
 //   );
-// const obj ={
-//   id:orderId,
-//   order_status: newStatus
-// }
-//   editData(`/api/order/updateOrderStatus/${orderId}`,obj).then((res)=>{
-//     // setOrderStatus(res?.data)
-//     if(res.data.error === false){
-//       context?.alertBox("success",res?.message || "status Update")
-//     }else{
-//       context?.alertBox("error",res?.message)
 
+//   const payload = {
+//     id: orderId,
+//     order_status: newStatus,
+//   };
+
+//   try {
+//     const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
+    
+//     if (res?.data?.error === false) {
+//       context?.alertBox("success", res.data.message || "Status updated successfully");
+//     } else {
+//       context?.alertBox("error", res?.data?.message || "Failed to update status");
 //     }
-//   })
+//   } catch (error) {
+//     console.error("Error updating order status:", error);
+//     context?.alertBox("error", "Something went wrong while updating status");
 //   }
-  // const handleDelete = (orderId) => {
-  //   console.log(`Delete order ${orderId}`);
-  //   // TODO: trigger API call or confirm dialog
-  // };
+// };
+const handleStatusChange = async (orderId, newStatus) => {
+    const previousOrders = [...orders];
+
+    // Optimistic Update
+    setOrders((prev) =>
+      prev.map((order) =>
+        order._id === orderId ? { ...order, order_status: newStatus } : order
+      )
+    );
+
+    try {
+      const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
+        order_status: newStatus,
+      });
+
+      if (res?.success || res?.data?.error === false) {
+        context?.alertBox("success", "Status updated successfully");
+      } else {
+        setOrders(previousOrders); // Rollback
+        context?.alertBox("error", "Failed to update status");
+      }
+    } catch (error) {
+      setOrders(previousOrders); // Rollback
+      context?.alertBox("error", "Network error");
+    }
+  };
+ 
 const onChangeInput = (e)=>{
   setSearchQuery(e.target.value);
   if(searchInp.current.value === ''){
@@ -448,10 +384,12 @@ const onChangeInput = (e)=>{
             color="primary"
             showFirstButton
             showLastButton
-            count={orderData?.totalPages || 1}
+            count={totalPages }
             page={pageOrder}
             onChange={(e, value) => setPageOrder(value)}
           />
+          <hr />
+          
         </div>
       </div>
     </section>

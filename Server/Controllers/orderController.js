@@ -429,84 +429,6 @@ success: false,
   }
 }
 
-
-
-// export const stripePayment = async (req, res)=>{
-// try {
-//   const {products} = req.body
-//   const session = await stripe.checkout.sessions.create({
-//     payment_method_types:["card"],
-//     line_items:[
-//       {
-//         price_data:{
-//           currency:"usd",
-//           product_data:{
-//             name:products.name,
-//             images:[products.images],
-//           },
-//           unit_amount:Math.round(products.price * 100),
-//         } ,
-//         quantity:1,  
-//          }
-//     ],
-//     mode:"payment",
-//     success_url: `${process.env.FRONTEND_URL}/success`,
-//     cancel_url: `${process.env.FRONTEND_URL}/cancel`,
-
-//   })
-// res.json({url:session.url})
-
-
-// } catch (error) {
-//          console.error('totalUserController not find:', error);
-// return res.status(500).json({
-// message: error.message || 'An unexpected error occurred during totalUserController   .',
-// error: true,
-// success: false,
-// });  
-//   }
-// }
-
-// export const stripePayment = async (req, res) => {
-//   try {
-//     const { products, userId, delivery_address } = req.body;
-//     const session = await stripe.checkout.sessions.create({
-//       payment_method_types: ["card"],
-//       line_items: [
-//         {
-//           price_data: {
-//             currency: "usd",
-//             product_data: {
-//               name: products.name,
-//               images: [products.images],
-//             },
-//             unit_amount: products.price * 100,
-//           },
-//           quantity: 1,
-//         },
-//       ],
-//       mode: "payment",
-//       success_url: `${process.env.FRONTEND_URL}/success`,
-//       cancel_url: `${process.env.FRONTEND_URL}/cancel`,
-//        metadata: {
-//     userId:  userId,
-//     products: JSON.stringify(req.body.products),
-//     delivery_address:  delivery_address,
-//   },
-//     });
-//     res.json({ url: session.url });
-//     console.log("✅ Success URL:", `${process.env.FRONTEND_URL}/success`);
-// console.log("✅ Cancel URL:", `${process.env.FRONTEND_URL}/cancel`);
-//   } catch (error) {
-//     console.error("Stripe Payment Error:", error);
-//     return res.status(500).json({
-//       message: error.message || "Unexpected error during Stripe session creation.",
-//       error: true,
-//       success: false,
-//     });
-//   }
-// };
-
 export const stripePayment = async (req, res) => {
   try {
     const { products, userId, delivery_address } = req.body;
@@ -554,7 +476,6 @@ export const stripePayment = async (req, res) => {
     });
   }
 };
-
 
 export const stripeWebhook = async (req, res) => {
   const sig = req.headers["stripe-signature"];
