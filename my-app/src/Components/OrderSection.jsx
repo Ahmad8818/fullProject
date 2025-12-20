@@ -403,15 +403,14 @@ const onChangeInput = (e)=>{
               variant="outlined" 
               shape="rounded" 
             />
-          <Pagination
+          {/* <Pagination
             color="primary"
             showFirstButton
             showLastButton
             count={totalPages }
             page={currentPage}
             onChange={(e, value) => setPageOrder(value)}
-          />
-          <hr />
+          /> */}
           
         </div>
       </div>
