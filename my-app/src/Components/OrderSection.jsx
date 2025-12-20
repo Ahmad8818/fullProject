@@ -139,31 +139,47 @@ useEffect(() => {
 //   }
 // };
 const handleStatusChange = async (orderId, newStatus) => {
-    const previousOrders = [...orders];
+  // 1. Backup current state for rollback
+  const previousOrderData = [...orderData];
 
-    // Optimistic Update
-    setOrders((prev) =>
-      prev.map((order) =>
-        order._id === orderId ? { ...order, order_status: newStatus } : order
-      )
-    );
+  // 2. Optimistically update orderData (The state the table actually uses)
+  setOrderData((prev) =>
+    prev.map((order) =>
+      order._id === orderId ? { ...order, order_status: newStatus } : order
+    )
+  );
 
-    try {
-      const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
-        order_status: newStatus,
-      });
+  // 3. Also update the background 'orders' state to keep them in sync
+  setOrders((prev) =>
+    prev.map((order) =>
+      order._id === orderId ? { ...order, order_status: newStatus } : order
+    )
+  );
 
-      if (res?.success || res?.data?.error === false) {
-        context?.alertBox("success", "Status updated successfully");
-      } else {
-        setOrders(previousOrders); // Rollback
-        context?.alertBox("error", "Failed to update status");
-      }
-    } catch (error) {
-      setOrders(previousOrders); // Rollback
-      context?.alertBox("error", "Network error");
+  try {
+    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
+      order_status: newStatus,
+    });
+
+    // Check for success (supports various API response formats)
+    const isSuccess = res?.success || res?.data?.success || res?.data?.error === false;
+
+    if (isSuccess) {
+      context?.alertBox("success", "Status updated successfully");
+    } else {
+      // 4. Rollback if the server returns an error
+      setOrderData(previousOrderData);
+      setOrders(previousOrderData); // Keep background sync
+      context?.alertBox("error", res?.data?.message || "Failed to update status");
     }
-  };
+  } catch (error) {
+    // 5. Rollback on network failure
+    setOrderData(previousOrderData);
+    setOrders(previousOrderData);
+    console.error("Error updating order status:", error);
+    context?.alertBox("error", "Network error occurred");
+  }
+};
  
 const onChangeInput = (e)=>{
   setSearchQuery(e.target.value);
