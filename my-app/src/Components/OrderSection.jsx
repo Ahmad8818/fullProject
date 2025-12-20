@@ -123,12 +123,13 @@ const handleStatusChange = async (orderId, newStatus) => {
   // 2. Optimistically update ALL states to prevent search/pagination sync issues
   // setOrders((prev) => updateArray(prev));
   setOrders((prev) => updateArray(prev));
+  setTotalOrdersData((prev) => updateArray(prev));
   // Optimistically update the UI
-  setOrders((prevOrders) =>
-    prevOrders.map((order) =>
-      order._id === orderId ? { ...order, order_status: newStatus } : order
-    )
-  );
+  // setOrders((prevOrders) =>
+  //   prevOrders.map((order) =>
+  //     order._id === orderId ? { ...order, order_status: newStatus } : order
+  //   )
+  // );
 
   const payload = {
     id: orderId,
@@ -136,7 +137,9 @@ const handleStatusChange = async (orderId, newStatus) => {
   };
 
   try {
-    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
+    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
+      order_status: newStatus,
+    });
     
     if (res?.data?.error === false) {
       context?.alertBox("success", res.data.message || "Status updated successfully");
@@ -150,41 +153,41 @@ const handleStatusChange = async (orderId, newStatus) => {
     context?.alertBox("error", "Something went wrong while updating status");
   }
 };
-// const handleStatusChange = async (orderId, newStatus) => {
-//   // 1. Helper function to update the status in any array
-//   const updateArray = (arr) =>
-//     arr.map((order) =>
-//       order._id.toString() === orderId.toString()
-//         ? { ...order, order_status: newStatus }
-//         : order
-//     );
+const handleStatusChange1 = async (orderId, newStatus) => {
+  // 1. Helper function to update the status in any array
+  const updateArray = (arr) =>
+    arr.map((order) =>
+      order._id.toString() === orderId.toString()
+        ? { ...order, order_status: newStatus }
+        : order
+    );
 
-//   // 2. Optimistically update ALL states to prevent search/pagination sync issues
-//   // setOrders((prev) => updateArray(prev));
-//   setOrders((prev) => updateArray(prev));
-//   setTotalOrdersData((prev) => updateArray(prev));
+  // 2. Optimistically update ALL states to prevent search/pagination sync issues
+  // setOrders((prev) => updateArray(prev));
+  setOrders((prev) => updateArray(prev));
+  setTotalOrdersData((prev) => updateArray(prev));
 
-//   try {
-//     const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
-//       order_status: newStatus,
-//     });
+  try {
+    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
+      order_status: newStatus,
+    });
 
-//     // Handle different response formats
-//     const isSuccess = res?.success || res?.data?.error === false || res?.status === 200;
+    // Handle different response formats
+    const isSuccess = res?.success || res?.data?.error === false || res?.status === 200;
 
-//     if (isSuccess) {
-//       context?.alertBox("success", "Status updated successfully");
-//     } else {
-//       // If server fails, we actually need to re-fetch to be safe
-//       fetchOrders(); 
-//       context?.alertBox("error", "Server update failed");
-//     }
-//   } catch (error) {
-//     console.error("Error:", error);
-//     fetchOrders(); // Re-fetch on error to revert UI
-//     context?.alertBox("error", "Network error");
-//   }
-// };
+    if (isSuccess) {
+      context?.alertBox("success", "Status updated successfully");
+    } else {
+      // If server fails, we actually need to re-fetch to be safe
+      fetchOrders(); 
+      context?.alertBox("error", "Server update failed");
+    }
+  } catch (error) {
+    console.error("Error:", error);
+    fetchOrders(); // Re-fetch on error to revert UI
+    context?.alertBox("error", "Network error");
+  }
+};
  
 const onChangeInput = (e)=>{
   setSearchQuery(e.target.value);
