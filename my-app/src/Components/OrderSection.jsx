@@ -29,7 +29,7 @@ const [loading, setLoading] = useState(false);
   const [orderStatus, setOrderStatus] = useState(''); // Use mockOrders for testing, or an empty array
 const [totalOrdersData, setTotalOrdersData] = useState([])
 const [orderData, setOrderData] = useState([])
-
+const [totalPages, setTotalPages] = useState(1);
 
   const searchInp = useRef();
   const fetchOrders = async () => {
