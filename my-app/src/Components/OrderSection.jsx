@@ -38,7 +38,7 @@ const [totalPages, setTotalPages] = useState(1);
       // Note: We use the limit from your backend logic (5)
       const res = await getData(`/api/order/orderList?page=${pageOrder}&limit=5`);
       if (res?.error === false) {
-        setOrders(res.data || []);
+        setOrderData(res.data || []);
         // Make sure your backend sends 'totalPages'
         setTotalPages(res.totalPages || 1); 
       }
@@ -113,23 +113,12 @@ useEffect(() => {
   }; 
 //todo:test
 const handleStatusChange = async (orderId, newStatus) => {
-  const updateArray = (arr) =>
-    arr.map((order) =>
-      order._id.toString() === orderId.toString()
-        ? { ...order, order_status: newStatus }
-        : order
-    );
-
-  // 2. Optimistically update ALL states to prevent search/pagination sync issues
-  // setOrders((prev) => updateArray(prev));
-  setOrders((prev) => updateArray(prev));
-  setTotalOrdersData((prev) => updateArray(prev));
   // Optimistically update the UI
-  // setOrders((prevOrders) =>
-  //   prevOrders.map((order) =>
-  //     order._id === orderId ? { ...order, order_status: newStatus } : order
-  //   )
-  // );
+  setOrderData((prevOrders) =>
+    prevOrders.map((order) =>
+      order._id === orderId ? { ...order, order_status: newStatus } : order
+    )
+  );
 
   const payload = {
     id: orderId,
@@ -137,9 +126,7 @@ const handleStatusChange = async (orderId, newStatus) => {
   };
 
   try {
-    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
-      order_status: newStatus,
-    });
+    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
     
     if (res?.data?.error === false) {
       context?.alertBox("success", res.data.message || "Status updated successfully");
@@ -153,41 +140,41 @@ const handleStatusChange = async (orderId, newStatus) => {
     context?.alertBox("error", "Something went wrong while updating status");
   }
 };
-const handleStatusChange1 = async (orderId, newStatus) => {
-  // 1. Helper function to update the status in any array
-  const updateArray = (arr) =>
-    arr.map((order) =>
-      order._id.toString() === orderId.toString()
-        ? { ...order, order_status: newStatus }
-        : order
-    );
+// const handleStatusChange = async (orderId, newStatus) => {
+//   // 1. Helper function to update the status in any array
+//   const updateArray = (arr) =>
+//     arr.map((order) =>
+//       order._id.toString() === orderId.toString()
+//         ? { ...order, order_status: newStatus }
+//         : order
+//     );
 
-  // 2. Optimistically update ALL states to prevent search/pagination sync issues
-  // setOrders((prev) => updateArray(prev));
-  setOrders((prev) => updateArray(prev));
-  setTotalOrdersData((prev) => updateArray(prev));
+//   // 2. Optimistically update ALL states to prevent search/pagination sync issues
+//   // setOrders((prev) => updateArray(prev));
+//   setOrders((prev) => updateArray(prev));
+//   setTotalOrdersData((prev) => updateArray(prev));
 
-  try {
-    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
-      order_status: newStatus,
-    });
+//   try {
+//     const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
+//       order_status: newStatus,
+//     });
 
-    // Handle different response formats
-    const isSuccess = res?.success || res?.data?.error === false || res?.status === 200;
+//     // Handle different response formats
+//     const isSuccess = res?.success || res?.data?.error === false || res?.status === 200;
 
-    if (isSuccess) {
-      context?.alertBox("success", "Status updated successfully");
-    } else {
-      // If server fails, we actually need to re-fetch to be safe
-      fetchOrders(); 
-      context?.alertBox("error", "Server update failed");
-    }
-  } catch (error) {
-    console.error("Error:", error);
-    fetchOrders(); // Re-fetch on error to revert UI
-    context?.alertBox("error", "Network error");
-  }
-};
+//     if (isSuccess) {
+//       context?.alertBox("success", "Status updated successfully");
+//     } else {
+//       // If server fails, we actually need to re-fetch to be safe
+//       fetchOrders(); 
+//       context?.alertBox("error", "Server update failed");
+//     }
+//   } catch (error) {
+//     console.error("Error:", error);
+//     fetchOrders(); // Re-fetch on error to revert UI
+//     context?.alertBox("error", "Network error");
+//   }
+// };
  
 const onChangeInput = (e)=>{
   setSearchQuery(e.target.value);
