@@ -90,7 +90,7 @@ if(page> totalPages){
     success:false
   })
 }
-const orders = await productModel
+const orders = await orderModel
      .find({userId:userId})
      .populate('delivery_address  userId') 
      .skip((page - 1)*perPage)
@@ -107,7 +107,7 @@ if (!orders){
      return res.status(200).json({
     message:"orders successfully find  ",
     success:true,
-    orders: orders,
+    data: orders,
     page:page,
     totalPages:totalPages
   })
