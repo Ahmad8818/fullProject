@@ -26,21 +26,25 @@ const OrdersSection = () => {
 const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState([]); // Use mockOrders for testing, or an empty array
   const [pageOrder, setPageOrder] = useState(1)
+  const [perPage] = useState(5); // Set how many items you wa it's limit
+    const [currentPage, setCurrentPage] = useState(1);
+  
   const [orderStatus, setOrderStatus] = useState(''); // Use mockOrders for testing, or an empty array
 const [totalOrdersData, setTotalOrdersData] = useState([])
 const [orderData, setOrderData] = useState([])
 const [totalPages, setTotalPages] = useState(1);
 
   const searchInp = useRef();
-  const fetchOrders = async () => {
+  const fetchOrders = async (page = 1) => {
     setLoading(true);
     try {
       // Note: We use the limit from your backend logic (5)
-      const res = await getData(`/api/order/orderList?page=${pageOrder}&limit=5`);
+      const res = await getData(`/api/order/orderList?page=${page}&perPage=${perPage}`);
       if (res?.error === false) {
         setOrderData(res.data || []);
         // Make sure your backend sends 'totalPages'
         setTotalPages(res.totalPages || 1); 
+         setCurrentPage(res.page);
       }
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -74,7 +78,7 @@ const [totalPages, setTotalPages] = useState(1);
 //     }
 //   };
 
-  fetchOrders();
+  fetchOrders(1);
 }, [orderStatus, pageOrder]);
 
  
@@ -391,12 +395,20 @@ const onChangeInput = (e)=>{
 
         {/* Pagination */}
         <div className="flex items-center justify-center !mt-8 !pb-6">
+          <Pagination 
+              count={totalPages} 
+              page={currentPage} 
+              onChange={(event, value) => fetchOrders(value)} 
+              color="primary"
+              variant="outlined" 
+              shape="rounded" 
+            />
           <Pagination
             color="primary"
             showFirstButton
             showLastButton
             count={totalPages }
-            page={pageOrder}
+            page={currentPage}
             onChange={(e, value) => setPageOrder(value)}
           />
           <hr />
