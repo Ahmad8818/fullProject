@@ -112,74 +112,74 @@ useEffect(() => {
 
   }; 
 //todo:test
+const handleStatusChange = async (orderId, newStatus) => {
+  // Optimistically update the UI
+  setOrders((prevOrders) =>
+    prevOrders.map((order) =>
+      order._id === orderId ? { ...order, order_status: newStatus } : order
+    )
+  );
+
+  const payload = {
+    id: orderId,
+    order_status: newStatus,
+  };
+
+  try {
+    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
+    
+    if (res?.data?.error === false) {
+      context?.alertBox("success", res.data.message || "Status updated successfully");
+    } else {
+      context?.alertBox("error", res?.data?.message || "Failed to update status");
+    }
+  } catch (error) {
+    console.error("Error updating order status:", error);
+    context?.alertBox("error", "Something went wrong while updating status");
+  }
+};
 // const handleStatusChange = async (orderId, newStatus) => {
-//   // Optimistically update the UI
-//   setOrders((prevOrders) =>
-//     prevOrders.map((order) =>
+//   // 1. Backup current state for rollback
+//   const previousOrderData = [...orderData];
+
+//   // 2. Optimistically update orderData (The state the table actually uses)
+//   setOrderData((prev) =>
+//     prev.map((order) =>
 //       order._id === orderId ? { ...order, order_status: newStatus } : order
 //     )
 //   );
 
-//   const payload = {
-//     id: orderId,
-//     order_status: newStatus,
-//   };
+//   // 3. Also update the background 'orders' state to keep them in sync
+//   setOrderData((prev) =>
+//     prev.map((order) =>
+//       order._id === orderId ? { ...order, order_status: newStatus } : order
+//     )
+//   );
 
 //   try {
-//     const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
-    
-//     if (res?.data?.error === false) {
-//       context?.alertBox("success", res.data.message || "Status updated successfully");
+//     const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
+//       order_status: newStatus,
+//     });
+
+//     // Check for success (supports various API response formats)
+//     const isSuccess = res?.success || res?.data?.success || res?.data?.error === false;
+
+//     if (isSuccess) {
+//       context?.alertBox("success", "Status updated successfully");
 //     } else {
+//       // 4. Rollback if the server returns an error
+//       setOrderData(previousOrderData);
+//       setOrders(previousOrderData); // Keep background sync
 //       context?.alertBox("error", res?.data?.message || "Failed to update status");
 //     }
 //   } catch (error) {
+//     // 5. Rollback on network failure
+//     setOrderData(previousOrderData);
+//     setOrders(previousOrderData);
 //     console.error("Error updating order status:", error);
-//     context?.alertBox("error", "Something went wrong while updating status");
+//     context?.alertBox("error", "Network error occurred");
 //   }
 // };
-const handleStatusChange = async (orderId, newStatus) => {
-  // 1. Backup current state for rollback
-  const previousOrderData = [...orderData];
-
-  // 2. Optimistically update orderData (The state the table actually uses)
-  setOrderData((prev) =>
-    prev.map((order) =>
-      order._id === orderId ? { ...order, order_status: newStatus } : order
-    )
-  );
-
-  // 3. Also update the background 'orders' state to keep them in sync
-  setOrders((prev) =>
-    prev.map((order) =>
-      order._id === orderId ? { ...order, order_status: newStatus } : order
-    )
-  );
-
-  try {
-    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
-      order_status: newStatus,
-    });
-
-    // Check for success (supports various API response formats)
-    const isSuccess = res?.success || res?.data?.success || res?.data?.error === false;
-
-    if (isSuccess) {
-      context?.alertBox("success", "Status updated successfully");
-    } else {
-      // 4. Rollback if the server returns an error
-      setOrderData(previousOrderData);
-      setOrders(previousOrderData); // Keep background sync
-      context?.alertBox("error", res?.data?.message || "Failed to update status");
-    }
-  } catch (error) {
-    // 5. Rollback on network failure
-    setOrderData(previousOrderData);
-    setOrders(previousOrderData);
-    console.error("Error updating order status:", error);
-    context?.alertBox("error", "Network error occurred");
-  }
-};
  
 const onChangeInput = (e)=>{
   setSearchQuery(e.target.value);
