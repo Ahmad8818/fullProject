@@ -9,6 +9,7 @@ import {
   Select,
   TextField,
 } from "@mui/material";
+import Pagination from '@mui/material/Pagination';
 import CircularProgress from '@mui/material/CircularProgress';
  import { FaPlus, FaSearch, FaEdit, FaTrashAlt, FaStar, FaRegStar } from 'react-icons/fa';
 import {  deleteAllData, deleteData, getData } from "../utils/api";
@@ -19,6 +20,9 @@ import { TbEyeShare } from "react-icons/tb";
 const ProductsSection = () => {
   const [formData,setFormData] = useState([])
   const [products, setProducts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+const [totalPages, setTotalPages] = useState(1);
+const [perPage] = useState(10); // Set how many items you wa
   const [categoryFilter, setCategoryFilter] = useState("");
   const navigate = useNavigate()
   const [subCategoryFilter, setSubCategoryFilter] = useState("");
@@ -39,52 +43,59 @@ const getProducts = async () => {
   }
 };
 
-const getAllProducts = async () => {
+// const getAllProducts = async () => {
+//   setIsLoading(true);
+//   try {
+//     const res = await getData("/api/product/getAllProduct");
+//     if (res?.success && Array.isArray(res.products)) {
+//       const productArr = res.products.map((product) => ({
+//         ...product,
+//         checked: false, // add checked property without mutating original
+//       }));
+//       setProducts(productArr);
+//     } else {
+//       setProducts([]);
+//     }
+//   } catch (error) {
+//     console.error("Error fetching all products:", error);
+//     setProducts([]);
+//   } finally {
+//     setIsLoading(false);
+//   }
+// };
+
+const getAllProducts = async (page = 1) => {
   setIsLoading(true);
   try {
-    const res = await getData("/api/product/getAllProduct");
+    // Pass page and perPage to the API
+    const res = await getData(`/api/product/getAllProduct?page=${page}&perPage=${perPage}`);
+    
     if (res?.success && Array.isArray(res.products)) {
       const productArr = res.products.map((product) => ({
         ...product,
-        checked: false, // add checked property without mutating original
+        checked: false,
       }));
+      
       setProducts(productArr);
+      setTotalPages(res.totalPages); // Save total pages from backend
+      setCurrentPage(res.page);     // Sync current page
     } else {
       setProducts([]);
     }
   } catch (error) {
-    console.error("Error fetching all products:", error);
+    console.error("Error fetching products:", error);
     setProducts([]);
   } finally {
     setIsLoading(false);
   }
 };
 
-// const getProducts = async () => {
-
-//   getData("/api/product/getAllProduct").then((res)=>{
-//     setProducts(res?.products || []);
-    
-// })
-// }
-// const getAllProducts = async () => {
-//   setIsLoading(true)
-//   getData("/api/product/getAllProduct").then((res)=>{
-//     let productArr = []
-//     if(res?.success === true){
-//       for(let i = 0 ; i < res?.products?.length; i++ ){
-//         productArr[i] = res?.products[i];
-//         productArr[i].checked = false;
-
-//       }
-// setProducts(productArr || []);
-// setIsLoading(false)
-
-//     }
-// })
-// }
+// Initial load
+// useEffect(() => {
+//   getAllProducts(1);
+// }, []);
 useEffect(()=>{
-  getAllProducts();
+  getAllProducts(1);
 },[])
 
 const handleSelectAll = (e) => {
@@ -467,6 +478,16 @@ setIsLoading(false)
             )}
           </tbody>
         </table>
+        <div className="flex justify-center !mt-10 !mb-10">
+  <Pagination 
+    count={totalPages} 
+    page={currentPage} 
+    onChange={(event, value) => getAllProducts(value)} 
+    color="primary"
+    variant="outlined" 
+    shape="rounded" 
+  />
+</div>
       </div>
     </div>
 
