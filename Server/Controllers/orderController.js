@@ -82,8 +82,15 @@ export const getOrderDetail = async (req, res) => {
     const userId = req.userId;
      const page = parseInt(req.query.page) || 1;
     const perPage = parseInt(req.query.perPage) ;
-    const totalPosts = await orderModel.countDocuments() ;
+    const totalPosts = await orderModel.countDocuments({userId}) ;
     const totalPages = Math.ceil(totalPosts / perPage ) ;
+    if (page > totalPages && totalPages !== 0) {
+      return res.status(400).json({
+        message: "Page not found test",
+        success: false,
+        error: true
+      });
+    }
 if(page> totalPages){
   return res.status(400).json({
     message:"page not foud ",
@@ -91,7 +98,7 @@ if(page> totalPages){
   })
 }
 const orders = await orderModel
-     .find({userId:userId})
+     .find({userId})
      .populate('delivery_address  userId') 
      .skip((page - 1)*perPage)
      .limit(perPage)
