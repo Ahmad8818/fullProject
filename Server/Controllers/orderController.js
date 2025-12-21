@@ -82,7 +82,7 @@ export const getOrderDetail = async (req, res) => {
     const userId = req.userId;
      const page = parseInt(req.query.page) || 1;
     const perPage = parseInt(req.query.perPage) ;
-    const totalPosts = await productModel.countDocuments() ;
+    const totalPosts = await orderModel.countDocuments() ;
     const totalPages = Math.ceil(totalPosts / perPage ) ;
 if(page> totalPages){
   return res.status(400).json({
@@ -98,7 +98,7 @@ const orders = await orderModel
      .exec();
 if (!orders){
   return res.status(400).json({
-    message:"product not find ",
+    message:"order not found ",
     success:false,
   })
 }
