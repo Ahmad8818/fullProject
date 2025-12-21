@@ -91,7 +91,7 @@ if(page> totalPages){
   })
 }
 const orders = await orderModel
-     .find({userId:userId})
+     .find()
      .populate('delivery_address  userId') 
      .skip((page - 1)*perPage)
      .limit(perPage)
