@@ -1212,7 +1212,7 @@ const handleAIGenerate = async () => {
      <div className="flex justify-between items-center !mb-6">
         <h3 className="text-2xl font-semibold text-gray-800">Add Product</h3>
          <div className="flex gap-x-5">
-          <FormControl size="small" sx={{ width: 100 }}>
+          {/* <FormControl size="small" sx={{ width: 100 }}>
   <InputLabel>AI Language</InputLabel>
   <Select
     value={aiLanguage}
@@ -1225,7 +1225,7 @@ const handleAIGenerate = async () => {
     <MenuItem value="French">French</MenuItem>
     <MenuItem value="German">German</MenuItem>
   </Select>
-</FormControl>
+</FormControl> */}
  <Button
           variant="outlined"
           onClick={()=> navigate("/productsSection")}
@@ -1485,7 +1485,7 @@ const handleAIGenerate = async () => {
 
           </div>
         
-          <Button
+          {/* <Button
   type="button"
   onClick={handleAIGenerate}
   disabled={aiLoading}
@@ -1499,7 +1499,7 @@ const handleAIGenerate = async () => {
   ) : (
     <>Generate with AI 🤖</>
   )}
-</Button>
+</Button> */}
         </div>
             
         <Typography variant="h6" className="font-semibold !mb-2 !mt-6 ">Media & Images</Typography>
