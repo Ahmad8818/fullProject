@@ -3,6 +3,7 @@ import { Button } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add';
 import { myContext } from '../App';
 import { useNavigate } from 'react-router-dom';
+import { AddButton } from '../utils/CustomButton';
 
 const Welcome = ({ onAddProductClick }) => {
   const context = useContext(myContext);
@@ -12,6 +13,7 @@ const Welcome = ({ onAddProductClick }) => {
      <div>
         <h3 className="text-3xl font-bold text-gray-800 !mb-2">Welcome, <span className="text-blue-600 font-serif">{context?.userData?.name}</span></h3>
         <p className="text-gray-600 !mb-4">Here's What happening on your store today. See the statistics at once.</p>
+        
         <Button
           variant="contained"
           startIcon={<AddIcon />}

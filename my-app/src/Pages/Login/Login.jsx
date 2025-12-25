@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { fireBaseApp } from '../../fireBase';
+import { GoogleBtn } from '../../utils/CustomButton';
 const auth = getAuth(fireBaseApp);
 const googleProvider = new GoogleAuthProvider();
 const Login = ({ onSingup, onForgotPass, onVerify, onLoginSuccess , alertBox }) => {
@@ -358,7 +359,10 @@ return (
       </div>
 
       {/* Google Login */}
-      <button
+      <GoogleBtn
+        onClick={handleGoogleLogin}
+      />
+      {/* <button
         type="button"
         onClick={handleGoogleLogin}
         className="bg-white text-gray-700 border border-gray-300 rounded-xl py-3 px-6 font-semibold w-full text-base sm:text-lg md:text-xl
@@ -369,7 +373,7 @@ return (
       >
         <i className="fab fa-google text-red-500 text-xl md:text-2xl"></i>
         Sign in with Google
-      </button>
+      </button> */}
 
       {/* Footer */}
       <p className="text-center text-gray-600 text-sm sm:text-base md:text-lg mt-5 sm:mt-6 md:mt-8">

@@ -47,21 +47,7 @@ const getAllProduct = async () => {
   }
 };
 
-  // const getAlluser = async ()=>{
-  //  await getData('/api/user/getAllUser').then((res)=>{
-  //     setAllUser(res?.user)
-  //   })
-  // }
-  // const getAllOrder = async ()=>{
-  //  await getData('/api/order/orderList').then((res)=>{
-  //     setAllOrder(res?.data)
-  //   })
-  // }
-  // const getAllProduct = async ()=>{
-  //  await getData('/api/product/getAllProduct').then((res)=>{
-  //     setAllPro(res?.products)
-  //   })
-  // }
+ 
 
 
   useEffect(()=>{

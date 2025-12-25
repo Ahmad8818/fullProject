@@ -90,7 +90,7 @@ const Layout = ({
 
           {/* Overlay */}
           <div
-  className={`flex-1  bg-!opacity-20 !transition-opacity Qduration-300 ${
+  className={`flex-1  bg-!opacity-20 !transition-opacity duration-300 ${
     sidebarVisible ? "block" : "hidden"
   }`}
   onClick={() => setSidebarVisible(false)}
@@ -110,6 +110,8 @@ const Layout = ({
           onMenuClick={onMenuClick}
           onUserProfile={handleUserProfile}
           userData={userData}
+          setIsAuthenticated={setIsAuthenticated}
+
         />
         {children}
       </main>

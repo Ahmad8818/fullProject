@@ -19,6 +19,7 @@ import homeBannerV1Router from './Routes/homeBannerV1Route.js';
 import blogRouter from './Routes/blogRoute.js';
 import orderRouter from './Routes/orderRoute.js';
 import logoRouter from './Routes/logoRoute.js';
+import aiRouter from './Routes/aiRoutes.js';
 const PORT = 8000 || process.env.PORT
 const app = express();
 const allowedOrigins = [
@@ -73,6 +74,8 @@ app.use('/api/bannerV1',homeBannerV1Router)
 app.use('/api/blog',blogRouter)
 app.use('/api/order',orderRouter)
 app.use('/api/logo',logoRouter)
+app.use('/api/ai',aiRouter)
+
 
 
 

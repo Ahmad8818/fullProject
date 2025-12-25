@@ -395,7 +395,7 @@ const handleSearch = async () => {
               onMouseEnter={() => setSearchVal(item.name)}
               onMouseLeave={() => setSearchVal(typedValue)}
               onClick={() => {
-                navigate(`/productListing/productDetail/${item._id}`);
+                navigate(`/productDetail/${item._id}`);
                 setSearchVal("");
                 setTypedValue("");
                 setShowDropdown(false);
