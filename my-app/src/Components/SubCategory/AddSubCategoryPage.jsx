@@ -10,7 +10,6 @@ const context = useContext(myContext)
 const navigate = useNavigate()
 const [loading, setIsLoading] = useState(false);
 const [subloading, setIsSubLoading] = useState(false);
-
 const [preview,setPreview] =  useState([])
   const [formData, setFormData] = useState({
     name:"",
@@ -36,7 +35,7 @@ const onChangeInput = (e) =>{
               }
             })
           }
-          const onChangeInput2 = (e) =>{
+const onChangeInput2 = (e) =>{
     const {name , value} = e.target
     const catId = subCategory;
     setSubCategory(catId)
@@ -82,13 +81,13 @@ const handleSubmitSubCategory = async (e) => {
   setIsLoading(true);
 
   if (!formData.name.trim()) {
-    alertBox("error", "Please enter category name");
+    context?.alertBox("error", "Please enter category name");
     setIsLoading(false);
     return;
   }
 
   if (!mainCategory) {
-    alertBox("error", "Please select a Product category");
+    context?.alertBox("error", "Please select a Product category");
     setIsLoading(false);
     return;
   }
@@ -96,15 +95,16 @@ const handleSubmitSubCategory = async (e) => {
   try {
     const res = await postData(`/api/category/createCategory`, formData);
     if (res?.success) {
-      alertBox("success", res?.message || "Subcategory created successfully");
-      onBackClick();
+      context?.alertBox("success", res?.message || "Subcategory created successfully");
+      // onBackClick();
+      navigate('/subCategoriesShow')
       context?.getCat();
     } else {
-      alertBox("error", res?.message || "Failed to create subcategory");
+      context?.alertBox("error", res?.message || "Failed to create subcategory");
     }
   } catch (error) {
     console.error("Error creating subcategory:", error);
-    alertBox("error", "Something went wrong");
+    context?.alertBox("error", "Something went wrong");
   } finally {
     setIsLoading(false);
   }
@@ -115,13 +115,13 @@ const handleSubmitThirdLevelCategory = async (e) => {
   setIsSubLoading(true);
 
   if (!formData2.name.trim()) {
-    alertBox("error", "Please enter category name");
+    context?.alertBox("error", "Please enter category name");
     setIsSubLoading(false);
     return;
   }
 
   if (!subCategory) {
-    alertBox("error", "Please select a Product category");
+    context?.alertBox("error", "Please select a Product category");
     setIsSubLoading(false);
     return;
   }
@@ -129,15 +129,16 @@ const handleSubmitThirdLevelCategory = async (e) => {
   try {
     const res = await postData(`/api/category/createCategory`, formData2);
     if (res?.success) {
-      alertBox("success", res?.message || "Third-level category created successfully");
-      onBackClick();
+      context?.alertBox("success", res?.message || "Third-level category created successfully");
+      // onBackClick();
+      navigate('/subCategoriesShow')
       context?.getCat();
     } else {
-      alertBox("error", res?.message || "Failed to create category");
+      context?.alertBox("error", res?.message || "Failed to create category");
     }
   } catch (error) {
     console.error("Error creating third-level category:", error);
-    alertBox("error", "Something went wrong");
+    context?.alertBox("error", "Something went wrong");
   } finally {
     setIsSubLoading(false);
   }
@@ -202,16 +203,7 @@ const handleSubmitThirdLevelCategory = async (e) => {
   // };
 
   // Available sub-categories by main category
-  const subCategoriesForThirdLevel = {
-    Fashion: ["Men's Clothing", "Women's Clothing"],
-    Electronics: ['Smart Watch', 'Laptops', 'Smartphones'],
-    Bags: ['Handbags', 'Backpacks'],
-    Footwear: ['Shoes', 'Sandals'],
-    Groceries: ['Fruits', 'Vegetables'],
-    Beauty: ['Skincare', 'Makeup'],
-  };
-
-  const thirdLevelCategories = subCategoriesForThirdLevel[mainCategory] || [];
+  
 
   return (
     <section className="bg-white shadow-md p-6 rounded-lg max-w-full mx-auto">
@@ -221,7 +213,7 @@ const handleSubmitThirdLevelCategory = async (e) => {
         </h3>
         <Button
           variant="outlined"
-          onClick={onBackClick}
+          onClick={()=>navigate('/subCategoriesShow')}
           sx={{
             py: 1,
             px: 2,
@@ -297,27 +289,7 @@ const handleSubmitThirdLevelCategory = async (e) => {
             Add Third Level Category
           </h4>
           <form onSubmit={handleSubmitThirdLevelCategory}>
-            {/* <FormControl fullWidth margin="normal" required>
-              <h6 className='!pb-1'>product Category</h6>
              
-              <Select
-                labelId="third-level-main-category-label"
-                id="third-level-main-category"
-                value={mainCategory}
-                onChange={(e) => setMainCategory(e.target.value)}
-              >
-                
-                {
-                  context?.catData?.length !== 0 && context?.catData?.map((item,index)=>{
-                    return(
-                <MenuItem onClick={()=>selectCatFun(item.name)} key={index} value={item._id}>{item?.name}</MenuItem>
-
-                    )
-                  })
-                }
-                
-              </Select>
-            </FormControl> */}
 
             <FormControl fullWidth margin="normal" required>
               <h6 className='!pb-1'>Sub Category Name</h6>

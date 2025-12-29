@@ -54,8 +54,8 @@ const opencatPan = ()=>{
            }
             
             <div className="col2 w-[100%] lg:w-[60%] lg:overflow-hidden  ">
-                <ul className='flex items-center gap-2 menu ' >
-                    <li className='list-none'>
+                <ul className='flex items-center gap-2 menu  ' >
+                    <li className='list-none '>
                         <Link to ='/' className='link  transition text-[14px] font-[500] '>
                         <Button className='link transition !font-bold !text-gray-600 hover:!text-[#ff5252] '>Home</Button>
                          </Link>
@@ -66,12 +66,12 @@ const opencatPan = ()=>{
                         catData?.map((cat , catInd)=>{
                           return(
                             // to ={`/productListing/${cat?._id}`}
-                             <li  key={catInd} className='list-none relative'>
+                             <li  key={catInd} className='list-none relative '>
                        <Link to={`/productListing?catId=${cat?._id}`}  className='link  transition text-[14px] font-[500] '>
                         <Button className='link transition !font-bold !text-gray-600 hover:!text-[#ff5252] '>{cat.name}</Button>
                         </Link>
 
-                        <div className="submenu top-[120%] left-[0%] min-w-[200px] bg-white shadow-md absolute opacity-0 transition-all ">
+                        <div className="submenu  top-[120%] left-[0%] min-w-[200px] bg-white shadow-md absolute opacity-0 transition-all ">
                        {
                          Array.isArray(cat?.children) && cat.children.length > 0 &&(
                              cat.children?.map((subCat , subInd)=>{

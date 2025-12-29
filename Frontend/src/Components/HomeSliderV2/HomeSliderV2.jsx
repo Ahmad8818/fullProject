@@ -12,12 +12,12 @@ import { useEffect } from 'react';
 import { getData } from '../../utils/api';
 import { useState } from 'react';
 import {myContext} from '../../App.jsx'
+import { Link } from 'react-router-dom';
 const HomeSliderV2 = () => {
   const context = useContext(myContext)
   const [productData,setProductData] = useState([])
   //todo:test
-  useEffect(() => {
-  const fetchProducts = async () => {
+   const fetchProducts = async () => {
     try {
       const res = await getData("/api/product/getAllProduct");
       setProductData(res?.products || []);
@@ -26,7 +26,7 @@ const HomeSliderV2 = () => {
       alertBox("error", "Failed to fetch products");
     }
   };
-
+  useEffect(() => {
   fetchProducts();
 }, []);
 
@@ -71,65 +71,7 @@ const HomeSliderV2 = () => {
 
 
 
-// return (
-//     <>
-//       <Swiper
-//         autoplay={{
-//           delay: 2000,
-//           disableOnInteraction: false,
-//           pauseOnMouseEnter: true,
-//         }}
-//         speed={800}
-//         loop={true}
-//         spaceBetween={30}
-//         effect="fade"
-//         navigation={true}
-//         pagination={{ clickable: true }}
-//         modules={[EffectFade, Navigation, Pagination, Autoplay]}
-//         className="homeSliderV2 homeCatSlider border-none"
-//       >
-//         {productData
-//           ?.filter((item) => item.isFeaturedBanner)
-//           .map((item, ind) => (
-//             <SwiperSlide key={ind}>
-//               <div className="item relative w-full rounded-md overflow-hidden border-none">
-//                 {/* Banner Image */}
-//                 <img
-//                   src={item?.bannerImages?.[0] || "/fallback.jpg"}
-//                   alt={item?.bannerTitle || "banner"}
-//                   className="w-full object-cover h-[30vh] sm:h-[45vh] md:h-[60vh] lg:h-[73vh]"
-//                 />
-
-//                 {/* Info Section */}
-//                 <div className="info absolute top-0 w-[50%] sm:w-[50%] md:w-[50%] lg:w-[50%] h-full z-50 
-//                   !p-5 sm:!p-4 md:!p-10 lg:!p-14 flex flex-col justify-center text-[#000000c7]">
-//                   <h4 className="text-[10px] sm:text-sm md:text-lg lg:!text-xl font-medium !mb-2 sm:!mb-2">
-//                     {item?.bannerTitle}
-//                   </h4>
-
-//                   <h2 className="text-[14px] sm:text-2xl md:text-4xl lg:!text-5xl font-bold !mb-1">
-//                     {item?.name?.substring(0, 50)}
-//                   </h2>
-
-//                   <h3 className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-base md:text-xl lg:!ext-2xl font-medium !mb-3">
-//                     Starting at Only{" "}
-//                     <span className="text-[#ff5252] text-[12px] sm:text-lg md:text-2xl lg:text-3xl font-extrabold">
-//                       {item?.price}
-//                     </span>
-//                   </h3>
-
-//                   <div className="btn_">
-//                     <Button className="btn-org">Shop Now</Button>
-//                   </div>
-//                 </div>
-//               </div>
-//             </SwiperSlide>
-//           ))}
-//       </Swiper>
-//     </>
-//   );
-
-
+ 
 
 
  return (
@@ -174,7 +116,7 @@ const HomeSliderV2 = () => {
                     {item?.price}
                   </span>
                 </h3>
-
+                <Link to={`/productDetail/${item._id}`}> 
                 <div className="btn_">
                   <Button
                      className="
@@ -192,6 +134,8 @@ const HomeSliderV2 = () => {
                   </Button>
 
                 </div>
+                </Link>
+
               </div>
             </div>
           </SwiperSlide>

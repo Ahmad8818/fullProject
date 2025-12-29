@@ -100,30 +100,77 @@ const removeImage = async (image, index) => {
     console.error("Error deleting image:", error);
   }
 };
-const handleChangeProCat = (e) => {
-    const selectedId = e.target.value;
-    setProductCategory(selectedId);
-    setFormData((prev) => ({
-      ...prev,
-      catId: selectedId,
-    }));
-    setFormData((prev) => ({
-      ...prev,
-      category: selectedId,
-    }));
-  };
+// const handleChangeProCat = (e) => {
+//     const selectedId = e.target.value;
+//     setProductCategory(selectedId);
+//     setFormData((prev) => ({
+//       ...prev,
+//       catId: selectedId,
+//     }));
+//     setFormData((prev) => ({
+//       ...prev,
+//       category: selectedId,
+//     }));
+//   };
 
- const handleChangeProSubCat = (e) => {
-    const selectedId = e.target.value;
-    setProductSubCategory(selectedId);
-    setFormData((prev) => ({
-      ...prev,
-      subCatId: selectedId,
-    }));
-  };
+  const handleChangeProCat = (e) => {
+  const selectedId = e.target.value;
 
-  
-  const handleChangeProThirdCat = (e) => {
+  setProductCategory(selectedId);
+  setProductSubCategory("");
+  setProductThirdLevelCategory("");
+
+  setFormData((prev) => ({
+    ...prev,
+    catId: selectedId,
+    category: selectedId,
+    subCatId: "",
+    thirdSubCatId: "",
+  }));
+};
+
+//  const handleChangeProSubCat = (e) => {
+//     const selectedId = e.target.value;
+//     setProductSubCategory(selectedId);
+//     setFormData((prev) => ({
+//       ...prev,
+//       subCatId: selectedId,
+//     }));
+//   };
+
+const handleChangeProSubCat1 = (e) => {
+  const selectedId = e.target.value;
+
+  setProductSubCategory(selectedId);
+  setProductThirdLevelCategory("");
+
+  setFormData((prev) => ({
+    ...prev,
+    subCatId: selectedId,
+    thirdSubCatId: "",
+  }));
+};
+const handleChangeProSubCat = (e) => {
+  const selectedId = e.target.value;
+
+  const selectedSubCat =
+    context?.catData
+      ?.find(cat => cat._id === productCategory)
+      ?.children?.find(sub => sub._id === selectedId);
+
+  setProductSubCategory(selectedId);
+  setProductThirdLevelCategory("");
+
+  setFormData((prev) => ({
+    ...prev,
+    subCatId: selectedId,
+    subCat: selectedSubCat?.name || "",
+    thirdSubCatId: "",
+    thirdSubCat: "",
+  }));
+};
+
+  const handleChangeProThirdCat1 = (e) => {
     const selectedId = e.target.value;
     setProductThirdLevelCategory(selectedId);
     setFormData((prev) => ({
@@ -131,6 +178,25 @@ const handleChangeProCat = (e) => {
       thirdSubCatId: selectedId,
     }));
   };
+  const handleChangeProThirdCat = (e) => {
+  const selectedId = e.target.value;
+
+  const selectedThirdCat =
+    context?.catData
+      ?.find(cat => cat._id === productCategory)
+      ?.children
+      ?.find(sub => sub._id === productSubCategory)
+      ?.children?.find(third => third._id === selectedId);
+
+  setProductThirdLevelCategory(selectedId);
+
+  setFormData((prev) => ({
+    ...prev,
+    thirdSubCatId: selectedId,
+    thirdSubCat: selectedThirdCat?.name || "",
+  }));
+};
+
 
   
 
@@ -266,7 +332,8 @@ return (
         </FormControl>
 
         {/* Sub Category */}
-        <FormControl fullWidth variant="outlined" margin="normal">
+
+        {/* <FormControl fullWidth variant="outlined" margin="normal">
           <InputLabel>Product Sub Category</InputLabel>
           {context?.catData?.children !== 0 && (
             <Select
@@ -284,10 +351,63 @@ return (
               )}
             </Select>
           )}
-        </FormControl>
+        </FormControl> */}
+
+        {/* <FormControl fullWidth variant="outlined" margin="normal">
+          <InputLabel>Product Sub Category</InputLabel>
+        
+          <Select
+            value={productSubCategory}
+            label="Product Sub Category"
+            onChange={handleChangeProSubCat}
+            sx={{ borderRadius: "8px" }}
+            disabled={!productCategory}
+          >
+            <MenuItem value=""><em>No Sub Cat</em></MenuItem>
+        
+            {context?.catData
+              ?.find(cat => cat._id === productCategory)
+              ?.children?.map((subCat) => (
+                <MenuItem
+                  key={subCat._id}
+                  value={subCat._id}
+                  onClick={() => selectSubCatByName(subCat?.name)}
+                >
+                  {subCat.name}
+                </MenuItem>
+              ))}
+          </Select>
+        </FormControl> */}
+
+        <FormControl fullWidth variant="outlined" margin="normal">
+  <InputLabel>Product Sub Category</InputLabel>
+
+  <Select
+    value={productSubCategory}
+    label="Product Sub Category"
+    onChange={handleChangeProSubCat}
+    sx={{ borderRadius: "8px" }}
+    disabled={!productCategory}
+  >
+    <MenuItem value="">
+      <em>No Sub Cat</em>
+    </MenuItem>
+
+    {context?.catData
+      ?.find(cat => cat._id === productCategory)
+      ?.children?.map((subCat) => (
+        <MenuItem key={subCat._id} value={subCat._id}>
+          {subCat.name}
+        </MenuItem>
+      ))}
+  </Select>
+</FormControl>
+
+
 
         {/* Third Category */}
-        <FormControl fullWidth variant="outlined" margin="normal">
+
+        {/* <FormControl fullWidth variant="outlined" margin="normal">
           <InputLabel>Product Third Level Category</InputLabel>
           {context?.catData?.children !== 0 && (
             <Select
@@ -309,7 +429,62 @@ return (
               )}
             </Select>
           )}
-        </FormControl>
+        </FormControl> */}
+
+         {/* <FormControl fullWidth variant="outlined" margin="normal">
+          <InputLabel>Product Third Level Category</InputLabel>
+        
+          <Select
+            value={productThirdLevelCategory}
+            label="Product Third Level Category"
+            onChange={handleChangeProThirdCat}
+            sx={{ borderRadius: "8px" }}
+            disabled={!productSubCategory}
+          >
+            <MenuItem value=""><em>No Third Cat</em></MenuItem>
+        
+            {context?.catData
+              ?.find(cat => cat._id === productCategory)
+              ?.children
+              ?.find(sub => sub._id === productSubCategory)
+              ?.children?.map((thirdCat) => (
+                <MenuItem
+                  key={thirdCat._id}
+                  value={thirdCat._id}
+                  onClick={() => selectThirdCatByName(thirdCat.name)}
+                >
+                  {thirdCat.name}
+                </MenuItem>
+              ))}
+          </Select>
+        </FormControl> */}
+
+        <FormControl fullWidth variant="outlined" margin="normal">
+  <InputLabel>Product Third Level Category</InputLabel>
+
+  <Select
+    value={productThirdLevelCategory}
+    label="Product Third Level Category"
+    onChange={handleChangeProThirdCat}
+    sx={{ borderRadius: "8px" }}
+    disabled={!productSubCategory}
+  >
+    <MenuItem value="">
+      <em>No Third Level</em>
+    </MenuItem>
+
+    {context?.catData
+      ?.find(cat => cat._id === productCategory)
+      ?.children
+      ?.find(sub => sub._id === productSubCategory)
+      ?.children?.map((thirdCat) => (
+        <MenuItem key={thirdCat._id} value={thirdCat._id}>
+          {thirdCat.name}
+        </MenuItem>
+      ))}
+  </Select>
+</FormControl>
+
 
         {/* Product Price */}
         <TextField

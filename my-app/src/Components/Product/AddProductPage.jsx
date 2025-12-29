@@ -891,19 +891,37 @@ const onChangeInput = (e) => {
     return updatedData;
   });
 };
+  // const handleChangeProCat = (e) => {
+  //   const selectedId = e.target.value;
+  //   setProductCategory(selectedId);
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     catId: selectedId,
+  //   }));
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     category: selectedId,
+  //   }));
+  // };
+ 
   const handleChangeProCat = (e) => {
-    const selectedId = e.target.value;
-    setProductCategory(selectedId);
-    setFormData((prev) => ({
-      ...prev,
-      catId: selectedId,
-    }));
-    setFormData((prev) => ({
-      ...prev,
-      category: selectedId,
-    }));
-  };
+  const selectedId = e.target.value;
+
+  setProductCategory(selectedId);
+  setProductSubCategory("");
+  setProductThirdLevelCategory("");
+
+  setFormData((prev) => ({
+    ...prev,
+    catId: selectedId,
+    category: selectedId,
+    subCatId: "",
+    thirdSubCatId: "",
+  }));
+};
+
   //todo:test
+ 
   const getAllProductRam = async () => {
   try {
     const res = await getData(`/api/product/getAllProRam/get`);
@@ -934,15 +952,27 @@ const getAllProductWeight = async () => {
 
   const selectCatByName = (name) =>
     setFormData((prev) => ({ ...prev, catName: name }));
+//     setFormData((prev) => ({ ...prev, catName: name }));
+  // const handleChangeProSubCat = (e) => {
+  //   const selectedId = e.target.value;
+  //   setProductSubCategory(selectedId);
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     subCatId: selectedId,
+  //   }));
+  // };
+const handleChangeProSubCat = (e) => {
+  const selectedId = e.target.value;
 
-  const handleChangeProSubCat = (e) => {
-    const selectedId = e.target.value;
-    setProductSubCategory(selectedId);
-    setFormData((prev) => ({
-      ...prev,
-      subCatId: selectedId,
-    }));
-  };
+  setProductSubCategory(selectedId);
+  setProductThirdLevelCategory("");
+
+  setFormData((prev) => ({
+    ...prev,
+    subCatId: selectedId,
+    thirdSubCatId: "",
+  }));
+};
 
   const selectSubCatByName = (name) =>
     setFormData((prev) => ({ ...prev, subCat: name }));
@@ -1289,8 +1319,10 @@ const handleAIGenerate = async () => {
             }
             
           </FormControl>
+         
+
           {/* proSubCategory */}
-          <FormControl fullWidth variant="outlined" margin="normal" >
+          {/* <FormControl fullWidth variant="outlined" margin="normal" >
             <InputLabel>Product Sub Category</InputLabel>
             { 
             context?.catData?.children !== 0 && 
@@ -1312,9 +1344,35 @@ const handleAIGenerate = async () => {
             </Select>
             }
             
-          </FormControl>
+          </FormControl> */}
+        <FormControl fullWidth variant="outlined" margin="normal">
+  <InputLabel>Product Sub Category</InputLabel>
+
+  <Select
+    value={productSubCategory}
+    label="Product Sub Category"
+    onChange={handleChangeProSubCat}
+    sx={{ borderRadius: "8px" }}
+    disabled={!productCategory}
+  >
+    <MenuItem value=""><em>No Sub Cat</em></MenuItem>
+
+    {context?.catData
+      ?.find(cat => cat._id === productCategory)
+      ?.children?.map((subCat) => (
+        <MenuItem
+          key={subCat._id}
+          value={subCat._id}
+          onClick={() => selectSubCatByName(subCat.name)}
+        >
+          {subCat.name}
+        </MenuItem>
+      ))}
+  </Select>
+</FormControl>
+
           {/* proThirdCategory */}
-          <FormControl fullWidth variant="outlined" margin="normal">
+          {/* <FormControl fullWidth variant="outlined" margin="normal">
             <InputLabel>Product Third Level Category</InputLabel>
             { 
             context?.catData?.children !== 0 && 
@@ -1341,7 +1399,34 @@ const handleAIGenerate = async () => {
             </Select>
             }
             
-          </FormControl>
+          </FormControl> */}
+             <FormControl fullWidth variant="outlined" margin="normal">
+  <InputLabel>Product Third Level Category</InputLabel>
+
+  <Select
+    value={productThirdLevelCategory}
+    label="Product Third Level Category"
+    onChange={handleChangeProThirdCat}
+    sx={{ borderRadius: "8px" }}
+    disabled={!productSubCategory}
+  >
+    <MenuItem value=""><em>No Third Cat</em></MenuItem>
+
+    {context?.catData
+      ?.find(cat => cat._id === productCategory)
+      ?.children
+      ?.find(sub => sub._id === productSubCategory)
+      ?.children?.map((thirdCat) => (
+        <MenuItem
+          key={thirdCat._id}
+          value={thirdCat._id}
+          onClick={() => selectThirdCatByName(thirdCat.name)}
+        >
+          {thirdCat.name}
+        </MenuItem>
+      ))}
+  </Select>
+</FormControl>
           <TextField
             label="Product Price"
             variant="outlined"
@@ -1430,6 +1515,7 @@ const handleAIGenerate = async () => {
               onChange={handleChangeProRams}
               sx={{ borderRadius: '8px' }}
             >
+    <MenuItem value=""><em>No Ram</em></MenuItem>
 
               {ramsData.map((ram , ind) => (
                 <MenuItem key={ind} value={ram?.name}>{ram?.name}</MenuItem>

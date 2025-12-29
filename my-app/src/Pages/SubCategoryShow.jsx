@@ -17,10 +17,11 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { getData } from "../utils/api";
 import { myContext } from "../App";
 import EditSubCategory from "../Components/SubCategory/EditSubCategory";
+import { useNavigate } from "react-router-dom";
 
 const SubCategoryShow = ({ onAddSubCategoryClick }) => {
   const context = useContext(myContext);
-
+const navigate = useNavigate()
   const [openCategory, setOpenCategory] = useState(null);
   const [openSubCategory, setOpenSubCategory] = useState(null); // NEW state for 2nd level collapse
 //todo:test
@@ -65,7 +66,7 @@ useEffect(() => {
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          onClick={onAddSubCategoryClick}
+          onClick={()=>navigate('/subcategories/add')}
           sx={{
             bgcolor: "#2563EB",
             "&:hover": {

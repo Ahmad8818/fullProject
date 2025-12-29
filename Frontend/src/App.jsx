@@ -398,6 +398,8 @@ useEffect(()=>{
     <Routes>
       <Route path='/' element={<Home/>} ></Route>
       <Route path='/productListing' exact={false} element={<ProductListing/>} ></Route>
+      {/* <Route path='/productListing/:id' exact={false} element={<ProductListing/>} ></Route> */}
+
       <Route path='/productDetail/:id' exact={false} element={<ProductDetail />} ></Route>
       <Route path='/login' exact={false} element={<Login/>} ></Route>
       <Route path='/register' exact={false} element={<Register/>} ></Route>

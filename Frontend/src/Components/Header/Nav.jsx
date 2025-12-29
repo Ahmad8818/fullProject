@@ -1,6 +1,6 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import logo from '../../assets/Images/logo.jpg'
+import logo1 from '../../assets/Images/logo.jpg'
 import Search from '../Search/search.jsx'
 import Badge from '@mui/material/Badge';
 import { styled } from '@mui/material/styles';
@@ -35,9 +35,15 @@ const Nav = () => {
 const navigate = useNavigate()
  const [anchorEl, setAnchorEl] = React.useState(null);
  const [openCart, setOpenCart] = useState(false);
- 
-  const open = Boolean(anchorEl);
-  const handleClick = (event) => {
+ const [logo, setLogo] = useState("");
+
+ const context = useContext(myContext)
+ const userImg = context?.userData?.avatar
+ const email = localStorage.getItem("userEmail")
+ const userName =  localStorage.getItem("userName")
+ const open = Boolean(anchorEl);
+
+ const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
@@ -47,10 +53,7 @@ const navigate = useNavigate()
   const opencatPan = ()=>{
     setOpenCart(true);
 }
-const context = useContext(myContext)
-const userImg = context?.userData?.avatar
- const email = localStorage.getItem("userEmail")
- const userName =  localStorage.getItem("userName")
+
  //todo:test
  const logout = async () => {
   setAnchorEl(null);
@@ -84,7 +87,19 @@ const userImg = context?.userData?.avatar
 //     navigate("/")
 //   })
 // }
+const handleLogo = async () => {
+  try {
+    const res = await getData(`/api/logo/`)
+    setLogo(res?.data?.[0]?.images?.[0])
 
+  } catch (error) {
+    console.error("Logout error:", error);
+    context?.alertBox("error", "Failed to logo. Please try again.");
+  }
+}
+useEffect(()=>{
+  handleLogo()
+},[])
 return (
   <>   
   <header  >
@@ -123,7 +138,14 @@ return (
 
 
     }
-    <div className="col1  w-[40%] lg:w-[30%]"><Link to='/'><img src={logo} alt="logo" /></Link></div>
+    <div className="col1  w-[40%] lg:w-[30%]"><Link to='/'>
+    { logo ?
+     (<img
+      className='h-15 w-60 object-cover bg-white'
+      src={logo} alt="logo"/>) :
+     
+     (  <img src={logo1} alt="logo1"/>) }
+    </Link></div>
     <div className={`col2  fixed z-50 bg-white top-0 left-0 w-full h-full lg:w-[35%] lg:static !p-2
      lg:p-0 ${context?.windowWidth > 992 && '!block' } ${context?.openSearchPannel === true ? 'block' : 'hidden' }  `}>
       <Search />

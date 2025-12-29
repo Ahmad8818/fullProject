@@ -73,12 +73,12 @@ const handleSubmit = async (e) => {
 const deleteCat = async (id) => {
   try {
     const res = await deleteData(`/api/category/${id}`);
-    if (res?.success) {
+    // if (res?.success == 'true') {
       context?.alertBox("success", res?.message || "Category deleted successfully");
       context?.getCat();
-    } else {
-      context?.alertBox("error", res?.message || "Failed to delete category");
-    }
+    // } else {
+    //   context?.alertBox("error", res?.message || "Failed to delete category");
+    // }
   } catch (error) {
     console.error("Error deleting category:", error);
     context?.alertBox("error", "Something went wrong while deleting category");

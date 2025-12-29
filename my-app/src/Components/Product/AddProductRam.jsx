@@ -193,6 +193,7 @@ return (
         />
 
         {/* Submit Button */}
+         
         <Button
           type="submit"
           variant="contained"
@@ -200,7 +201,7 @@ return (
           className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6"
           onClick={handleAddRam}
         >
-          Publish and View
+         {editId ? 'Edit and View' : ' Publish and View' }
         </Button>
       </form>
     </Paper>

@@ -37,12 +37,7 @@ const AddProductWeight = () => {
   }
 };
 
-// const getAllProductWeight = async () => {
-//   const res = await getData(`/api/product/getAllProWeight/get`).then((res)=>{
-//     setWeightData(res?.productWeight)
-//     console.log(res)
-//   })
-// }
+ 
   useEffect(()=>{
   getAllProductWeight();
 },[])
@@ -92,10 +87,10 @@ const handleSubmit = async (e) => {
   try {
     if (!editId) {
       const res = await postData(`/api/product/createProWeight`, { name });
-      context.alertBox("success", res?.message);
+      context.alertBox("success", res?.message || 'add Successfylly');
     } else {
       const res = await editData(`/api/product/updateProWeight/${editId}`, { name });
-      context.alertBox("success", res?.message);
+      context.alertBox("success", res?.message || 'Edit  Successfylly');
     }
     setName("");
     setEditId("");
@@ -108,53 +103,6 @@ const handleSubmit = async (e) => {
   }
 };
 
-//   const handleDelete = (id) => {
-//     setIsLoading(true)
-//     deleteData(`/api/product/deleteProWeight/${id}`,weightData).then((res)=>{
-//      getAllProductWeight();
-// setIsLoading(false)
-//     })
-//     const newRams = rams.filter((_, i) => i !== index);
-//     setRams(newRams);
-//   };
-
-//   // Note: Edit functionality is left as a placeholder as it requires more complex state management.
-//   const handleEdit = (id) => {
-//     setIsLoading(true)
-// getData(`/api/product/getProWeight/${id}`).then((res)=>{
-//   setName(res?.productWeight?.name)
-//   setEditId(res?.productWeight?._id)
-  
-// })
-
-//   };
-//   const handleSubmit = (e)=>{
-//        e.preventDefault();
-//     setIsLoading(true)
-
-// if(name === ""){
-//     context.alertBox("error","please Add Product Weight ")
-//     return false
-// }
-// if(editId === ""){
-// postData(`/api/product/createProWeight`,{name:name}).then((res)=>{
-// context.alertBox("success",res?.message)
-//     setIsLoading(false)
-// getAllProductWeight();
-// setName("")
-// })
-// }
-// if(editId !== ""){
-//   editData(`/api/product/updateProWeight/${editId}`,{name:name}).then((res)=>{
-// context.alertBox("success",res?.message)
-//     setIsLoading(false)
-// getAllProductWeight();
-// setName("")
-// })
-// }
-
-
-//   }
 
    
 return (
@@ -191,7 +139,8 @@ return (
           className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6"
           onClick={handleAddRam}
         >
-          Publish and View
+                  {editId ? 'Edit and View' : ' Publish and View' }
+
         </Button>
       </form>
     </Paper>
