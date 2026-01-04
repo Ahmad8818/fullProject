@@ -139,7 +139,7 @@ const goToReviews = ()=>{
     <div className="productZoomContainer w-full lg:w-[40%]    overflow-hidden  ">
      <ProductZoom images={proDetail?.images} />
     </div>
-     <div className="productContent w-full lg:w-[60%] h-[70vh] overflow-hidden !pr-10 !ms-5 !pl-7 overflow-y-scroll ">
+     <div className="productContent w-full lg:w-[60%] h-auto overflow-hidden !pr-10 !ms-5 !pl-7 overflow-y-scroll ">
       <ProductContent _id={id} data={popularProData} goToReviews={goToReviews}  item={proDetail}  reviewCount={reviewCount}   />
  
      </div>

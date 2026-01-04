@@ -166,17 +166,7 @@ color: black;
 
 
 
-/* .swiper-pagination-bullet-active{background: #ff5252 !important;}
-.homeSliderV2 .swiper-slide-active .info { right: 0 !important; opacity: 1;}
-.homeSliderV2 .swiper-slide-active .info h4{ right: 0 !important; opacity: 1;}
- .homeSliderV2 .swiper-slide-active .info h3{ right: 0 !important; opacity: 1;}
-.homeSliderV2 .swiper-slide-active .info h2 { right: 0 !important; opacity: 1;}
-.homeSliderV2 .swiper-slide-active .info .btn_ { right: 0 !important; opacity: 1;}
-
-.homeSliderV2 .info h4{transition-duration: 1.7s;}
-.homeSliderV2 .info h3{transition-duration: 1.3s;}
-.homeSliderV2 .info h2{transition-duration: 1.6s;}
-.homeSliderV2 .info .btn_{transition-duration: 1.9s;}  */
+ 
 /* Footer */
 .MuiCheckbox-root{padding: 6px !important; }
 /* SideBar.jsx */

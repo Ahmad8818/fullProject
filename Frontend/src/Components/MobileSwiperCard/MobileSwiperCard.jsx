@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon  } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectCards, Navigation, Pagination } from "swiper/modules";
 import "swiper/css";
@@ -9,24 +9,28 @@ import "swiper/css/effect-cards";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { getData } from "../../utils/api";
+import { Link } from "react-router-dom";
+import { useContext } from "react";
+import { myContext } from "../../App";
 
 // ✅ Utility for merging class names
 const cn = (...classes) => classes.filter(Boolean).join(" ");
-
 const MobileSwiperCard = () => {
+const context = useContext(myContext)
+
   const [images, setImages] = useState([]);
   const swiperRef = useRef(null);
 //todo:test
-useEffect(() => {
-  const fetchFeaturedProducts = async () => {
+const fetchFeaturedProducts = async () => {
     try {
       const res = await getData("/api/product/getAllfeaturedPro");
-
+         
       if (res?.products && Array.isArray(res.products)) {
         const formatted = res.products
-          .filter((item) => item?.images?.[0])
+          .filter((item) => item?.images?.[0] && item?._id)
           .map((item) => ({
             src: item.images[0],
+            id:item._id,
             alt: item.title || "banner",
           }));
 
@@ -41,40 +45,23 @@ useEffect(() => {
       }
     } catch (err) {
       console.error("Error fetching images:", err);
-      alertBox("error", "Failed to fetch featured product images");
+      context?.alertBox("error", "Failed to fetch featured product images");
     }
   };
-
+useEffect(() => {
+  
   fetchFeaturedProducts();
 }, []);
 
-  // useEffect(() => {
-  //   getData("/api/product/getAllfeaturedPro")
-  //     .then((res) => {
-  //       if (res?.products && Array.isArray(res?.products)) {
-  //         const formatted = res.products
-  //           .filter((item) => item?.images?.[0])
-  //           .map((item) => ({
-  //             src: item.images[0],
-  //             alt: item.title || "banner",
-  //           }));
-  //         setImages(formatted);
-
-  //         // ✅ wait a tick, then force swiper to update
-  //         setTimeout(() => {
-  //           if (swiperRef.current) {
-  //             swiperRef.current.swiper.update();
-  //           }
-  //         }, 500);
-  //       }
-  //     })
-  //     .catch((err) => console.error("Error fetching images:", err));
-  // }, []);
-
+   
   return (
+    <> 
+    
     <div className="flex shadow-md h-full w-full items-center justify-center overflow-hidden !p-3 bg-[#f5f4f3]">
-      <Carousel_002 images={images} loop autoplay swiperRef={swiperRef} />
+      <Carousel_002 images={images}   loop autoplay swiperRef={swiperRef} />
     </div>
+    
+    </>
   );
 };
 
@@ -133,6 +120,8 @@ const Carousel_002 = ({
       >
         {images.map((image, index) => (
           <SwiperSlide key={index} className="rounded-2xl overflow-hidden">
+          <Link to={`/productDetail/${image?.id} `}>
+            
             <img
               className="h-full w-full object-cover"
               src={image.src}
@@ -140,6 +129,8 @@ const Carousel_002 = ({
               loading="lazy"
               onLoad={() => swiperRef.current?.swiper?.update()}
             />
+          </Link>
+
           </SwiperSlide>
         ))}
 

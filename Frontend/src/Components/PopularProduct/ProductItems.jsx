@@ -312,6 +312,7 @@ return (
     {/* ==== IMAGE WRAPPER ==== */}
     <div className="imgWrapper group w-full relative">
       <Link to={`/productDetail/${props?.item?._id}`}>
+       
         <div className="img 
           !h-[140px] sm:!h-[180px] md:!h-[210px] lg:!h-[230px] xl:!h-[250px]
           overflow-hidden relative">
