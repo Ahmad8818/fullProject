@@ -124,10 +124,15 @@ const productSchema = new  mongoose.Schema({
         type: Boolean,
         default: false
     },
+    numReviews: {
+        type: Number,
+        default: 0
+    },
     dateCreated:{
         type:Date,
         default:Date.now,
     },
+
 },
 {timestamps: true}
 )

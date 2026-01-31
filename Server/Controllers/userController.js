@@ -12,6 +12,7 @@ import streamifier from "streamifier";
 import fs from 'fs'
 import { error } from 'console';
 import reviewModel from '../Models/reviewModel.js';
+import productModel from '../Models/productModel.js';
 cloudinary.config({
   cloud_name: process.env.CLOUDNAIRY_CONFIG_CLOUD_NAME,
   api_key :process.env.CLOUDNAIRY_CONFIG_API_KEY,
@@ -407,6 +408,7 @@ var imagesArray =[];
 //     });
 //   }
 // };
+
 export const userAvatorController = async (req, res) => {
   try {
     const files = req.files; // avatar image
@@ -884,7 +886,7 @@ export const refreshToken = async (req,res) => {
             success: false
         });
     }
-const verifyToken = await jwt.verify(refreshToken,process.env.SECRET_KEY_REFRESH_TOKEN)
+const verifyToken = await jwt.verify(refreshToken, process.env.SECRET_KEY_REFRESH_TOKEN)
 if (!verifyToken){
  return res.status(401).json({
             message: 'refresh token is expired',
@@ -1065,6 +1067,9 @@ export const addReview = async (req,res) => {
       
     })
     await userReview.save();
+    await productModel.findByIdAndUpdate(productId, {
+    $inc: { numReviews: 1 } // Ye automatically 1 plus kary ga
+});
      return res.json({
             message: '  Review added successfully',
             error: false,
@@ -1136,3 +1141,8 @@ export const getAllReview = async (req,res) => {
         });
   }
 }
+
+
+ 
+
+

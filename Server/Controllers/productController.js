@@ -262,6 +262,7 @@ var bannerImages = [];
 //get all product
 export const getAllProduct = async (req,res) => {
   try {
+    
     const page = parseInt(req.query.page) || 1;
     const perPage = parseInt(req.query.perPage) ;
     const totalPosts = await productModel.countDocuments() ;
@@ -274,6 +275,7 @@ if(page> totalPages){
 }
 
      const products = await productModel.find().populate("category")
+     .sort({ numReviews: -1, createdAt: -1 })
      .skip((page - 1)*perPage)
      .limit(perPage)
      .exec();
