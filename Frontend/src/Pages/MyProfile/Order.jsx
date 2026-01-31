@@ -1,28 +1,17 @@
  
-
-
-
 import React, { useEffect, useState } from "react";
 import {
-  FormControl,
-  Select,
-  MenuItem,
-  TextField,
-  InputAdornment,
   Button,
+  CircularProgress,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { getData } from "../../utils/api";
 
 const Order = () => {
-  const [searchQuery, setSearchQuery] = useState("");
   const [openOrder, setOpenOrder] = useState(null);
 const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState([]); // Use mockOrders for testing, or an empty array
-const [address, setAddress] = useState("")
   
 const getOrder = async (params) => {
   try {
@@ -32,20 +21,15 @@ const getOrder = async (params) => {
       setLoading(false);
     })
   } catch (error) {
-    setLoading(false)
+    setLoading(true)
      console.error(`error in order ${error}`)
   }
 }
    
   useEffect(() => {
-    // setLoading(true);
-    // Use the actual getData function from props/context if available, otherwise the mock
      getOrder()
-    // getData('/api/order/orderList').then((res) => {
-    //   setOrders(res?.data || []);
-    //   setLoading(false);
-    // }).catch(() => setLoading(false));
-  }, []);
+    
+  },[]);
 
   
 
@@ -53,41 +37,22 @@ const getOrder = async (params) => {
     setOpenOrder(openOrder === orderId ? null : orderId);
   };
 
-  // const handleStatusChange = (orderId, newStatus) => {
-  //   console.log(`Order ${orderId} status changed to: ${newStatus}`);
-  // };
-
-  // const handleDelete = (orderId) => {
-  //   console.log(`Delete order ${orderId}`);
-  //   // TODO: trigger API call or confirm dialog
-  // };
+  
 
   return (
     <section className="bg-white   shadow-md !p-6 !mt-8 rounded-lg flex item-center justify-center  ">
-      {/* <div className="flex justify-between items-center !mb-6">
-        <h3 className="text-2xl font-semibold text-gray-800">
-          Recent Orders
-        </h3>
-        <TextField
-          variant="outlined"
-          size="small"
-          placeholder="Search here..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
-            sx: { borderRadius: "8px" },
-          }}
-        />
-      </div> */}
+      
 
       {/* Orders table */}
       <div className="max-h-[600px] overflow-x-scroll w-full lg:w-[58vw]   h-[80vh] overflow-y-scroll rounded-lg ">
-        <table className="w-full text-sm text-left text-gray-700">
+        {
+          loading ? (
+            <div className="w-full h-full flex !items-center !justify-center">
+              <CircularProgress className="!text-gray-400"/>
+            </div>
+          ) :
+          (
+            <table className="w-full text-sm text-left text-gray-700">
           <thead className="bg-gray-100 text-xs uppercase sticky top-0 z-10">
             <tr>
               <th className="!px-4 !py-3"></th>
@@ -149,35 +114,22 @@ const getOrder = async (params) => {
                   <td className="!px-4 !py-3">{order?.userId?.email}</td>
                   <td className="!px-4 !py-3">{order.userId?._id || 'N/A'}</td>
                   <td className="!px-4 !py-3">
-                    {/* <FormControl
-                      variant="outlined"
-                      size="small"
-                      sx={{ minWidth: 120 }}
-                    >
-                      <Select
-                        value={order?.orderStatus}
-                        onChange={(e) =>
-                          handleStatusChange(order?._id, e.target.value)
-                        }
-                      >
-                        <MenuItem value="Pending">Pending</MenuItem>
-                        <MenuItem value="Confirm">Confirm</MenuItem>
-                        <MenuItem value="Shipped">Shipped</MenuItem>
-                        <MenuItem value="Delivered">Delivered</MenuItem>
-                        <MenuItem value="Cancelled">Cancelled</MenuItem>
-                      </Select>
-                    </FormControl> */}
-                    <span className={`text-white text-xs font-semibold !px-3 !py-1 rounded-sm ${order.order_status === 'confirm' ? 'bg-green-500' : 'bg-yellow-500' }`}>
+                    
+                        <span className={`text-white text-xs font-semibold !px-3 !py-1 rounded-sm 
+                          ${order.order_status === 'confirm' && 'bg-green-500' } 
+                          ${order.order_status === 'pending' && 'bg-yellow-500'}
+                          ${order.order_status === 'cancelled' && 'bg-red-600'}
+                          ${order.order_status === 'shipped' && 'bg-orange-500'}
+                          ${order.order_status === 'delivered' && 'bg-green-300'}
+
+                          
+                          `}>
             {order.order_status || 'Pending'}
           </span>
+                     
                   </td>
                   <td className="!px-4 !py-3">{new Date(order.createdAt).toLocaleDateString() || 'N/A'}</td>
-                  {/* <td className="!px-4 !py-3">
-                    <DeleteIcon
-                      className="text-red-500 cursor-pointer"
-                      onClick={() => handleDelete(order?._id)}
-                    />
-                  </td> */}
+                  
                 </tr>
 
                 {/* Expandable Products */}
@@ -237,6 +189,8 @@ const getOrder = async (params) => {
             ))}
           </tbody>
         </table>
+      )
+        }
       </div>
     </section>
   );
