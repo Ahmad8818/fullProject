@@ -6,57 +6,118 @@ import dotenv from "dotenv";
 dotenv.config();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-
-
-export const createOrder = async (req, res)=>{
+export const createOrder = async (req, res) => {
     try {
-        const {userId, products, paymentId, payment_status, delivery_address, totalAmt, date} = req.body
-      let order = new orderModel({
-        userId:userId,
-        products:products,
-        paymentId:paymentId,
-        payment_status:payment_status,
-        delivery_address:delivery_address,
-        totalAmt:totalAmt,
-        date:date,
+        const { userId, products, paymentId, payment_status, delivery_address, totalAmt, date } = req.body;
 
-      })  
+        // 1. Create the Order object
+        let order = new orderModel({
+            userId,
+            products,
+            paymentId,
+            payment_status,
+            delivery_address,
+            totalAmt,
+            date,
+        });
 
-      if(!order){
-        res.status(500).json({
-            error:true,
-            success:false
-        })
-      }
-    for (let i = 0; i < req.body.products.length; i++){
-        await productModel.findByIdAndUpdate(
-            req.body.products[i].productId,
-            {
-                countInStock: parseInt(req.body.products[i].countInStock - req.body.products[i].quantity),
-            },
-            {new:true}
+        // 2. Save the order first to get the generated _id
+        order = await order.save();
 
-        )
-    }  
-    order =  await order.save();
+        if (!order) {
+            return res.status(500).json({
+                error: true,
+                success: false,
+                message: "Failed to create order"
+            });
+        }
 
-       return res.status(200).json({
-        error:false,
-        success:true,
-        message:"order Placed",
-        order:order
-       })
+        // 3. UPDATE USER ORDER HISTORY (The missing part)
+        await userModel.findByIdAndUpdate(
+            userId, 
+            { $push: { order_history: order._id } }, 
+            { new: true }
+        );
 
+        // 4. Update Product Stocks
+        for (let i = 0; i < products.length; i++) {
+            const product = await productModel.findById(products[i].productId);
+            if (product) {
+                await productModel.findByIdAndUpdate(
+                    products[i].productId,
+                    {
+                        countInStock: parseInt(product.countInStock - products[i].quantity),
+                    },
+                    { new: true }
+                );
+            }
+        }
 
+        return res.status(200).json({
+            error: false,
+            success: true,
+            message: "Order Placed Successfully",
+            order: order
+        });
 
     } catch (error) {
-      return res.status(500).json({
-        message:error.message || error,
-        error:true,
-        success:false,
-      })  
+        return res.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false,
+        });
     }
 }
+
+// export const createOrder = async (req, res)=>{
+//     try {
+//         const {userId, products, paymentId, payment_status, delivery_address, totalAmt, date} = req.body
+//       let order = new orderModel({
+//         userId:userId,
+//         products:products,
+//         paymentId:paymentId,
+//         payment_status:payment_status,
+//         delivery_address:delivery_address,
+//         totalAmt:totalAmt,
+//         date:date,
+
+//       })  
+
+//       if(!order){
+//         res.status(500).json({
+//             error:true,
+//             success:false
+//         })
+//       }
+//     for (let i = 0; i < req.body.products.length; i++){
+//         await productModel.findByIdAndUpdate(
+//             req.body.products[i].productId,
+//             {
+//                 countInStock: parseInt(req.body.products[i].countInStock - req.body.products[i].quantity),
+//             },
+//             {new:true}
+
+//         )
+//     }  
+//     order =  await order.save();
+
+//        return res.status(200).json({
+//         error:false,
+//         success:true,
+//         message:"order Placed",
+//         order:order
+//        })
+
+
+
+//     } catch (error) {
+//       return res.status(500).json({
+//         message:error.message || error,
+//         error:true,
+//         success:false,
+//       })  
+//     }
+// }
 // export const getOrderDetail = async (req,res) => {
 //     try {
       
@@ -91,7 +152,7 @@ if(page> totalPages){
   })
 }
 const orders = await orderModel
-     .find()
+     .find({ userId: userId })
      .populate('delivery_address  userId') 
      .skip((page - 1)*perPage)
      .limit(perPage)

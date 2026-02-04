@@ -90,10 +90,7 @@ const getAllProducts = async (page = 1) => {
   }
 };
 
-// Initial load
-// useEffect(() => {
-//   getAllProducts(1);
-// }, []);
+ 
 useEffect(()=>{
   getAllProducts(1);
 },[])
@@ -148,17 +145,25 @@ console.log(selectedIds)
   
 // done
   const handleEdit = (productId) => {
-
-        navigate(`/editProduct/${productId}`);
+             if(context.userData.role === 'Admin'){
+                 navigate(`/editProduct/${productId}`);
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
 
   };
 // done
   const handleDelete = (id) => {
+        if(context.userData.role === 'Admin'){
+                 
     deleteData(`/api/product/${id}`).then((res)=>{
-
-      getProducts();
-      // context.alertBox("")
+       setProducts(products.filter((p)=>p._id !== id))
+      // getProducts();
     })
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
+
   };
 const handleDeleteAll = async () => {
   if (sortedIds.length === 0) {
@@ -166,10 +171,15 @@ const handleDeleteAll = async () => {
     return;
   }
  try {
-   deleteAllData(`/api/product/deleteAllProduct`, {ids : sortedIds }).then((res)=>{
-   getProducts();
-   setSortedIds([]);
+  if(context.userData.role === 'Admin'){
+     await deleteAllData(`/api/product/deleteAllProduct`, {ids : sortedIds }).then((res)=>{
+      getProducts();
+      setSortedIds([]);
     });
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
+
     
   } catch (err) {
     console.error(err);

@@ -21,7 +21,180 @@ cloudinary.config({
 
 })
 
+
+// export const registerUserController = async (req, res) => {
+//   try {
+//     const { name, email, password , role } = req.body;
+
+//     if (!name || !email || !password ) {
+//       return res.status(400).json({
+//         message: 'Please provide name, email, and password.',
+//         error: true,
+//         success: false,
+//       });
+//     }
+//     if (!role) {
+//       return res.status(400).json({
+//         message: 'Please provide role.',
+//         error: true,
+//         success: false,
+//       });
+//     }
+
+
+//     const existingUser = await userModel.findOne({ email });
+//     if (existingUser) {
+//       return res.status(409).json({
+//         message: 'A user with this email already exists.',
+//         error: true,
+//         success: false,
+//       });
+//     }
+
+//     // Generate a 6-digit OTP for email verification.
+//     const verifyCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+//     //  Hash the user's password for security.
+//     const salt = await bcryptjs.genSalt(10);
+//     const hashPassword = await bcryptjs.hash(password, salt);
+
+//     //  Create a new user document with the hashed password and OTP.
+//     const newUser = new userModel({
+//       name,
+//       email,
+//       password: hashPassword,
+//       otp: verifyCode,
+//       role:role,
+//       // OTP expires in 10 minutes (10 * 60 * 1000 = 600000 milliseconds).
+//       otpExpires: Date.now() + 600000,
+//     });
+
+//     await newUser.save();
+
+//     //  Send the verification email to the new user.
+//     await sendEmailFun({
+//       to: email,
+//       subject: 'Verify your email for E-commerce App',
+//       text: "",
+//       html: verificationEmail(name, verifyCode),
+//     });
+
+//     // 9. Generate a JWT token for the user.
+//     const token = jwt.sign(
+//       { email: newUser.email, id: newUser._id },
+//       process.env.JSON_WEB_TOKEN_SECRET_KEY,
+//       { expiresIn: '10h' } 
+//     );
+
+//     return res.status(201).json({
+//       success: true,
+//       error: false,
+//       message: 'User registered successfully! Please check your email to verify your account.',
+//       token,
+//       // Optional: You might want to return some user data, but not the password or OTP.
+//       data: {
+//         _id: newUser._id,
+//         name: newUser.name,
+//         email: newUser.email,
+//         verify_email: newUser.verify_email,
+//         role: newUser.role
+//       },
+//     });
+//   } catch (error) {
+//     console.error('Registration Error:', error); 
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during registration.',
+//       error: true,
+//       success: false,
+//     });
+//   }
+// };
+
+// export const loginUserController = async (req ,res)=>{
+//  try {
+//    const { email ,password , role} = req.body;
+//   const user  = await userModel.findOne({email:email})
+//   // const userRole = await userModel.findOne({role:role})
+//   if(!user){
+//     res.status(400).json({
+//       message:"user not found ",
+//       error:true,
+//       success:false,
+//     })
+//   }
+//     if(user.status !=="Active"){
+//     res.status(400).json({
+//       message:"user Not active contact to Admin  ",
+//       error:true,
+//       success:false,
+//     })
+//   }
+//    if(user.verify_email !== true){
+//     res.status(400).json({
+//       message:"please verify your email   ",
+//       error:true,
+//       success:false,
+//     })
+//   }
+//   if(user.role !== "Admin"){
+//     res.status(400).json({
+//       message:"Please Contact To admin to access the admin page  ",
+//       error:true,
+//       success:false
+//     })
+//   }
+    
+//   const checkPassword = await bcryptjs.compare(password ,user.password);
+//   if(!checkPassword){
+//     return res.status(400).json({
+//       message:"Check Your Password",
+//       error:true,
+//       success:false,
+//     }) 
+//   }
+//   const accessToken = await genrateAccessToken(user._id)
+//   const refreshToken = await genrateRefreshToken(user._id)
+// const updateUser = await userModel.findByIdAndUpdate(user?._id,{
+//   last_login_date : new Date()
+// })
+// const cookiesOPtion  ={
+//   httpOnly :true,
+//   secure :true ,
+//   sameSite :'none'
+// }
+// res.cookie('accessToken',accessToken,cookiesOPtion)
+// res.cookie('refreshToken',refreshToken,cookiesOPtion)
+
+// return res.json({
+//    message:"Login Successfully",
+//       error:false,
+//       success:true,
+//       data:{
+//         accessToken,
+//         refreshToken,
+//         role:user.role,
+        
+        
+//       }
+// })
+//  } catch (error) {
+//    console.error('Login user  :', error); 
+       
+//     return res.status(500).json({
+//       message: error.message || 'An unexpected error occurred during Login  Verification.',
+//       error: true,
+//       success: false,
+//     }); 
+//  }
+// }
+
+
+
+
+
 // user info register
+
+
 export const registerUserController = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -74,7 +247,7 @@ export const registerUserController = async (req, res) => {
     const token = jwt.sign(
       { email: newUser.email, id: newUser._id },
       process.env.JSON_WEB_TOKEN_SECRET_KEY,
-      { expiresIn: '1h' } 
+      { expiresIn: '10h' } 
     );
 
     return res.status(201).json({
@@ -185,7 +358,8 @@ return res.json({
       success:true,
       data:{
         accessToken,
-        refreshToken
+        refreshToken,
+        
       }
 })
  } catch (error) {
@@ -942,7 +1116,7 @@ export const userDetails = async (req,res) => {
 
 export const getAllUser = async (req,res) => {
   try {
-    const user = await userModel.find();
+    const user = await userModel.find().sort({ createdAt: -1 }).select("-password");
     if(!user){
        return res.status(400).json({
             // message: '  Review added successfully',
@@ -1087,6 +1261,7 @@ export const addReview = async (req,res) => {
 export const getReview = async (req,res) => {
   try {
     const productId = req.query.productId;
+    //test he is not working
     const reviews = await reviewModel.find({productId:productId});
     if(!reviews){
        return res.status(400).json({

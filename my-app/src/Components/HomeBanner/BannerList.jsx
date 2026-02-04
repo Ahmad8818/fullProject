@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Table,
   TableBody,
@@ -11,35 +11,35 @@ import {
   Button,
 } from '@mui/material';
 import { useNavigate, useParams } from "react-router-dom";
-
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { deleteData, getData } from '../../utils/api';
+import { myContext } from '../../App';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const BannerList = () => {
 const [getBanner , setBanner] = useState([])
-//todo:test
+const navigate = useNavigate();
+const context =  useContext(myContext)
+const [loading , setIsLoading]= useState(false)
+
 const bannerData = async () => {
+  setIsLoading(true)
   try {
     const res = await getData("/api/banner/");
     console.log("BannerData", res?.data);
     setBanner(res?.data || []);
   } catch (error) {
     console.error("Error fetching banners:", error);
+  } finally{
+    setIsLoading(false)
   }
 };
 
-// const bannerData = async () => {
-//   const res = await getData("/api/banner/").then((res)=>{
-//     console.log( "BannerData",res?.data)
-//     setBanner(res?.data)
-//   })
-// }
-  const navigate = useNavigate();
-  
+
   useEffect(()=>{
     bannerData();
   },[])
@@ -47,20 +47,30 @@ const bannerData = async () => {
 const handleDelete = async (id) => {
 
   try {
-   
-    const res = await deleteData(`/api/banner/${id}`);
-    bannerData();
+   if(context.userData.role === 'Admin'){
+           const res = await deleteData(`/api/banner/${id}`);
+    setBanner(getBanner.filter((b)=> b._id !== id))
+    context.alertBox('success', 'Banner Delete successfully')
 
-    
+    }else{
+      context.alertBox('error','only Admin delete this message ')
+    }
+  
+   
+    // bannerData();  
   } catch (error) {
     console.error("Delete error:", error);
-    alert( "Something went wrong while deleting category.");
   }
 };
 const handleEdit = (sliderId) => {
-  console.log("Editing slider with ID:", sliderId); 
-    navigate(`/editHomeBanner/${sliderId}`);
-  };
+     if(context.userData.role === 'Admin'){
+        console.log("Editing slider with ID:", sliderId); 
+        navigate(`/editHomeBanner/${sliderId}`);
+  }else{
+      context.alertBox('error','only Admin delete this message ')
+    }
+
+ };
 
    
 return (
@@ -105,7 +115,15 @@ return (
             </TableRow>
           </TableHead>
           <TableBody >
-            {getBanner.map((slider, ind) => (
+            {
+              loading === true ? 
+              (
+                <div className="w-full h-50 flex items-center justify-end">
+                    <CircularProgress color='inherit' size={44} />
+                  </div>
+              ) :
+               (<>
+                {getBanner.map((slider, ind) => (
               <TableRow
                 key={ind}
                 hover
@@ -160,6 +178,11 @@ return (
                 </TableCell>
               </TableRow>
             ))}
+               </>)
+            }
+
+
+           
           </TableBody>
         </Table>
       </TableContainer>

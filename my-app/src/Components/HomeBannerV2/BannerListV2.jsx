@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { useNavigate, useParams } from "react-router-dom";
 import { TbEyeShare } from "react-icons/tb";
-
+import CircularProgress from '@mui/material/CircularProgress';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
@@ -27,14 +27,10 @@ const BannerListV2 = () => {
   
 const [getBanner , setBanner] = useState([])
 const context =useContext(myContext)
-// const bannerData = async () => {
-//   const res = await getData("/api/bannerV1/").then((res)=>{
-//     console.log( "BannerDataWithInfo",res?.data)
-//     setBanner(res?.data)
-//   })
-// }
-//todo:test
+const [loading , setIsLoading]= useState(false)
+ 
 const bannerData = async () => {
+  setIsLoading(true)
   try {
    const res = await getData("/api/bannerV1/").then((res)=>{
     console.log( "BannerDataWithInfo",res?.data)
@@ -42,6 +38,8 @@ const bannerData = async () => {
   })
   } catch (error) {
     console.error("Error fetching banners:", error);
+  } finally {
+    setIsLoading(false)
   }
 };
   const navigate = useNavigate();
@@ -53,9 +51,13 @@ const bannerData = async () => {
 const handleDelete = async (id) => {
 
   try {
-   
-    const res = await deleteData(`/api/bannerV1/${id}`);
-    bannerData();
+   if(context.userData.role === 'Admin'){
+        const res = await deleteData(`/api/bannerV1/${id}`);
+    setBanner(getBanner.filter((b)=>b._id !== id ))
+  }else{
+      context.alertBox('error','only Admin delete this message ')
+    }
+    
 
     
   } catch (error) {
@@ -64,8 +66,14 @@ const handleDelete = async (id) => {
   }
 };
 const handleEdit = (sliderId) => {
-  console.log("Editing slider with ID:", sliderId); 
+if(context.userData.role === 'Admin'){
+        console.log("Editing slider with ID:", sliderId); 
    navigate(`/editHomeBannerV2/${sliderId}`);
+  }else{
+      context.alertBox('error','only Admin delete this message ')
+    }
+  
+  
 
   };
   const handleShow = (sliderId) => {
@@ -119,7 +127,14 @@ return (
           </TableHead>
 
           <TableBody>
-            {getBanner.map((slider, ind) => (
+            {
+              loading === true ? (
+                <div className="w-full h-50 flex items-center justify-end">
+                                    <CircularProgress color='inherit' size={44} />
+                                  </div>
+              ) : 
+              (<>
+              {getBanner.map((slider, ind) => (
               <TableRow key={ind} hover>
                 {/* Image */}
                 <TableCell>
@@ -173,6 +188,9 @@ return (
                 </TableCell>
               </TableRow>
             ))}
+              </>)
+            }
+            
           </TableBody>
         </Table>
       </TableContainer>

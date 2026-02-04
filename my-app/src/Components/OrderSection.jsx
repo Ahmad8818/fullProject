@@ -17,6 +17,7 @@ import { myContext } from "../App";
 import { useNavigate } from "react-router-dom";
 import { useRef } from "react";
 import { getData ,editData} from "../utils/api";
+import CircularProgress from '@mui/material/CircularProgress';
 
 const OrdersSection = () => {
   const context = useContext(myContext)
@@ -239,6 +240,7 @@ const onChangeInput = (e)=>{
           </thead>
 
           <tbody>
+             
             {orderData?.length > 0 ? (
               orderData.map((order) => (
                 <React.Fragment key={order?._id}>
@@ -386,7 +388,7 @@ const onChangeInput = (e)=>{
             ) : (
               <tr>
                 <td colSpan={13} className="text-center !py-6 text-gray-500">
-                  No orders found.
+                  <CircularProgress color="inherit" size={40}/>
                 </td>
               </tr>
             )}

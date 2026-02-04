@@ -72,24 +72,23 @@ const handleSubmit = async (e) => {
 //todo:test
 const deleteCat = async (id) => {
   try {
-    const res = await deleteData(`/api/category/${id}`);
-    // if (res?.success == 'true') {
+    if(context.userData.role === 'Admin'){
+          const res = await deleteData(`/api/category/${id}`);
+          
       context?.alertBox("success", res?.message || "Category deleted successfully");
       context?.getCat();
-    // } else {
-    //   context?.alertBox("error", res?.message || "Failed to delete category");
-    // }
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
+    
+     
   } catch (error) {
     console.error("Error deleting category:", error);
     context?.alertBox("error", "Something went wrong while deleting category");
   }
 };
 
-// const deleteCat = (id)=>{
-//     deleteData(`/api/category/${id}`).then((res)=>{
-//         context?.getCat();
-//     })
-// }
+
   return (
    <form onSubmit={handleSubmit} className='w-full flex items-center gap-3 p-0 px-4 '>
     {

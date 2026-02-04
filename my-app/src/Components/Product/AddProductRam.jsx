@@ -37,12 +37,7 @@ const AddProductRam = () => {
   }
 };
 
-// const getAllProductRam = async () => {
-//   const res = await getData(`/api/product/getAllProRam/get`).then((res)=>{
-//     setRamsData(res?.productRams)
-//     console.log(res)
-//   })
-// }
+ 
   useEffect(()=>{
   getAllProductRam();
 },[])
@@ -57,12 +52,14 @@ const handleDelete = async (id, index) => {
   try {
     setIsLoading(true);
     await deleteData(`/api/product/deleteProRam/${id}`, ramsData);
+    setRamsData(ramsData.filter((r)=>r._id !== id))
     context.alertBox("success", "RAM deleted successfully");
-    getAllProductRam();
+
+    // getAllProductRam();
 
     // Remove from local state
-    const newRams = rams.filter((_, i) => i !== index);
-    setRams(newRams);
+    // const newRams = rams.filter((_, i) => i !== index);
+    // setRams(newRams);
   } catch (error) {
     console.error("Error deleting RAM:", error);
     context.alertBox("error", "Failed to delete RAM");
@@ -198,7 +195,8 @@ return (
           type="submit"
           variant="contained"
           startIcon={<CloudUploadIcon />}
-          className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6"
+          className = { editId ? '!bg-green-600 hover:!bg-green-700 text-white py-3 px-6' : 'bg-blue-600 hover:bg-blue-700 text-white py-3 px-6'}
+          // className=""
           onClick={handleAddRam}
         >
          {editId ? 'Edit and View' : ' Publish and View' }
@@ -222,6 +220,7 @@ return (
           </TableHead>
 
           <TableBody className="bg-white divide-y divide-gray-200">
+            
             {ramsData?.length > 0 ? (
               ramsData.map((ram, index) => (
                 <TableRow key={index} className="hover:bg-gray-50">

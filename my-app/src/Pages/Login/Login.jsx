@@ -8,9 +8,12 @@ import { useEffect } from 'react';
 import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { fireBaseApp } from '../../fireBase';
 import { GoogleBtn } from '../../utils/CustomButton';
+import { myContext } from '../../App';
 const auth = getAuth(fireBaseApp);
+
 const googleProvider = new GoogleAuthProvider();
-const Login = ({ onSingup, onForgotPass, onVerify, onLoginSuccess , alertBox }) => {
+const Login = ({ onSingup, onForgotPass, onVerify, onLoginSuccess , alertBox ,user}) => {
+  const context = useContext(myContext)
 const [formData, setFormData] = useState({ email: '', password: '' });
 const [showPassword, setShowPassword] = useState(false);
 const [focusedField, setFocusedField] = useState(null);
@@ -18,7 +21,6 @@ const passwordInputRef = useRef(null);
 const [isLoading, setIsLoding] = useState(false);
 const emailRegex=/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
  const navigate = useNavigate();
- 
   // Modal state
 const [modal, setModal] = useState({ show: false, message: '' });
 
@@ -58,13 +60,17 @@ const handleSubmit = async (e) => {
       return;
     }
 
-    const res = await postData("/api/user/login", formData, { withCredentials: true });
+    const res = await postData("/api/user/login", formData,  { withCredentials: true });
+      
+
 
     if (res?.error !== true) {
       alertBox("success", res?.message);
       setFormData({ email: "", password: "" });
       localStorage.setItem("accessToken", res?.data?.accessToken);
       localStorage.setItem("refreshToken", res?.data?.refreshToken);
+      localStorage.setItem("role", res?.data?.role);
+
       onLoginSuccess(true);
       navigate("/");
     } else {
@@ -79,6 +85,8 @@ const handleSubmit = async (e) => {
 };
 
 // Google login
+
+
 const handleGoogleLogin = async () => {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
@@ -93,7 +101,7 @@ const handleGoogleLogin = async () => {
       password: null,
       avatar: user.providerData[0].photoURL,
       mobile: user.providerData[0].phoneNumber,
-      role: "User",
+      role: "User" ,
     };
 
     const res = await postData("/api/user/authWithGoogle", field);

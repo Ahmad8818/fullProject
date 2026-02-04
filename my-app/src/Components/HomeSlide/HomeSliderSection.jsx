@@ -5,41 +5,57 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import { useNavigate, useParams } from "react-router-dom";
 import { deleteData, getData } from "../../utils/api";
+import CircularProgress from '@mui/material/CircularProgress';
+import { useContext } from "react";
+import { myContext } from "../../App";
 
 const HomeSliderSection = ({ onAddBannerClick }) => {
   const {id} = useParams();
-const navigate = useNavigate()
- const handleEdit = (sliderId) => {
-  console.log("Editing slider with ID:", sliderId); 
+  const navigate = useNavigate()
+  const [loading , setIsLoading]= useState(false)
+  const context = useContext(myContext)
+
+
+
+  const handleEdit = (sliderId) => {
+     if(context.userData.role === 'Admin'){
+           cconsole.log("Editing slider with ID:", sliderId); 
     navigate(`/editHomeSlide/${sliderId}`);
+     }else{
+         context.alertBox('error','only Admin delete this message ')
+       }
+  
   };
 const [sliderData,setSliderData] = useState([])
 //todo:test
   const fetchSlides = async () => {
     try {
+      setIsLoading(true)
       const res = await getData("/api/slide/");
+      setIsLoading(false)
       setSliderData(res?.data || []);
     } catch (error) {
       console.error("Error fetching slides:", error);
       context?.alertBox("error", "Failed to fetch slides");
+    } finally {
+      setIsLoading(false)
     }
   };
 useEffect(() => {
   fetchSlides();
 }, [id]);
 
-// useEffect(()=>{
-// getData("/api/slide/").then((res)=>{
-// setSliderData(res?.data)
-// })
-// },[id])
+ 
 const handleDelete = async (id) => {
 
   try {
-   
-    const res = await deleteData(`/api/slide/${id}`);
+   if(context.userData.role === 'Admin'){
+           const res = await deleteData(`/api/slide/${id}`);
+     setSliderData(sliderData.filter((t)=>t._id !== id))
+     }else{
+         context.alertBox('error','only Admin delete this message ')
+       }
     
-fetchSlides();
     
   } catch (error) {
     console.error("Delete error:", error);
@@ -84,9 +100,58 @@ fetchSlides();
             </tr>
           </thead>
           <tbody>
-            {sliderData.map((slider , ind) =>{
+            {loading === true ? (
+  <div className="w-full h-50 flex items-center justify-end">
+    <CircularProgress className="text-black" size={44} />
+  </div>
+) : (
+  <>
+    {sliderData.map((slider, ind) => (
+      <tr key={ind} className="border-b">
+        <td className="px-4 py-3">
+          <img
+            src={slider?.images}
+            alt="Home slider banner"
+            className="w-48 h-20 object-cover rounded-md"
+          />
+        </td>
+
+        <td className="px-4 py-3">
+          <div className="flex space-x-2">
+            <IconButton
+              color="primary"
+              size="small"
+              onClick={() => handleEdit(slider?._id)}
+            >
+              <EditIcon fontSize="small" />
+            </IconButton>
+
+            <IconButton
+              color="error"
+              size="small"
+              onClick={() => handleDelete(slider._id)}
+            >
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </div>
+        </td>
+      </tr>
+    ))}
+  </>
+)}
+
+            {/* {loading === true ? 
+                (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <CircularProgress className="text-black " size={44}/>
+                  </div>
+                ) : (
+                   {sliderData.map((slider , ind) =>{
+                 
               return(
- <tr key={ind} className="border-b">
+                 
+              <tr key={ind} className="border-b">
+
                 <td className="px-4 py-3">
                   <img
                     src={slider?.images}
@@ -117,6 +182,8 @@ fetchSlides();
               </tr>
               )
             })}
+                )} */}
+           
           </tbody>
         </table>
       </div>

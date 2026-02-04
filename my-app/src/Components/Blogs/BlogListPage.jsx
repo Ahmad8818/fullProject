@@ -6,29 +6,32 @@ import { useNavigate } from 'react-router-dom';
 import { deleteData, getData } from '../../utils/api';
 import { useEffect } from 'react';
 import { useState } from 'react';
+import CircularProgress from '@mui/material/CircularProgress';
+import { useContext } from 'react';
+import { myContext } from '../../App';
 
 
 
 const BlogListPage = () => {
 const [getBlog , setBlog] = useState([])
-//todo:test
+const navigate = useNavigate();
+const [loading , setIsLoading]= useState(false)
+const context = useContext(myContext)
+ 
 const blogData = async () => {
+  setIsLoading(true)
   try {
     const res = await getData("/api/blog/");
     console.log("BlogData", res?.data);
     setBlog(res?.data || []);
   } catch (error) {
     console.error("Error fetching blog data:", error);
+  } finally {
+    setIsLoading(false)
   }
 };
 
-// const blogData = async () => {
-//   const res = await getData("/api/blog/").then((res)=>{
-//     console.log( "BlogData",res?.data)
-//     setBlog(res?.data)
-//   })
-// }
-  const navigate = useNavigate();
+ 
   
   useEffect(()=>{
     blogData();
@@ -36,16 +39,24 @@ const blogData = async () => {
  
 const handleDelete = async (id) => {
   try {
-   const res = await deleteData(`/api/blog/${id}`);
-    blogData();  
+    if(context.userData.role === 'Admin'){
+      const res = await deleteData(`/api/blog/${id}`);
+       setBlog(getBlog.filter((b)=>d._id !== id))
+    }else{
+      context.alertBox('error','only Admin delete this message ')
+    }
+   
   } catch (error) {
     console.error("Delete error:", error);
-    // alert( "Something went wrong while deleting category.");
   }
 };
 const handleEdit = (Id) => {
-  console.log("Editing slider with ID:", Id); 
-    navigate(`/editBlogs/${Id}`);
+  if(context.userData.role === 'Admin'){
+          navigate(`/editBlogs/${Id}`);
+
+    }else{
+      context.alertBox('error','only Admin delete this message ')
+    }
   };
 const getPlainText = (html) => {
   const tempDiv = document.createElement("div");
@@ -76,7 +87,14 @@ return (
 
     {/* Blog Items */}
     <div className="flex flex-col gap-4">
-      {getBlog.map((blog, ind) => (
+      {
+        loading === true ? (
+          <div className="w-full h-50 flex items-center justify-center">
+            <CircularProgress color='inherit' size={44} />
+          </div>
+        ) : 
+        (<>
+          {getBlog.map((blog, ind) => (
         <div
           key={blog.id || ind}
           className="grid grid-cols-1 md:grid-cols-12  items-start border border-[#00000070] shadow-md rounded-md !p-3 hover:bg-gray-50 transition group"
@@ -119,6 +137,9 @@ return (
           </div>
         </div>
       ))}
+          </>)
+      }
+      
     </div>
   </div>
 );

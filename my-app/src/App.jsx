@@ -1,7 +1,7 @@
 import "./App.css";
 import "./responsive.css";
 import React, { useEffect, useState } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import Layout from "./Components/Layout";
 import DashboardPage from "./Pages/DashBoard";
 import ProductsPage from "./Pages/Product";
@@ -47,14 +47,49 @@ import LogoSection from "./Components/ManageLogo/LogoSection";
 const myContext = createContext();
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("accessToken"));
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [activeMenu, setActiveMenu] = useState("ProductList");
+  const [activeMenu, setActiveMenu] = useState("");
   const navigate = useNavigate();
   const [userData , setUserData] = useState(null)
   const [catData,setCatData] = useState([])
   const [windowWidth, setWindowWidth] = useState(window.innerWidth)
- 
+ const location = useLocation(); // Add this hook
+
+useEffect(() => {
+  const path = location.pathname;
+  
+  if (path === "/") setActiveMenu("Dashboard");
+  // Slides
+  else if (path === "/Slides") setActiveMenu("homeSlideList");
+  else if (path === "/addHomeSlides") setActiveMenu("addHomeSlide");
+  // Categories
+  else if (path === "/categories") setActiveMenu("categoryList");
+  else if (path === "/subcategories") setActiveMenu("subCategoryList");
+  else if (path === "/subcategories/add") setActiveMenu("addSubCategory");
+  // Products
+  else if (path === "/products") setActiveMenu("productList");
+  else if (path === "/products/add") setActiveMenu("productUpload");
+  else if (path === "/productRam") setActiveMenu("productRam");
+  else if (path === "/productWeight") setActiveMenu("productWeight");
+  // Users/Orders
+  else if (path === "/users") setActiveMenu("userList");
+  else if (path === "/orders") setActiveMenu("orderList");
+  // Banners
+  else if (path === "/banners") setActiveMenu("bannerList");
+  else if (path === "/home-banners/add") setActiveMenu("addBanner");
+  else if (path === "/bannersV2") setActiveMenu("bannerListV2");
+  else if (path === "/home-bannersV2/add") setActiveMenu("addBannerV2");
+  // Blogs
+  else if (path === "/blogs") setActiveMenu("blogList");
+  else if (path === "/addBlogs") setActiveMenu("addBlog");
+  // Logo
+  else if (path === "/addLogo") setActiveMenu("addLogo");
+  else if (path === "/logo") setActiveMenu("logoSection");
+
+}, [location.pathname]);
+
    const handleSidebarToggle = () => {
     setIsSidebarOpen((prev) => !prev);
   };
@@ -85,38 +120,79 @@ const alertBox = (type, msg )=>{
     toast.error(msg)
   }
 }
-useEffect(()=>{
-   const token = localStorage.getItem("accessToken")
-   if(token !==undefined && token !== null && token !== ""){
-    setIsAuthenticated(true)
-    getData(`/api/user/userDetails`).then((res) => {
-      setUserData(res.data);
-      console.log(res?.response?.data);
-      if(res?.response?.data?.error === true){
-        if(res?.response?.data?.message === "jwt expired"  ){
-          // setIsAuthentication(false)
-           localStorage.removeItem("accessToken")
-           localStorage.removeItem("refreshToken")
-           navigate("/login")
-          alertBox("error","your session is Closed please login again")
+// useEffect(  ()=>{
+//    const token = localStorage.getItem("accessToken")
+//    if(token !==undefined && token !== null && token !== ""){
+//     setIsAuthenticated(true)
+//     getData(`/api/user/userDetails`).then((res) => {
+//       setUserData(res.data);
+//       console.log(res?.response?.data);
+//       if(res?.response?.data?.error === true){
+//         if(res?.response?.data?.message === "jwt expired"  ){
+//           // setIsAuthentication(false)
+//            localStorage.removeItem("accessToken")
+//            localStorage.removeItem("refreshToken")
+//            navigate("/login")
+//           alertBox("error","your session is Closed please login again")
            
-        }
-      }
-      if(res?.response?.data?.error === true){
-        if(res?.response?.data?.message === "Provide Token || You have not login"){
-           localStorage.removeItem("accessToken")
-           localStorage.removeItem("refreshToken")
-          alertBox("error","your session is Closed please login again")
-           setIsAuthenticated(false)
-        }
-      }
-    })
-   }else{
-    setIsAuthenticated(false)
-   }
+//         }
+//       }
+//       if(res?.response?.data?.error === true){
+//         if(res?.response?.data?.message === "Provide Token || You have not login"){
+//            localStorage.removeItem("accessToken")
+//            localStorage.removeItem("refreshToken")
+//           alertBox("error","your session is Closed please login again")
+//            setIsAuthenticated(false)
+//         }
+//       }
+//     })
+//    }else{
+//     setIsAuthenticated(false)
+//    }
 
-    },[isAuthenticated, navigate])
- useEffect(()=>{
+//     },[isAuthenticated, navigate])
+ 
+useEffect(() => {
+    const fetchUser = async () => {
+        const token = localStorage.getItem("accessToken");
+
+        // Check if token exists and isn't just a string "undefined"
+        if (token && token !== "undefined") {
+            setIsAuthenticated(true);
+            
+            try {
+                const res = await getData(`/api/user/userDetails`);
+                
+                // If getData returns the data directly
+                if (res?.data) {
+                    setUserData(res.data);
+                }
+
+                // Handling errors from the response
+                const errorData = res?.response?.data;
+                if (errorData?.error === true) {
+                    const msg = errorData.message;
+                    
+                    if (msg === "jwt expired" || msg === "Provide Token || You have not login") {
+                        localStorage.removeItem("accessToken");
+                        localStorage.removeItem("refreshToken");
+                        setIsAuthenticated(false);
+                        navigate("/login");
+                        alertBox("error", "Your session is closed, please login again");
+                    }
+                }
+            } catch (err) {
+                console.error("Fetch user error:", err);
+                setIsAuthenticated(false);
+            }
+        } else {
+            setIsAuthenticated(false);
+        }
+    };
+
+    fetchUser();
+}, [navigate]); // Removed isAuthenticated from deps to avoid infinite loops
+useEffect(()=>{
   getCat()
   const handleResize = ()=>{
   setWindowWidth(window.innerWidth)
@@ -155,6 +231,7 @@ const handleEditCategory = (categoryId) => {
             path="/login"
             element={
               <Login
+              user={userData}
                alertBox={alertBox}
                onSingup={() => navigate("/register")}
                onForgotPass={() => navigate("/forgot-password")}
@@ -218,6 +295,8 @@ const handleEditCategory = (categoryId) => {
             <Route path="/editLogo/:id" element={<EditLogoSlide />} />
             <Route path="/profile" element={<UserProfile userData={userData} alertBox={alertBox} isAuthenticated={isAuthenticated}  />} />
             <Route path="*" element={<Navigate to="/" />} />
+
+
 
           </Routes>
         </Layout>

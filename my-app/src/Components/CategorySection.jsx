@@ -14,45 +14,55 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { deleteData, getData } from '../utils/api';
 import { useNavigate, useParams } from 'react-router-dom';
+import CircularProgress from '@mui/material/CircularProgress';
+import { myContext } from '../App';
+
 // import { myContext } from '../App';
 
 const CategorySection = ({ onAddCategoryClick,  }) => {
   const {id} = useParams();
   // const context =useContext(myContext)
-
-const navigate = useNavigate()
-const handleEditCategory = (categoryId) => {
-    navigate(`/editCategories/${categoryId}`);
-  };
+const [loading , setIsLoading]= useState(false)
 const [catData,setCatData] = useState([])
+const navigate = useNavigate()
+const context = useContext(myContext)
+
+const handleEditCategory = (categoryId) => {
+   if(context.userData.role === 'Admin'){
+              navigate(`/editCategories/${categoryId}`);
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
+  };
+
   const fetchCategories = async () => {
+    setIsLoading(true)
     try {
       const res = await getData("/api/category/");
       setCatData(res?.data || []);
     } catch (error) {
       console.error("Error fetching categories:", error);
+    }finally{
+      setIsLoading(false)
     }
   };
 useEffect(() => {
-
-
   fetchCategories();
 }, []); // No need to depend on `id` if fetching all categories
 
-// useEffect(()=>{
-// getData("/api/category/").then((res)=>{
-// setCatData(res?.data)
-// })
-// },[id])
+ 
 
   
 
 const handleDelete = async (id) => {
 
   try {
-    const res = await deleteData(`/api/category/${id}`);
-  fetchCategories();
-
+        if(context.userData.role === 'Admin'){
+          const res = await deleteData(`/api/category/${id}`);
+    setCatData(catData.filter((t)=>t._id !== id))
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
     
   } catch (error) {
     console.error("Delete error:", error);
@@ -61,11 +71,7 @@ const handleDelete = async (id) => {
 };
 
 
-  // const handleDelete = (id) => {
-  //   deleteData(`/api/category/${id}` ).then((res)=>{
-  //     alert("data deleted")
-  //   })
-  // };
+   
 
   return (
     <section className="bg-white shadow-md !p-6 rounded-lg">
@@ -104,7 +110,14 @@ const handleDelete = async (id) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {catData?.map((category ) => (
+            {
+              loading === true ? (
+                <div className="w-full h-50 flex items-center justify-end">
+                    <CircularProgress color="inherit" size={44} />
+                  </div>
+              ) : (
+                <>
+                 {catData?.map((category ) => (
               <TableRow key={category._id} hover>
                 <TableCell>
                   <img
@@ -129,6 +142,10 @@ const handleDelete = async (id) => {
                 </TableCell>
               </TableRow>
             ))}
+                </>
+              )
+            }
+           
           </TableBody>
         </Table>
        

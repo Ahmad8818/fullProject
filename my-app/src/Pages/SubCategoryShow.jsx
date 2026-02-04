@@ -39,11 +39,7 @@ useEffect(() => {
   fetchCategories();
 }, []);
 
-  // useEffect(() => {
-  //   getData("/api/category/").then((res) => {
-  //     context?.setCatData(res?.data);
-  //   });
-  // }, []);
+   
 
   const catData = Array.isArray(context?.catData) ? context.catData : [];
 

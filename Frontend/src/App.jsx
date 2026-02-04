@@ -58,6 +58,8 @@ const navigate = useNavigate()
 //   }
   
   useEffect(()=>{
+    const fetchData =  async () => {
+      
    const token = localStorage.getItem("accessToken")
    if(token !==undefined && token !== null && token !== ""){
     setIsLogin(true)
@@ -86,6 +88,8 @@ const navigate = useNavigate()
    }else{
     setIsLogin(false)
    }
+    }
+fetchData();
 getCategory();
     },[isLogin, navigate])
 // useEffect(() => {

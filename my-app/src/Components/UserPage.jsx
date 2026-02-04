@@ -9,6 +9,8 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import { SearchIcon } from 'lucide-react';
 import { deleteAllData, deleteData, getData } from '../utils/api';
 import CircularProgress from '@mui/material/CircularProgress';
+import { useContext } from 'react';
+import { myContext } from '../App';
 
 const UsersPage = () => {
   const [page, setPage] = useState(0);
@@ -18,7 +20,7 @@ const UsersPage = () => {
   const [allUser, setAllUser] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);  
 const [loading, setLoading] = useState(false);
-
+const context =  useContext(myContext)
 // debounce the search
 useEffect(() => {
   const handler = setTimeout(() => {
@@ -30,16 +32,7 @@ useEffect(() => {
   };
 }, [searchQuery]);
 
-  //  Fetch all users
-  // const getAlluser = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const res = await getData('/api/user/getAllUser');
-  //     setAllUser(res?.user || []);
-  //   } catch (error) {
-  //     console.error('Error fetching users:', error);
-  //   }
-  // };
+   
 const getAlluser = async () => {
   try {
     setLoading(true);
@@ -69,18 +62,19 @@ const getAlluser = async () => {
 
 
 
-  //  Single delete
-  // const deleteSingleUser = async (id) => {
-  //   if (!window.confirm("Are you sure you want to delete this user?")) return;
-  //   await deleteData(`/api/user/${id}`);
-  //   getAlluser();
-  // };
+ 
   const deleteSingleUser = async (id) => {
-  if (!window.confirm("Are you sure you want to delete this user?")) return;
+  // if (!window.confirm("Are you sure you want to delete this user?")) return;
   setLoading(true);
   try {
-    await deleteData(`/api/user/${id}`);
-    await getAlluser();
+    if(context.userData.role === 'Admin'){
+          await deleteData(`/api/user/${id}`);
+          setAllUser(allUser.filter((u)=> _id !== id))
+    // await getAlluser();
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
+    
   } catch (error) {
     console.error(error);
   } finally {
@@ -89,23 +83,7 @@ const getAlluser = async () => {
 };
 
 
-  //  all delete
-  // const handleDeleteAll = async () => {
-  //   if (selectedIds.length === 0) {
-  //     alert("No users selected");
-  //     return;
-  //   }
-
-  //   if (!window.confirm(`Delete ${selectedIds.length} user(s)?`)) return;
-
-  //   try {
-  //     await deleteAllData(`/api/user/deleteAllUsers`, { ids: selectedIds });
-  //     getAlluser();
-  //     setSelectedIds([]);
-  //   } catch (err) {
-  //     console.error(err);
-  //   }
-  // };
+   
 const handleDeleteAll = async () => {
   if (selectedIds.length === 0) {
     alert("No users selected");
@@ -116,9 +94,14 @@ const handleDeleteAll = async () => {
 
   setLoading(true);
   try {
-    await deleteAllData(`/api/user/deleteAllUsers`, { ids: selectedIds });
+    if(context.userData.role === 'Admin'){
+          await deleteAllData(`/api/user/deleteAllUsers`, { ids: selectedIds });
     await getAlluser();
     setSelectedIds([]);
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
+    
   } catch (err) {
     console.error(err);
   } finally {

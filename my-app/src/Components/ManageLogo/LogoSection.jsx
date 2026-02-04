@@ -5,40 +5,52 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import { useNavigate, useParams } from "react-router-dom";
 import { deleteData, getData } from "../../utils/api";
+import CircularProgress from '@mui/material/CircularProgress';
+import { useContext } from "react";
+import { myContext } from "../../App";
 
 const  LogoSection = ({ onAddBannerClick }) => {
   const {id} = useParams();
-const navigate = useNavigate()
- const handleEdit = (sliderId) => {
-  console.log("Editing slider with ID:", sliderId); 
-    navigate(`/editLogo/${sliderId}`);
+  const navigate = useNavigate()
+  const [loading , setIsLoading]= useState(false)
+  const [logo,setLogo] = useState([])
+  const context = useContext(myContext)
+
+
+  const handleEdit = (sliderId) => {
+    if(context.userData.role === 'Admin'){
+          navigate(`/editLogo/${sliderId}`);
+         }else{
+             context.alertBox('error','only Admin delete this message ')
+           }
   };
-const [sliderData,setSliderData] = useState([])
+
 const fetchLogos = async () => {
+  setIsLoading(true)
     try {
       const res = await getData("/api/logo/");
-      setSliderData(res?.data || []);
+      setLogo(res?.data || []);
     } catch (error) {
       console.error("Error fetching logos:", error);
       context?.alertBox("error", "Failed to fetch logos");
+    } finally {
+      setIsLoading(false)
     }
   };
 useEffect(() => {
   fetchLogos();
 }, [id]);
 
-// useEffect(()=>{
-// getData("/api/logo/").then((res)=>{
-// setSliderData(res?.data)
-// })
-// },[id])
+ 
 const handleDelete = async (id) => {
-
-  try {
+ try {
+  if(context.userData.role === 'Admin'){
+             const res = await deleteData(`/api/logo/${id}`);
+   setLogo(logo.filter((l)=>l._id !== id))
+       }else{
+           context.alertBox('error','only Admin delete this message ')
+         }
    
-    const res = await deleteData(`/api/logo/${id}`);
-    
-  fetchLogos();
  
   } catch (error) {
     console.error("Delete error:", error);
@@ -83,9 +95,14 @@ const handleDelete = async (id) => {
             </tr>
           </thead>
           <tbody>
-            {sliderData.map((slider , ind) =>{
-              return(
- <tr key={ind} className="border-b">
+            {
+              loading === true ? (
+                <div className="w-full h-50 flex items-center justify-end">
+                  <CircularProgress color='inherit' size={44} />
+                </div>
+              ) : (<>
+              {logo.map((slider , ind) =>( 
+             <tr key={ind} className="border-b">
                 <td className="px-4 py-3">
                   <img
                     src={slider?.images}
@@ -114,8 +131,10 @@ const handleDelete = async (id) => {
                   </div>
                 </td>
               </tr>
-              )
-            })}
+            ))}
+              </>)
+            }
+            
           </tbody>
         </table>
       </div>
