@@ -5,7 +5,7 @@ import { adminOrderList, createOrder,  getMyOrder,  getOrderDetail,  stripePayme
 const orderRouter =Router()
 orderRouter.post('/create',auth, createOrder )
 orderRouter.get('/orderList',auth, getOrderDetail )
-orderRouter.get('/myOrder',auth, getMyOrder )
+orderRouter.get('/myOrder', getMyOrder )
 
 orderRouter.get('/adminOrders',auth, adminOrderList ) //note:test api route
 orderRouter.get('/sales',auth, totalSaleController )
