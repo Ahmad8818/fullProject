@@ -103,16 +103,16 @@ app.use('/api/ai',aiRouter)
 
 
 
-connectDb().then(()=>{
-    app.listen(PORT , ()=> {
-        console.log ("server is running  " ,PORT)
-    })
-})
-// connectDb()
-//   .then(() => console.log("  MongoDB Connected"))
-//   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
+// connectDb().then(()=>{
+//     app.listen(PORT , ()=> {
+//         console.log ("server is running  " ,PORT)
+//     })
+// })
+connectDb()
+  .then(() => console.log("  MongoDB Connected"))
+  .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
 
-//   export default app ;
+  export default app ;
 
 
 
