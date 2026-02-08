@@ -16,7 +16,7 @@ const [loading, setLoading] = useState(false);
 const getOrder = async (params) => {
   try {
     setLoading(true);
-  await  getData('/api/order/orderList').then((res) => {
+  await  getData('/api/order/myOrder').then((res) => {
       setOrders(res?.data || []);
       setLoading(false);
     })
@@ -57,6 +57,7 @@ const getOrder = async (params) => {
             <tr>
               <th className="!px-4 !py-3"></th>
               <th className="!px-4 !py-3">ORDER ID</th>
+              <th className="!px-4 !py-3">STATUS</th>
               <th className="!px-4 !py-3">PAYMENT ID</th>
               <th className="!px-4 !py-3">NAME</th>
               <th className="!px-4 !py-3">PHONE</th>
@@ -65,7 +66,6 @@ const getOrder = async (params) => {
               <th className="!px-4 !py-3">TOTAL</th>
               <th className="!px-4 !py-3">EMAIL</th>
               <th className="!px-4 !py-3">USER ID</th>
-              <th className="!px-4 !py-3">STATUS</th>
               <th className="!px-4 !py-3">DATE</th>
             </tr>
           </thead>
@@ -87,6 +87,21 @@ const getOrder = async (params) => {
                     </Button>
                   </td>
                   <td className="!px-4 !py-3">{order?._id || "Cash On Delivery"}</td>
+                  <td className="!px-4 !py-3">
+                    
+                        <span className={`text-white text-xs font-semibold !px-3 !py-1 rounded-sm 
+                          ${order.order_status === 'confirm' && 'bg-green-500' } 
+                          ${order.order_status === 'pending' && 'bg-yellow-500'}
+                          ${order.order_status === 'cancelled' && 'bg-red-600'}
+                          ${order.order_status === 'shipped' && 'bg-orange-500'}
+                          ${order.order_status === 'delivered' && 'bg-green-300'}
+
+                          
+                          `}>
+            {order.order_status || 'Pending'}
+          </span>
+                     
+                  </td>
                   <td className="!px-4 !py-3">{order?.payment_status || "Cash On Delivery"  }</td>
                   <td className="!px-4 !py-3">{order?.userId?.name || 'N/A'}</td>
                   <td className="!px-4 !py-3">{order.delivery_address?.mobile || 'N/A'}</td>
@@ -113,21 +128,7 @@ const getOrder = async (params) => {
                   <td className="!px-4 !py-3">{order?.totalAmt}</td>
                   <td className="!px-4 !py-3">{order?.userId?.email}</td>
                   <td className="!px-4 !py-3">{order.userId?._id || 'N/A'}</td>
-                  <td className="!px-4 !py-3">
-                    
-                        <span className={`text-white text-xs font-semibold !px-3 !py-1 rounded-sm 
-                          ${order.order_status === 'confirm' && 'bg-green-500' } 
-                          ${order.order_status === 'pending' && 'bg-yellow-500'}
-                          ${order.order_status === 'cancelled' && 'bg-red-600'}
-                          ${order.order_status === 'shipped' && 'bg-orange-500'}
-                          ${order.order_status === 'delivered' && 'bg-green-300'}
-
-                          
-                          `}>
-            {order.order_status || 'Pending'}
-          </span>
-                     
-                  </td>
+                  
                   <td className="!px-4 !py-3">{new Date(order.createdAt).toLocaleDateString() || 'N/A'}</td>
                   
                 </tr>

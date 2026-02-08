@@ -27,7 +27,7 @@ const OrdersSection = () => {
 const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState([]); // Use mockOrders for testing, or an empty array
   const [pageOrder, setPageOrder] = useState(1)
-  const [perPage] = useState(5); // Set how many items you wa it's limit
+  const [perPage] = useState(5); // Set how many items you will show at a time  it's limit
     const [currentPage, setCurrentPage] = useState(1);
   
   const [orderStatus, setOrderStatus] = useState(''); // Use mockOrders for testing, or an empty array
@@ -36,6 +36,8 @@ const [orderData, setOrderData] = useState([])
 const [totalPages, setTotalPages] = useState(1);
 
   const searchInp = useRef();
+  
+
   const fetchOrders = async (page = 1) => {
     setLoading(true);
     try {
@@ -53,33 +55,14 @@ const [totalPages, setTotalPages] = useState(1);
       setLoading(false);
     }
   };
-  //todo:test
+  
+  
+  
   useEffect(() => {
-//   const fetchOrders = async () => {
-//     setLoading(true);
-//     try {
-//       // Fetch paginated orders
-//       const res = await getData(`/api/order/orderList?page=${pageOrder}&limit=5`);
-//       if (res?.error === false) {
-//     setOrderData(res.data || []);
-//     setTotalPages(res.totalPages || 1); // Get this from your backend controller
-// }
-//       setOrders(res?.data || []);
-//       setOrderData(res?.data || []);
-
-//       // Fetch all orders for total count
-//       const totalRes = await getData(`/api/order/orderList`);
-//       if (totalRes?.error === false) {
-//         setTotalOrdersData(totalRes.data || []);
-//       }
-//     } catch (error) {
-//       console.error("Error fetching orders:", error);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
+ 
 
   fetchOrders(1);
+
 }, [orderStatus, pageOrder]);
 
  
@@ -422,3 +405,8 @@ const onChangeInput = (e)=>{
 };
 
 export default OrdersSection;
+
+
+
+
+ 

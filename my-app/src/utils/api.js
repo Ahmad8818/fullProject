@@ -1,7 +1,8 @@
 
 //idea:github code 
 import axios from "axios";
-const apiUrl = import.meta.env.VITE_API_URL || 'https://backend-ecamp-one.vercel.app';
+const apiUrl = import.meta.env.VITE_API_URL 
+// || 'https://backend-ecamp-one.vercel.app';
 
 
 export const postData = async (url, formData) => {
