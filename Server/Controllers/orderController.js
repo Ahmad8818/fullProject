@@ -678,7 +678,7 @@ export const getMyOrder = async (req, res) => {
   try {
     const userId = req.userId;
      const page = parseInt(req.query.page) || 1;
-    const perPage = parseInt(req.query.perPage) ;
+    const perPage = parseInt(req.query.perPage) || 6;
     const totalPosts = await productModel.countDocuments() ;
     const totalPages = Math.ceil(totalPosts / perPage ) ;
 if(page> totalPages){
@@ -690,6 +690,8 @@ if(page> totalPages){
 const orders = await orderModel
      .find({userId:userId})
      .populate('delivery_address  userId') 
+      .sort({ createdAt: -1 })
+
      .skip((page - 1)*perPage)
      .limit(perPage)
      .exec();
