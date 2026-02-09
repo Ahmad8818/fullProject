@@ -13,10 +13,10 @@ const Order = () => {
 const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState([]); // Use mockOrders for testing, or an empty array
   
-const getOrder = async (params) => {
+const getOrder = async (page=1) => {
   try {
     setLoading(true);
-  await  getData('/api/order/myOrder').then((res) => {
+  await getData( `/api/order/myOrder?page=${page}&perPage=6`).then((res) => {
       setOrders(res?.data || []);
       setLoading(false);
     })

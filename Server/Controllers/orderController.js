@@ -120,53 +120,53 @@ export const createOrder = async (req, res) => {
 //     }
 // }
  
-export const getOrderDetail = async (req, res) => {
-  try {
-    const userId = req.userId;
-     const page = parseInt(req.query.page) || 1;
-    const perPage = parseInt(req.query.perPage) ;
-    const totalPosts = await productModel.countDocuments() ;
-    const totalPages = Math.ceil(totalPosts / perPage ) ;
-if(page> totalPages){
-  return res.status(400).json({
-    message:"page not foud ",
-    success:false
-  })
-}
-const orders = await orderModel
-     .find({})
-     .populate('delivery_address  userId') 
-     .sort({ createdAt: -1 })
-     .skip((page - 1)*perPage)
-     .limit(perPage)
-     .lean()
-     .exec();
-if (!orders){
-  return res.status(400).json({
-    message:"order not found ",
-    success:false,
-  })
-}
+// export const getOrderDetail = async (req, res) => {
+//   try {
+//     const userId = req.userId;
+//      const page = parseInt(req.query.page) || 1;
+//     const perPage = parseInt(req.query.perPage) ;
+//     const totalPosts = await productModel.countDocuments() ;
+//     const totalPages = Math.ceil(totalPosts / perPage ) ;
+// if(page> totalPages){
+//   return res.status(400).json({
+//     message:"page not foud ",
+//     success:false
+//   })
+// }
+// const orders = await orderModel
+//      .find({})
+//      .populate('delivery_address  userId') 
+//      .sort({ createdAt: -1 })
+//      .skip((page - 1)*perPage)
+//      .limit(perPage)
+//      .lean()
+//      .exec();
+// if (!orders){
+//   return res.status(400).json({
+//     message:"order not found ",
+//     success:false,
+//   })
+// }
      
 
-     return res.status(200).json({
-    message:"orders successfully find  ",
-    success:true,
-    error:false,
-    data: orders,
-    page:page,
-    totalPages:totalPages
-  })
+//      return res.status(200).json({
+//     message:"orders successfully find  ",
+//     success:true,
+//     error:false,
+//     data: orders,
+//     page:page,
+//     totalPages:totalPages
+//   })
 
-  } catch (error) {
-    console.error("getOrderDetail error:", error);
-    return res.status(500).json({
-      message: error.message || "Server error",
-      error: true,
-      success: false
-    });
-  }
-};
+//   } catch (error) {
+//     console.error("getOrderDetail error:", error);
+//     return res.status(500).json({
+//       message: error.message || "Server error",
+//       error: true,
+//       success: false
+//     });
+//   }
+// };
  
 export const updateOrderDetail = async (req,res) => {
     try {
@@ -674,51 +674,113 @@ export const adminOrderList = async (req, res) => {
  
 
 
-export const getMyOrder = async (req, res) => {
-  try {
-    const userId = req.userId;
-     const page = parseInt(req.query.page) || 1;
-    const perPage = parseInt(req.query.perPage) || 6;
-    const totalPosts = await productModel.countDocuments() ;
-    const totalPages = Math.ceil(totalPosts / perPage ) ;
-if(page> totalPages){
-  return res.status(400).json({
-    message:"page not foud ",
-    success:false
-  })
-}
-const orders = await orderModel
-     .find({userId:userId})
-     .populate('delivery_address  userId') 
-      .sort({ createdAt: -1 })
+// export const getMyOrder = async (req, res) => {
+//   try {
+//     const userId = req.userId;
+//      const page = parseInt(req.query.page) || 1;
+//     const perPage = parseInt(req.query.perPage) || 6;
+//     const totalPosts = await productModel.countDocuments() ;
+//     const totalPages = Math.ceil(totalPosts / perPage ) ;
+// if(page> totalPages){
+//   return res.status(400).json({
+//     message:"page not foud ",
+//     success:false
+//   })
+// }
+// const orders = await orderModel
+//      .find({userId:userId})
+//      .populate('delivery_address  userId') 
+//       .sort({ createdAt: -1 })
 
-     .skip((page - 1)*perPage)
-     .limit(perPage)
-     .exec();
-if (!orders){
-  return res.status(400).json({
-    message:"order not found ",
-    success:false,
-  })
-}
+//      .skip((page - 1)*perPage)
+//      .limit(perPage)
+//      .exec();
+// if (!orders){
+//   return res.status(400).json({
+//     message:"order not found ",
+//     success:false,
+//   })
+// }
      
 
-     return res.status(200).json({
-    message:"orders successfully find  ",
-    success:true,
-    error:false,
-    data: orders,
-    page:page,
-    totalPages:totalPages
-  })
+//      return res.status(200).json({
+//     message:"orders successfully find  ",
+//     success:true,
+//     error:false,
+//     data: orders,
+//     page:page,
+//     totalPages:totalPages
+//   })
+
+//   } catch (error) {
+//     console.error("getOrderDetail error:", error);
+//     return res.status(500).json({
+//       message: error.message || "Server error",
+//       error: true,
+//       success: false
+//     });
+//   }
+// };
+
+ export const getMyOrder = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 6;
+
+    const totalPosts = await orderModel.countDocuments({ userId });
+    const totalPages = Math.ceil(totalPosts / perPage);
+
+    const orders = await orderModel
+      .find({ userId })
+      .populate(['delivery_address', 'userId'])
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * perPage)
+      .limit(perPage);
+
+    return res.status(200).json({
+      success: true,
+      data: orders,
+      page,
+      totalPages,
+    });
 
   } catch (error) {
-    console.error("getOrderDetail error:", error);
     return res.status(500).json({
-      message: error.message || "Server error",
-      error: true,
-      success: false
+      success: false,
+      message: error.message,
     });
   }
 };
- 
+export const getOrderDetail = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.perPage) || 6;
+
+    const totalPosts = await orderModel.countDocuments();
+    const totalPages = Math.ceil(totalPosts / perPage);
+
+    const orders = await orderModel
+      .find({})
+      .populate(['delivery_address', 'userId'])
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * perPage)
+      .limit(perPage)
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      data: orders,
+      page,
+      totalPages,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
