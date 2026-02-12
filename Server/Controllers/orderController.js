@@ -783,4 +783,39 @@ export const getOrderDetail = async (req, res) => {
   }
 };
 
+export const getMyUserOrder = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const perPage = Math.max(1, parseInt(req.query.perPage) || 6);
+
+    // Running these in parallel saves time
+    const [totalPosts, orders] = await Promise.all([
+      orderModel.countDocuments({ userId }),
+      orderModel.find({ userId })
+        .populate(['delivery_address', 'userId'])
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * perPage)
+        .limit(perPage)
+        .lean() // Use .lean() for faster, read-only results
+    ]);
+
+    const totalPages = Math.ceil(totalPosts / perPage);
+
+    return res.status(200).json({
+      success: true,
+      data: orders,
+      page,
+      totalPages,
+      totalCount: totalPosts // Helpful for the UI to show "Total 15 orders"
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 
