@@ -64,7 +64,7 @@ const getAllProduct = async () => {
     },
     {
       title: "Total Orders",
-      value: allOrder.length,
+      value: allOrder ,
       color: "bg-blue-500",
       icon: <LocalShippingIcon sx={{ fontSize: 40, opacity: 0.7 }} />,
     },
