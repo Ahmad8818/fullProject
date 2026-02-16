@@ -8,66 +8,66 @@ dotenv.config();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const createOrder = async (req, res) => {
-    try {
-        const { userId, products, paymentId, payment_status, delivery_address, totalAmt, date } = req.body;
+  try {
+    const { userId, products, paymentId, payment_status, delivery_address, totalAmt, date } = req.body;
 
-        // 1. Create the Order object
-        let order = new orderModel({
-            userId,
-            products,
-            paymentId,
-            payment_status,
-            delivery_address,
-            totalAmt,
-            date,
-        });
+    // 1. Create the Order object
+    let order = new orderModel({
+      userId,
+      products,
+      paymentId,
+      payment_status,
+      delivery_address,
+      totalAmt,
+      date,
+    });
 
-        // 2. Save the order first to get the generated _id
-        order = await order.save();
+    // 2. Save the order first to get the generated _id
+    order = await order.save();
 
-        if (!order) {
-            return res.status(500).json({
-                error: true,
-                success: false,
-                message: "Failed to create order"
-            });
-        }
-
-        // 3. UPDATE USER ORDER HISTORY (The missing part)
-        await userModel.findByIdAndUpdate(
-            userId, 
-            { $push: { order_history: order._id } }, 
-            { new: true }
-        );
-
-        // 4. Update Product Stocks
-        for (let i = 0; i < products.length; i++) {
-            const product = await productModel.findById(products[i].productId);
-            if (product) {
-                await productModel.findByIdAndUpdate(
-                    products[i].productId,
-                    {
-                        countInStock: parseInt(product.countInStock - products[i].quantity),
-                    },
-                    { new: true }
-                );
-            }
-        }
-
-        return res.status(200).json({
-            error: false,
-            success: true,
-            message: "Order Placed Successfully",
-            order: order
-        });
-
-    } catch (error) {
-        return res.status(500).json({
-            message: error.message || error,
-            error: true,
-            success: false,
-        });
+    if (!order) {
+      return res.status(500).json({
+        error: true,
+        success: false,
+        message: "Failed to create order"
+      });
     }
+
+    // 3. UPDATE USER ORDER HISTORY (The missing part)
+    await userModel.findByIdAndUpdate(
+      userId,
+      { $push: { order_history: order._id } },
+      { new: true }
+    );
+
+    // 4. Update Product Stocks
+    for (let i = 0; i < products.length; i++) {
+      const product = await productModel.findById(products[i].productId);
+      if (product) {
+        await productModel.findByIdAndUpdate(
+          products[i].productId,
+          {
+            countInStock: parseInt(product.countInStock - products[i].quantity),
+          },
+          { new: true }
+        );
+      }
+    }
+
+    return res.status(200).json({
+      error: false,
+      success: true,
+      message: "Order Placed Successfully",
+      order: order
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message || error,
+      error: true,
+      success: false,
+    });
+  }
 }
 
 // export const createOrder = async (req, res)=>{
@@ -119,7 +119,7 @@ export const createOrder = async (req, res) => {
 //       })  
 //     }
 // }
- 
+
 // export const getOrderDetail = async (req, res) => {
 //   try {
 //     const userId = req.userId;
@@ -147,7 +147,7 @@ export const createOrder = async (req, res) => {
 //     success:false,
 //   })
 // }
-     
+
 
 //      return res.status(200).json({
 //     message:"orders successfully find  ",
@@ -167,357 +167,357 @@ export const createOrder = async (req, res) => {
 //     });
 //   }
 // };
- 
-export const updateOrderDetail = async (req,res) => {
-    try {
-      const {order_status, id} = req.body  ;
-      const orderUpdate = await orderModel.updateOne(
-        {
-          _id:id,
-      },{
-              order_status:order_status
-      },{
-        new:true,
-      }
+
+export const updateOrderDetail = async (req, res) => {
+  try {
+    const { order_status, id } = req.body;
+    const orderUpdate = await orderModel.updateOne(
+      {
+        _id: id,
+      }, {
+      order_status: order_status
+    }, {
+      new: true,
+    }
     )
 
-        return res.status(200).json({
-        message:"order update  ",
-        error:false,
-        success:true,
-        data:orderUpdate
-    }) 
-    } catch (error) {
-       console.error('togetCart not find:', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during gettoOrderUpdated   .',
-error: true,
-success: false,
-});  
-    }
+    return res.status(200).json({
+      message: "order update  ",
+      error: false,
+      success: true,
+      data: orderUpdate
+    })
+  } catch (error) {
+    console.error('togetCart not find:', error);
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during gettoOrderUpdated   .',
+      error: true,
+      success: false,
+    });
+  }
 }
-export const totalSaleController = async (req,res) => {
-    try {
-      const currentYear = new Date().getFullYear();
-      const orderList = await orderModel.find();
-      let totalSale = 0;
-      let monthlySale = [
-        {
-         name:'JAN',
-         totalSale: 0
-        },
-        {
-         name:'FEB',
-         totalSale: 0
-        },
-        {
-         name:'MAR',
-         totalSale: 0
-        },
-        {
-         name:'APR',
-         totalSale: 0
-        },
-        {
-         name:'MAY',
-         totalSale: 0
-        },
-        {
-         name:'JUN',
-         totalSale: 0
-        },
-        {
-         name:'JUL',
-         totalSale: 0
-        },
-        {
-         name:'AUG',
-         totalSale: 0
-        },
-        {
-         name:'SEP',
-         totalSale: 0
-        },
-        {
-         name:'OCT',
-         totalSale: 0
-        },
-        {
-         name:'NOV',
-         totalSale: 0
-        },
-        {
-         name:'DEC',
-         totalSale: 0
-        },
-      ]
+export const totalSaleController = async (req, res) => {
+  try {
+    const currentYear = new Date().getFullYear();
+    const orderList = await orderModel.find();
+    let totalSale = 0;
+    let monthlySale = [
+      {
+        name: 'JAN',
+        totalSale: 0
+      },
+      {
+        name: 'FEB',
+        totalSale: 0
+      },
+      {
+        name: 'MAR',
+        totalSale: 0
+      },
+      {
+        name: 'APR',
+        totalSale: 0
+      },
+      {
+        name: 'MAY',
+        totalSale: 0
+      },
+      {
+        name: 'JUN',
+        totalSale: 0
+      },
+      {
+        name: 'JUL',
+        totalSale: 0
+      },
+      {
+        name: 'AUG',
+        totalSale: 0
+      },
+      {
+        name: 'SEP',
+        totalSale: 0
+      },
+      {
+        name: 'OCT',
+        totalSale: 0
+      },
+      {
+        name: 'NOV',
+        totalSale: 0
+      },
+      {
+        name: 'DEC',
+        totalSale: 0
+      },
+    ]
 
-      for(let i = 0 ; i < orderList.length; i++){
-        totalSale = totalSale + parseInt(orderList[i].totalAmt);
-        const str = JSON.stringify(orderList[i]?.createdAt);
-        const year  = str.substr(1, 4);
-        const monthStr  = str.substr(6, 8);
-        const month = parseInt(monthStr.substr(0,2));
+    for (let i = 0; i < orderList.length; i++) {
+      totalSale = totalSale + parseInt(orderList[i].totalAmt);
+      const str = JSON.stringify(orderList[i]?.createdAt);
+      const year = str.substr(1, 4);
+      const monthStr = str.substr(6, 8);
+      const month = parseInt(monthStr.substr(0, 2));
 
-        if(currentYear == year){
-         if(month === 1){
+      if (currentYear == year) {
+        if (month === 1) {
           monthlySale[0] = {
-            name:'JAN',
-            totalSale:monthlySale[0].totalSale = parseInt(monthlySale[0].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'JAN',
+            totalSale: monthlySale[0].totalSale = parseInt(monthlySale[0].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 2){
+        }
+        if (month === 2) {
           monthlySale[0] = {
-            name:'FEB',
-            totalSale:monthlySale[1].totalSale = parseInt(monthlySale[1].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'FEB',
+            totalSale: monthlySale[1].totalSale = parseInt(monthlySale[1].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 2){
+        }
+        if (month === 2) {
           monthlySale[0] = {
-            name:'MAR',
-            totalSale:monthlySale[2].totalSale = parseInt(monthlySale[2].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'MAR',
+            totalSale: monthlySale[2].totalSale = parseInt(monthlySale[2].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 4){
+        }
+        if (month === 4) {
           monthlySale[0] = {
-            name:'APR',
-            totalSale:monthlySale[3].totalSale = parseInt(monthlySale[3].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'APR',
+            totalSale: monthlySale[3].totalSale = parseInt(monthlySale[3].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 5){
+        }
+        if (month === 5) {
           monthlySale[0] = {
-            name:'MAY',
-            totalSale:monthlySale[4].totalSale = parseInt(monthlySale[4].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'MAY',
+            totalSale: monthlySale[4].totalSale = parseInt(monthlySale[4].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 6){
+        }
+        if (month === 6) {
           monthlySale[0] = {
-            name:'JUN',
-            totalSale:monthlySale[5].totalSale = parseInt(monthlySale[5].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'JUN',
+            totalSale: monthlySale[5].totalSale = parseInt(monthlySale[5].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 7){
+        }
+        if (month === 7) {
           monthlySale[0] = {
-            name:'JUL',
-            totalSale:monthlySale[6].totalSale = parseInt(monthlySale[6].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'JUL',
+            totalSale: monthlySale[6].totalSale = parseInt(monthlySale[6].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 8){
+        }
+        if (month === 8) {
           monthlySale[0] = {
-            name:'AUG',
-            totalSale:monthlySale[7].totalSale = parseInt(monthlySale[7].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'AUG',
+            totalSale: monthlySale[7].totalSale = parseInt(monthlySale[7].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 9){
+        }
+        if (month === 9) {
           monthlySale[0] = {
-            name:'SEP',
-            totalSale:monthlySale[8].totalSale = parseInt(monthlySale[8].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'SEP',
+            totalSale: monthlySale[8].totalSale = parseInt(monthlySale[8].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 10){
+        }
+        if (month === 10) {
           monthlySale[0] = {
-            name:'OCT',
-            totalSale:monthlySale[9].totalSale = parseInt(monthlySale[9].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'OCT',
+            totalSale: monthlySale[9].totalSale = parseInt(monthlySale[9].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 11){
+        }
+        if (month === 11) {
           monthlySale[0] = {
-            name:'NOV',
-            totalSale:monthlySale[10].totalSale = parseInt(monthlySale[10].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'NOV',
+            totalSale: monthlySale[10].totalSale = parseInt(monthlySale[10].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
-          if(month === 12){
+        }
+        if (month === 12) {
           monthlySale[0] = {
-            name:'DEC',
-            totalSale:monthlySale[11].totalSale = parseInt(monthlySale[11].totalSale)
-             + parseInt(orderList[i].totalAmt)
+            name: 'DEC',
+            totalSale: monthlySale[11].totalSale = parseInt(monthlySale[11].totalSale)
+              + parseInt(orderList[i].totalAmt)
           }
-         } 
         }
       }
-
-        return res.status(200).json({
-        totalSale:totalSale,
-        monthlySale:monthlySale,
-        error:false,
-        success:true,
-    }) 
-    } catch (error) {
-       console.error('totalSaleController not find:', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during totalSaleController   .',
-error: true,
-success: false,
-});  
     }
+
+    return res.status(200).json({
+      totalSale: totalSale,
+      monthlySale: monthlySale,
+      error: false,
+      success: true,
+    })
+  } catch (error) {
+    console.error('totalSaleController not find:', error);
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during totalSaleController   .',
+      error: true,
+      success: false,
+    });
+  }
 }
-export const totalUserController = async (req, res)=>{
+export const totalUserController = async (req, res) => {
   try {
     const user = await userModel.aggregate([
       {
-        $group:{
-          _id:{year:{$year:'$createdAt'}, month:{$month: '$createdAt'}},
-          count:{$sum:1},
+        $group: {
+          _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
+          count: { $sum: 1 },
         },
       },
       {
-        $sort:{'_id.year': 1, '_id.month':1}
+        $sort: { '_id.year': 1, '_id.month': 1 }
       }
     ]);
 
-     let monthlyUser = [
-        {
-         name:'JAN',
-         totalUser: 0
-        },
-        {
-         name:'FEB',
+    let monthlyUser = [
+      {
+        name: 'JAN',
+        totalUser: 0
+      },
+      {
+        name: 'FEB',
         totalUser: 0
 
-        },
-        {
-         name:'MAR',
+      },
+      {
+        name: 'MAR',
         totalUser: 0
-        },
-        {
-         name:'APR',
-         totalUser: 0
-        },
-        {
-         name:'MAY',
-         totalUser: 0
-        },
-        {
-         name:'JUN',
-         totalUser: 0
-        },
-        {
-         name:'JUL',
-         totalUser: 0
-        },
-        {
-         name:'AUG',
-         totalUser: 0
-        },
-        {
-         name:'SEP',
-         totalUser: 0
-        },
-        {
-         name:'OCT',
-         totalUser: 0
-        },
-        {
-         name:'NOV',
-         totalUser: 0
-        },
-        {
-         name:'DEC',
-         totalUser: 0
-        },
-      ]
+      },
+      {
+        name: 'APR',
+        totalUser: 0
+      },
+      {
+        name: 'MAY',
+        totalUser: 0
+      },
+      {
+        name: 'JUN',
+        totalUser: 0
+      },
+      {
+        name: 'JUL',
+        totalUser: 0
+      },
+      {
+        name: 'AUG',
+        totalUser: 0
+      },
+      {
+        name: 'SEP',
+        totalUser: 0
+      },
+      {
+        name: 'OCT',
+        totalUser: 0
+      },
+      {
+        name: 'NOV',
+        totalUser: 0
+      },
+      {
+        name: 'DEC',
+        totalUser: 0
+      },
+    ]
 
-      for(let i = 0 ; i < user.length; i++){
-          if(user[i]?._id?.month === 1){
-            monthlyUser[0] = {
-              name:'JAN',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 2){
-            monthlyUser[1] = {
-              name:'FEB',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 3){
-            monthlyUser[2] = {
-              name:'MAR',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 4){
-            monthlyUser[3] = {
-              name:'APR',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 5){
-            monthlyUser[4] = {
-              name:'MAY',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 6){
-            monthlyUser[5] = {
-              name:'JUN',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 7){
-            monthlyUser[6] = {
-              name:'JUL',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 8){
-            monthlyUser[7] = {
-              name:'AUG',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 9){
-            monthlyUser[8] = {
-              name:'SEP',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 10){
-            monthlyUser[9] = {
-              name:'OCT',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 11){
-            monthlyUser[10] = {
-              name:'NOV',
-              totalUser:user[i].count
-            }
-          }
-          if(user[i]?._id?.month === 12){
-            monthlyUser[11] = {
-              name:'DEC',
-              totalUser:user[i].count
-            }
-          }
-
-        
-
-        
+    for (let i = 0; i < user.length; i++) {
+      if (user[i]?._id?.month === 1) {
+        monthlyUser[0] = {
+          name: 'JAN',
+          totalUser: user[i].count
+        }
       }
-         return res.status(200).json({
-        totalUser:monthlyUser,
-        error:false,
-        success:true,
-    }) 
+      if (user[i]?._id?.month === 2) {
+        monthlyUser[1] = {
+          name: 'FEB',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 3) {
+        monthlyUser[2] = {
+          name: 'MAR',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 4) {
+        monthlyUser[3] = {
+          name: 'APR',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 5) {
+        monthlyUser[4] = {
+          name: 'MAY',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 6) {
+        monthlyUser[5] = {
+          name: 'JUN',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 7) {
+        monthlyUser[6] = {
+          name: 'JUL',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 8) {
+        monthlyUser[7] = {
+          name: 'AUG',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 9) {
+        monthlyUser[8] = {
+          name: 'SEP',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 10) {
+        monthlyUser[9] = {
+          name: 'OCT',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 11) {
+        monthlyUser[10] = {
+          name: 'NOV',
+          totalUser: user[i].count
+        }
+      }
+      if (user[i]?._id?.month === 12) {
+        monthlyUser[11] = {
+          name: 'DEC',
+          totalUser: user[i].count
+        }
+      }
+
+
+
+
+    }
+    return res.status(200).json({
+      totalUser: monthlyUser,
+      error: false,
+      success: true,
+    })
   } catch (error) {
-         console.error('totalUserController not find:', error);
-return res.status(500).json({
-message: error.message || 'An unexpected error occurred during totalUserController   .',
-error: true,
-success: false,
-});  
+    console.error('totalUserController not find:', error);
+    return res.status(500).json({
+      message: error.message || 'An unexpected error occurred during totalUserController   .',
+      error: true,
+      success: false,
+    });
   }
 }
 
@@ -671,58 +671,11 @@ export const adminOrderList = async (req, res) => {
   }
 };
 
- 
 
 
-// export const getMyOrder = async (req, res) => {
-//   try {
-//     const userId = req.userId;
-//      const page = parseInt(req.query.page) || 1;
-//     const perPage = parseInt(req.query.perPage) || 6;
-//     const totalPosts = await productModel.countDocuments() ;
-//     const totalPages = Math.ceil(totalPosts / perPage ) ;
-// if(page> totalPages){
-//   return res.status(400).json({
-//     message:"page not foud ",
-//     success:false
-//   })
-// }
-// const orders = await orderModel
-//      .find({userId:userId})
-//      .populate('delivery_address  userId') 
-//       .sort({ createdAt: -1 })
 
-//      .skip((page - 1)*perPage)
-//      .limit(perPage)
-//      .exec();
-// if (!orders){
-//   return res.status(400).json({
-//     message:"order not found ",
-//     success:false,
-//   })
-// }
-     
 
-//      return res.status(200).json({
-//     message:"orders successfully find  ",
-//     success:true,
-//     error:false,
-//     data: orders,
-//     page:page,
-//     totalPages:totalPages
-//   })
-
-//   } catch (error) {
-//     console.error("getOrderDetail error:", error);
-//     return res.status(500).json({
-//       message: error.message || "Server error",
-//       error: true,
-//       success: false
-//     });
-//   }
-// };
-
- export const getMyOrder = async (req, res) => {
+export const getMyOrder = async (req, res) => {
   try {
     const userId = req.userId;
     const page = parseInt(req.query.page) || 1;
