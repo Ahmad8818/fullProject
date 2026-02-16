@@ -43,7 +43,7 @@ const OrdersSection = () => {
     try {
       // Note: We use the limit from your backend logic (5)
       const res = await getData(`/api/order/getOrderDetail?page=${page}&perPage=${perPage}`);
-      if (res?.error === false) {
+      if (res?.success === true) {
         setOrderData(res.data || []);
         // Make sure your backend sends 'totalPages'
         setTotalPages(res.totalPages || 1);
