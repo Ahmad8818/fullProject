@@ -16,7 +16,7 @@ const [loading, setLoading] = useState(false);
 const getOrder = async (page=1) => {
   try {
     setLoading(true);
-  await getData(`/api/order/my-order?page=${page}&perPage=6`).then((res) => {
+  await getData(`/api/order/getMyOrder?page=${page}&perPage=6`).then((res) => {
       setOrders(res?.data || []);
       setLoading(false);
     })

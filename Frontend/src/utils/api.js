@@ -31,7 +31,7 @@
 //       },
 //       }
 //      const {data} = await axios.get( apiUrl + url, params )
-     
+
 //      return data;
 //     } catch (error) {
 //       console.error('Error:',error)  
@@ -58,7 +58,7 @@
 
 
 // //  }
- 
+
 
 
 // export const uploadImages = async (url, updateData) => { //test check
@@ -135,7 +135,7 @@
 // //   const {res} = await axios.delete( apiUrl + url, params)
 // //   return res
 // //  }
- 
+
 
 
 // export const deleteData = async (url) => {    // test check
@@ -222,14 +222,14 @@
 
 import axios from "axios";
 
-const apiUrl = import.meta.env.VITE_API_URL || 'https://backend-ecamp-one.vercel.app';
+const apiUrl = import.meta.env.VITE_API_URL || 'https://test-backend-one-tau.vercel.app';
 /**
  * Generates clean headers for API calls.
  * Prevents "Bearer null" errors that trigger CORS preflight failures.
  */
 const getHeaders = (isMultipart = false) => {
   const token = localStorage.getItem("accessToken");
-  
+
   const headers = {
     'Content-Type': isMultipart ? 'multipart/form-data' : 'application/json',
   };
@@ -238,7 +238,7 @@ const getHeaders = (isMultipart = false) => {
   if (token && token !== "null" && token !== "undefined") {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  
+
   return headers;
 };
 
