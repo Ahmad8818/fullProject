@@ -148,7 +148,8 @@ return (
     { logo ?
      (<img
       className='h-15 w-60 object-cover bg-white'
-      src={logo} alt="logo"/>) :
+      src={logo} alt="logo"/>)
+       :
      
      (  <img src={logo1} alt="logo1"/>) }
     </Link></div>
@@ -185,10 +186,13 @@ return (
             <>
            <Link className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1]    '>
             {
-              userImg === userImg ?
-             <img className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1] ' src={userImg} alt="profile" />
+              !userImg  
+              ?
+             <img className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1] ' src={"/userAvatar.jpg"} alt="profile" />
+
              :
-             <FaRegUser className=' text-[16px] !text-[rgba(0,0,0,0.5)] ' />
+             <img className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !bg-[#f1f1f1] ' src={userImg} alt="profile" />
+
             }
 
            </Link>
