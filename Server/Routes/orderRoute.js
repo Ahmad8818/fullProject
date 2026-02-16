@@ -4,7 +4,7 @@ import auth from "../MiddleWare/auth.js";
 import { adminOrderList, createOrder, getMyOrder, getMyUserOrder, getOrderDetail, stripePayment, stripeWebhook, totalSaleController, totalUserController, updateOrderDetail } from "../Controllers/orderController.js";
 const orderRouter = Router()
 orderRouter.post('/create', auth, createOrder)
-orderRouter.get('/getOrderDetail', auth, getOrderDetail)
+orderRouter.get('/getOrderDetail', getOrderDetail)
 orderRouter.get('/getMyOrder', auth, getMyOrder)
 orderRouter.get('/getMyUserOrder', auth, getMyUserOrder)
 
