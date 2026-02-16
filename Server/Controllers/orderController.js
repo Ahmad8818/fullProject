@@ -725,7 +725,7 @@ export const getOrderDetail = async (req, res) => {
       success: true,
       error: false,
       data: orders,
-      totalLength:orders.length,
+      totalLength:totalPosts,
       page,
       totalPages,
     });
