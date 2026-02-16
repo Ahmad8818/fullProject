@@ -81,7 +81,7 @@ const index = () => {
       }
 
       // Fetch order list
-      const orderRes = await getData(`/api/order/orderList`);
+      const orderRes = await getData(`/api/order/getMyOrder`);
       console.log(orderRes);
 
     } catch (error) {

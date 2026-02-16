@@ -222,7 +222,7 @@
 
 import axios from "axios";
 
-const apiUrl = import.meta.env.VITE_API_URL || 'https://test-backend-one-tau.vercel.app';
+const apiUrl = import.meta.env.VITE_API_URL || 'https://backend-ecamp-one.vercel.app';
 /**
  * Generates clean headers for API calls.
  * Prevents "Bearer null" errors that trigger CORS preflight failures.

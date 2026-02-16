@@ -81,7 +81,7 @@ const OrdersSection = () => {
       setOrderData(filtered || []);
     } else {
       // reload default paginated data
-      getData(`/api/order/orderList?page=${pageOrder}&limit=5`)
+      getData(`/api/order/getOrderDetail?page=${pageOrder}&limit=5`)
         .then((res) => {
           if (res?.error === false) {
             setOrderData(res?.data || []);

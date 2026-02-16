@@ -30,7 +30,7 @@ const getAlluser = async () => {
 // Fetch all orders
 const getAllOrder = async () => {
   try {
-    const res = await getData('/api/order/orderList');
+    const res = await getData('/api/order/getOrderDetail');
     setAllOrder(res?.data || []);
   } catch (error) {
     console.error("Error fetching orders:", error);
