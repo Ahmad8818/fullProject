@@ -31,7 +31,7 @@ const getAlluser = async () => {
 const getAllOrder = async () => {
   try {
     const res = await getData('/api/order/getOrderDetail');
-    setAllOrder(res?.data || []);
+    setAllOrder(res?.totalLength || []);
   } catch (error) {
     console.error("Error fetching orders:", error);
   }
@@ -64,7 +64,7 @@ const getAllProduct = async () => {
     },
     {
       title: "Total Orders",
-      value: allOrder?.length,
+      value: allOrder.length,
       color: "bg-blue-500",
       icon: <LocalShippingIcon sx={{ fontSize: 40, opacity: 0.7 }} />,
     },

@@ -720,16 +720,12 @@ export const getOrderDetail = async (req, res) => {
       .skip((page - 1) * perPage)
       .limit(perPage)
       .lean();
-const orderLength = await orderModel
-      .find({})
-      .populate(['delivery_address', 'userId'])
-      .sort({ createdAt: -1 })
-      .lean();
+ 
     return res.status(200).json({
       success: true,
       error: false,
       data: orders,
-      totalLength:orderLength,
+      totalLength:orders.length,
       page,
       totalPages,
     });
