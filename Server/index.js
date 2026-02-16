@@ -1,4 +1,4 @@
- 
+
 import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
@@ -28,7 +28,7 @@ const allowedOrigins = [
   'http://localhost:5173', // frontend local development
   'http://localhost:5173' // admin  local development
 ];
- 
+
 // app.use(
 //   cors({
 //     origin: function (origin, callback) {
@@ -58,17 +58,17 @@ app.use(cors({
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowedHeaders: [
-    "Content-Type", 
-    "Authorization", 
-    "X-Requested-With", 
+    "Content-Type",
+    "Authorization",
+    "X-Requested-With",
     "Accept"
   ],
   optionsSuccessStatus: 200 // Essential for legacy browser support/Vercel
 }));
-app.options('*', cors() )
+app.options('*', cors())
 app.use(helmet({
   crossOriginResourcePolicy: false,
-  crossOriginEmbedderPolicy: false, 
+  crossOriginEmbedderPolicy: false,
 }));
 app.use(cookieParser());
 app.use(express.json());
@@ -78,27 +78,27 @@ app.use(morgan("combined"));
 //     crossOriginResourcePolicy:false
 // }))
 app.get("/favicon.ico", (req, res) => res.status(204).end());
-app.get("/" , (req , res)=>{
-res.json({
-  message: "  server is running on port" + PORT
-})
+app.get("/", (req, res) => {
+  res.json({
+    message: "  server is running on port" + PORT
+  })
 })
 app.get('/api', (req, res) => {
   res.json({ message: 'API is working!' });
 });
-app.use('/api/user',userRouter)
-app.use('/api/category',categoryRouter)
-app.use('/api/product',productRouter)
-app.use('/api/cart',cartRouter)
-app.use('/api/myList',myListRouter)
-app.use('/api/address',addressRouter)
-app.use('/api/slide',homeSlideRouter)
-app.use('/api/banner',homeBannerRouter)
-app.use('/api/bannerV1',homeBannerV1Router)
-app.use('/api/blog',blogRouter)
-app.use('/api/order',orderRouter)
-app.use('/api/logo',logoRouter)
-app.use('/api/ai',aiRouter)
+app.use('/api/user', userRouter)
+app.use('/api/category', categoryRouter)
+app.use('/api/product', productRouter)
+app.use('/api/cart', cartRouter)
+app.use('/api/myList', myListRouter)
+app.use('/api/address', addressRouter)
+app.use('/api/slide', homeSlideRouter)
+app.use('/api/banner', homeBannerRouter)
+app.use('/api/bannerV1', homeBannerV1Router)
+app.use('/api/blog', blogRouter)
+app.use('/api/order', orderRouter)
+app.use('/api/logo', logoRouter)
+app.use('/api/ai', aiRouter)
 
 
 
@@ -112,10 +112,9 @@ connectDb()
   .then(() => console.log("  MongoDB Connected"))
   .catch((err) => console.error("  MongoDB Connection Failed:", err.message));
 
-  export default app ;
+export default app;
 
 
 
 
- 
- 
+

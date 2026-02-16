@@ -16,7 +16,7 @@ import { useContext } from "react";
 import { myContext } from "../App";
 import { useNavigate } from "react-router-dom";
 import { useRef } from "react";
-import { getData ,editData} from "../utils/api";
+import { getData, editData } from "../utils/api";
 import CircularProgress from '@mui/material/CircularProgress';
 
 const OrdersSection = () => {
@@ -24,30 +24,30 @@ const OrdersSection = () => {
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState("");
   const [openOrder, setOpenOrder] = useState(null);
-const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState([]); // Use mockOrders for testing, or an empty array
   const [pageOrder, setPageOrder] = useState(1)
   const [perPage] = useState(5); // Set how many items you will show at a time  it's limit
-    const [currentPage, setCurrentPage] = useState(1);
-  
+  const [currentPage, setCurrentPage] = useState(1);
+
   const [orderStatus, setOrderStatus] = useState(''); // Use mockOrders for testing, or an empty array
-const [totalOrdersData, setTotalOrdersData] = useState([])
-const [orderData, setOrderData] = useState([])
-const [totalPages, setTotalPages] = useState(1);
+  const [totalOrdersData, setTotalOrdersData] = useState([])
+  const [orderData, setOrderData] = useState([])
+  const [totalPages, setTotalPages] = useState(1);
 
   const searchInp = useRef();
-  
+
 
   const fetchOrders = async (page = 1) => {
     setLoading(true);
     try {
       // Note: We use the limit from your backend logic (5)
-      const res = await getData(`/api/order/orderList?page=${page}&perPage=${perPage}`);
+      const res = await getData(`/api/order/getOrderDetail?page=${page}&perPage=${perPage}`);
       if (res?.error === false) {
         setOrderData(res.data || []);
         // Make sure your backend sends 'totalPages'
-        setTotalPages(res.totalPages || 1); 
-         setCurrentPage(res.page);
+        setTotalPages(res.totalPages || 1);
+        setCurrentPage(res.page);
       }
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -55,125 +55,91 @@ const [totalPages, setTotalPages] = useState(1);
       setLoading(false);
     }
   };
-  
-  
-  
+
+
+
   useEffect(() => {
- 
 
-  fetchOrders(1);
 
-}, [orderStatus, pageOrder]);
+    fetchOrders(1);
 
- 
-useEffect(() => {
-  if (searchQuery.trim() !== "") {
-    // check structure of totalOrdersData
-    const source = totalOrdersData?.data || totalOrdersData;
+  }, [orderStatus, pageOrder]);
 
-    const filtered = source?.filter((order) =>
-      order?._id?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order?.userId?.name?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
-      order?.userId?.email?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
-      order?.createdAt?.includes(searchQuery)
-    );
 
-    setOrderData(filtered || []);
-  } else {
-    // reload default paginated data
-    getData(`/api/order/orderList?page=${pageOrder}&limit=5`)
-      .then((res) => {
-        if (res?.error === false) {
-          setOrderData(res?.data || []);
-        }
-      });
-  }
-}, [searchQuery, totalOrdersData, pageOrder]);
+  useEffect(() => {
+    if (searchQuery.trim() !== "") {
+      // check structure of totalOrdersData
+      const source = totalOrdersData?.data || totalOrdersData;
+
+      const filtered = source?.filter((order) =>
+        order?._id?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        order?.userId?.name?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
+        order?.userId?.email?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
+        order?.createdAt?.includes(searchQuery)
+      );
+
+      setOrderData(filtered || []);
+    } else {
+      // reload default paginated data
+      getData(`/api/order/orderList?page=${pageOrder}&limit=5`)
+        .then((res) => {
+          if (res?.error === false) {
+            setOrderData(res?.data || []);
+          }
+        });
+    }
+  }, [searchQuery, totalOrdersData, pageOrder]);
 
   const handleToggleOrder = (orderId) => {
     setOpenOrder(openOrder === orderId ? null : orderId);
   };
 
-  
-  const handleChange = (e ) => {
+
+  const handleChange = (e) => {
     setOrderStatus(e.target.value)
 
-  }; 
-//todo:test
-const handleStatusChange = async (orderId, newStatus) => {
-  // Optimistically update the UI
-  setOrderData((prevOrders) =>
-    prevOrders.map((order) =>
-      order._id === orderId ? { ...order, order_status: newStatus } : order
-    )
-  );
+  };
+  //todo:test
+  const handleStatusChange = async (orderId, newStatus) => {
+    // Optimistically update the UI
+    setOrderData((prevOrders) =>
+      prevOrders.map((order) =>
+        order._id === orderId ? { ...order, order_status: newStatus } : order
+      )
+    );
 
-  const payload = {
-    id: orderId,
-    order_status: newStatus,
+    const payload = {
+      id: orderId,
+      order_status: newStatus,
+    };
+
+    try {
+      const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
+
+      if (res?.data?.error === false) {
+        context?.alertBox("success", res.data.message || "Status updated successfully");
+      } else {
+        fetchOrders();
+        context?.alertBox("error", res?.data?.message || "Failed to update status");
+      }
+    } catch (error) {
+      fetchOrders();
+      console.error("Error updating order status:", error);
+      context?.alertBox("error", "Something went wrong while updating status");
+    }
   };
 
-  try {
-    const res = await editData(`/api/order/updateOrderStatus/${orderId}`, payload);
-    
-    if (res?.data?.error === false) {
-      context?.alertBox("success", res.data.message || "Status updated successfully");
-    } else {
-     fetchOrders(); 
-      context?.alertBox("error", res?.data?.message || "Failed to update status");
+
+  const onChangeInput = (e) => {
+    setSearchQuery(e.target.value);
+    if (searchInp.current.value === '') {
+      console.log('a')
+      setPageOrder(1)
     }
-  } catch (error) {
-     fetchOrders();      
-    console.error("Error updating order status:", error);
-    context?.alertBox("error", "Something went wrong while updating status");
   }
-};
-// const handleStatusChange = async (orderId, newStatus) => {
-//   // 1. Helper function to update the status in any array
-//   const updateArray = (arr) =>
-//     arr.map((order) =>
-//       order._id.toString() === orderId.toString()
-//         ? { ...order, order_status: newStatus }
-//         : order
-//     );
 
-//   // 2. Optimistically update ALL states to prevent search/pagination sync issues
-//   // setOrders((prev) => updateArray(prev));
-//   setOrders((prev) => updateArray(prev));
-//   setTotalOrdersData((prev) => updateArray(prev));
 
-//   try {
-//     const res = await editData(`/api/order/updateOrderStatus/${orderId}`, {
-//       order_status: newStatus,
-//     });
-
-//     // Handle different response formats
-//     const isSuccess = res?.success || res?.data?.error === false || res?.status === 200;
-
-//     if (isSuccess) {
-//       context?.alertBox("success", "Status updated successfully");
-//     } else {
-//       // If server fails, we actually need to re-fetch to be safe
-//       fetchOrders(); 
-//       context?.alertBox("error", "Server update failed");
-//     }
-//   } catch (error) {
-//     console.error("Error:", error);
-//     fetchOrders(); // Re-fetch on error to revert UI
-//     context?.alertBox("error", "Network error");
-//   }
-// };
- 
-const onChangeInput = (e)=>{
-  setSearchQuery(e.target.value);
-  if(searchInp.current.value === ''){
-    console.log('a')
-    setPageOrder(1)
-  }
-}
-  
-
- return (
+  return (
     <section className="bg-white shadow-md !p-6 !mt-8 rounded-lg">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 !mb-6">
@@ -223,7 +189,7 @@ const onChangeInput = (e)=>{
           </thead>
 
           <tbody>
-             
+
             {orderData?.length > 0 ? (
               orderData.map((order) => (
                 <React.Fragment key={order?._id}>
@@ -247,7 +213,7 @@ const onChangeInput = (e)=>{
                       {order?._id || "N/A"}
                     </td>
                     <td className="!px-4 !py-3 break-all">
-                      {order?.payment_status  || "Cash On Delivery"}
+                      {order?.payment_status || "Cash On Delivery"}
                     </td>
                     <td className="!px-4 !py-3">{order?.userId?.name || "N/A"}</td>
                     <td className="!px-4 !py-3">{order.delivery_address?.mobile || "N/A"}</td>
@@ -371,7 +337,7 @@ const onChangeInput = (e)=>{
             ) : (
               <tr>
                 <td colSpan={13} className="text-center !py-6 text-gray-500">
-                  <CircularProgress color="inherit" size={40}/>
+                  <CircularProgress color="inherit" size={40} />
                 </td>
               </tr>
             )}
@@ -380,14 +346,14 @@ const onChangeInput = (e)=>{
 
         {/* Pagination */}
         <div className="flex items-center justify-center !mt-8 !pb-6">
-          <Pagination 
-              count={totalPages} 
-              page={currentPage} 
-              onChange={(event, value) => fetchOrders(value)} 
-              color="primary"
-              variant="outlined" 
-              shape="rounded" 
-            />
+          <Pagination
+            count={totalPages}
+            page={currentPage}
+            onChange={(event, value) => fetchOrders(value)}
+            color="primary"
+            variant="outlined"
+            shape="rounded"
+          />
           {/* <Pagination
             color="primary"
             showFirstButton
@@ -396,7 +362,7 @@ const onChangeInput = (e)=>{
             page={currentPage}
             onChange={(e, value) => setPageOrder(value)}
           /> */}
-          
+
         </div>
       </div>
     </section>
@@ -409,4 +375,4 @@ export default OrdersSection;
 
 
 
- 
+
