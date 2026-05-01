@@ -3,7 +3,7 @@ const genrateAccessToken =async(userId)=>{
     const token = await jwt.sign(
         {id : userId},
        process.env.SECRET_KEY_ACCESS_TOKEN,
-        {expiresIn: '7h'}
+        {expiresIn: '10h'}
     )
     return token 
 }
