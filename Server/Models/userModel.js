@@ -20,7 +20,8 @@ const userSchema = mongoose.Schema({
     },
     mobile:{
          type:Number,
-         default:null
+         default:null,
+         index: true
     },
     
     verify_email:{
@@ -76,7 +77,8 @@ const userSchema = mongoose.Schema({
     role:{
         type: String,
         enum:["Admin" , "User"],
-        default:"User"
+        default:"User",
+        index: true
     },
     signUpWithGoogle:{
        type:Boolean,

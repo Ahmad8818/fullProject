@@ -362,19 +362,19 @@ cloudinary.config({
  
 export const getCategory = async (req, res) => {
   try {
-    const categories = await categoryModel.find();
+    const categories = await categoryModel.find().lean();
 
     const categoryMap = {};
     categories.forEach(cat => {
-      categoryMap[cat._id] = { ...cat._doc, children: [] };
+      categoryMap[String(cat._id)] = { ...cat, children: [] };
     });
 
     const rootCategories = [];
     categories.forEach(cat => {
       if (cat.parentId) {
-        categoryMap[cat.parentId]?.children.push(categoryMap[cat._id]);
+        categoryMap[String(cat.parentId)]?.children.push(categoryMap[String(cat._id)]);
       } else {
-        rootCategories.push(categoryMap[cat._id]);
+        rootCategories.push(categoryMap[String(cat._id)]);
       }
     });
 
@@ -423,7 +423,7 @@ export const getSubCategoryCount = async (req, res) => {
  
 export const getCatById = async (req, res) => {
   try {
-    const category = await categoryModel.findById(req.params.id);
+    const category = await categoryModel.findById(req.params.id).lean();
     if (!category) return res.status(404).json({ success: false, message: "Category not found" });
 
     return res.status(200).json({ success: true, data: category });

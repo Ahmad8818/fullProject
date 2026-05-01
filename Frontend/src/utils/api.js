@@ -222,7 +222,8 @@
 
 import axios from "axios";
 
-const apiUrl = import.meta.env.VITE_API_URL || 'https://backend-ecamp-one.vercel.app';
+const apiUrl = import.meta.env.VITE_API_URL
+// || 'https://backend-ecamp-one.vercel.app';
 /**
  * Generates clean headers for API calls.
  * Prevents "Bearer null" errors that trigger CORS preflight failures.
@@ -338,4 +339,15 @@ export const deleteImages = async (url, image) => {
     console.error("Delete image error:", error);
     return error;
   }
+};
+
+/**
+ * Cloudinary Transformation Helper
+ * Appends auto-format, auto-quality, and optional width to URLs.
+ */
+export const transformCloudinaryUrl = (url, transformations = "q_auto,f_auto,w_500") => {
+  if (!url || typeof url !== "string" || !url.includes("cloudinary.com")) return url;
+  // If transformations already exist, return original or merge (keeping it simple for now)
+  if (url.includes("/upload/q_auto")) return url;
+  return url.replace("/upload/", `/upload/${transformations}/`);
 };

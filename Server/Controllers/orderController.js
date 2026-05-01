@@ -40,19 +40,14 @@ export const createOrder = async (req, res) => {
       { new: true }
     );
 
-    // 4. Update Product Stocks
-    for (let i = 0; i < products.length; i++) {
-      const product = await productModel.findById(products[i].productId);
-      if (product) {
-        await productModel.findByIdAndUpdate(
-          products[i].productId,
-          {
-            countInStock: parseInt(product.countInStock - products[i].quantity),
-          },
-          { new: true }
-        );
-      }
-    }
+    // 4. Update Product Stocks in Parallel
+    await Promise.all(products.map(item => 
+      productModel.findByIdAndUpdate(
+        item.productId,
+        { $inc: { countInStock: -item.quantity } },
+        { new: true }
+      )
+    ));
 
     return res.status(200).json({
       error: false,
@@ -199,153 +194,46 @@ export const updateOrderDetail = async (req, res) => {
 export const totalSaleController = async (req, res) => {
   try {
     const currentYear = new Date().getFullYear();
-    const orderList = await orderModel.find();
-    let totalSale = 0;
-    let monthlySale = [
+    
+    const salesData = await orderModel.aggregate([
       {
-        name: 'JAN',
-        totalSale: 0
+        $match: {
+          createdAt: {
+            $gte: new Date(`${currentYear}-01-01`),
+            $lte: new Date(`${currentYear}-12-31`)
+          }
+        }
       },
       {
-        name: 'FEB',
-        totalSale: 0
+        $group: {
+          _id: { $month: "$createdAt" },
+          totalSale: { $sum: "$totalAmt" }
+        }
       },
-      {
-        name: 'MAR',
-        totalSale: 0
-      },
-      {
-        name: 'APR',
-        totalSale: 0
-      },
-      {
-        name: 'MAY',
-        totalSale: 0
-      },
-      {
-        name: 'JUN',
-        totalSale: 0
-      },
-      {
-        name: 'JUL',
-        totalSale: 0
-      },
-      {
-        name: 'AUG',
-        totalSale: 0
-      },
-      {
-        name: 'SEP',
-        totalSale: 0
-      },
-      {
-        name: 'OCT',
-        totalSale: 0
-      },
-      {
-        name: 'NOV',
-        totalSale: 0
-      },
-      {
-        name: 'DEC',
-        totalSale: 0
-      },
-    ]
+      { $sort: { "_id": 1 } }
+    ]);
 
-    for (let i = 0; i < orderList.length; i++) {
-      totalSale = totalSale + parseInt(orderList[i].totalAmt);
-      const str = JSON.stringify(orderList[i]?.createdAt);
-      const year = str.substr(1, 4);
-      const monthStr = str.substr(6, 8);
-      const month = parseInt(monthStr.substr(0, 2));
+    const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    let monthlySale = monthNames.map((name, index) => ({
+      name,
+      totalSale: 0
+    }));
 
-      if (currentYear == year) {
-        if (month === 1) {
-          monthlySale[0] = {
-            name: 'JAN',
-            totalSale: monthlySale[0].totalSale = parseInt(monthlySale[0].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 2) {
-          monthlySale[0] = {
-            name: 'FEB',
-            totalSale: monthlySale[1].totalSale = parseInt(monthlySale[1].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 2) {
-          monthlySale[0] = {
-            name: 'MAR',
-            totalSale: monthlySale[2].totalSale = parseInt(monthlySale[2].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 4) {
-          monthlySale[0] = {
-            name: 'APR',
-            totalSale: monthlySale[3].totalSale = parseInt(monthlySale[3].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 5) {
-          monthlySale[0] = {
-            name: 'MAY',
-            totalSale: monthlySale[4].totalSale = parseInt(monthlySale[4].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 6) {
-          monthlySale[0] = {
-            name: 'JUN',
-            totalSale: monthlySale[5].totalSale = parseInt(monthlySale[5].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 7) {
-          monthlySale[0] = {
-            name: 'JUL',
-            totalSale: monthlySale[6].totalSale = parseInt(monthlySale[6].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 8) {
-          monthlySale[0] = {
-            name: 'AUG',
-            totalSale: monthlySale[7].totalSale = parseInt(monthlySale[7].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 9) {
-          monthlySale[0] = {
-            name: 'SEP',
-            totalSale: monthlySale[8].totalSale = parseInt(monthlySale[8].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 10) {
-          monthlySale[0] = {
-            name: 'OCT',
-            totalSale: monthlySale[9].totalSale = parseInt(monthlySale[9].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 11) {
-          monthlySale[0] = {
-            name: 'NOV',
-            totalSale: monthlySale[10].totalSale = parseInt(monthlySale[10].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
-        if (month === 12) {
-          monthlySale[0] = {
-            name: 'DEC',
-            totalSale: monthlySale[11].totalSale = parseInt(monthlySale[11].totalSale)
-              + parseInt(orderList[i].totalAmt)
-          }
-        }
+    let grandTotalSale = 0;
+    salesData.forEach(item => {
+      const monthIndex = item._id - 1;
+      if (monthlySale[monthIndex]) {
+        monthlySale[monthIndex].totalSale = item.totalSale;
       }
-    }
+      grandTotalSale += item.totalSale;
+    });
+
+    return res.status(200).json({
+      totalSale: grandTotalSale,
+      monthlySale: monthlySale,
+      error: false,
+      success: true,
+    });
 
     return res.status(200).json({
       totalSale: totalSale,
@@ -647,7 +535,8 @@ export const adminOrderList = async (req, res) => {
       .populate("userId delivery_address")
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     const totalOrders = await orderModel.countDocuments(
       search ? searchQuery : {}
@@ -689,7 +578,8 @@ export const getMyOrder = async (req, res) => {
       .populate(['delivery_address', 'userId'])
       .sort({ createdAt: -1 })
       .skip((page - 1) * perPage)
-      .limit(perPage);
+      .limit(perPage)
+      .lean();
 
     return res.status(200).json({
       success: true,

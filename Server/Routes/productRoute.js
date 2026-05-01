@@ -114,6 +114,7 @@ import {
   uploadBannerImages,
   uploadProductImages
 } from "../Controllers/productController.js";
+import { getHomeData } from "../Controllers/homeDataController.js";
 
 const productRouter = Router();
 
@@ -136,6 +137,7 @@ productRouter.get('/getAllProByprice', getAllProductByPrice);
 productRouter.get('/getAllProByRating', getAllProductByRating);
 productRouter.get('/getProCount', getProductsCount);
 productRouter.get('/getAllfeaturedPro', getAllFeaturedProduct);
+productRouter.get('/homeData', getHomeData);
 productRouter.post('/search', proSearchController)
 //   Filters / Sorting
 productRouter.post('/filter', filterProduct);

@@ -278,7 +278,7 @@ if(page> totalPages){
      .sort({ numReviews: -1, createdAt: -1 })
      .skip((page - 1)*perPage)
      .limit(perPage)
-     .exec();
+     .lean();
 if (!products){
   return res.status(400).json({
     message:"order not find ",
@@ -317,7 +317,7 @@ if(page> totalPages){
      const products = await productModel.find({catId: req.params.id}).populate("category")
      .skip((page - 1)*perPage)
      .limit(perPage)
-     .exec();
+     .lean();
 if (!products){
   return res.status(400).json({
     message:"product not find ",
@@ -360,7 +360,7 @@ if(page> totalPages){
     //  .find({catName: req.query.catName}).populate("category") // 
      .skip((page - 1)*perPage)
      .limit(perPage)
-     .exec();
+     .lean();
 if (!products){
   return res.status(400).json({
     message:"product not find ",
@@ -399,7 +399,7 @@ if(page> totalPages){
      const products = await productModel.find({subCatId: req.params.id}).populate("category")
      .skip((page - 1)*perPage)
      .limit(perPage)
-     .exec();
+     .lean();
 if (!products){
   return res.status(400).json({
     message:"product not find ",
@@ -441,7 +441,7 @@ if(page> totalPages){
     //  .find({subCat: req.query.subCat}).populate("category")
      .skip((page - 1)*perPage)
      .limit(perPage)
-     .exec();
+     .lean();
 if (!products ){
   return res.status(400).json({
     message:"product not find ",
@@ -480,7 +480,7 @@ if(page> totalPages){
      const products = await productModel.find({thirdSubCatId: req.params.id}).populate("category")
      .skip((page - 1)*perPage)
      .limit(perPage)
-     .exec();
+     .lean();
 if (!products){
   return res.status(400).json({
     message:"product not find ",
@@ -523,7 +523,7 @@ if(page> totalPages){
     //  .find({thirdSubCat: req.query.thirdSubCat}).populate("category")
      .skip((page - 1)*perPage)
      .limit(perPage)
-     .exec();
+     .lean();
 if (!products ){
   return res.status(400).json({
     message:"product not find ",
@@ -548,44 +548,27 @@ if (!products ){
 //get All product by price
 export const getAllProductByPrice = async (req,res) => {
   try {
-let productList = [];
-if(req.query.catId !== "" && req.query.catId !== undefined){
-  const productListArr = await productModel.find({
-    catId:req.query.catId
-  }).populate("category")
-productList = productListArr
+  const query = {};
+  if (req.query.catId) query.catId = req.query.catId;
+  if (req.query.subCatId) query.subCatId = req.query.subCatId;
+  if (req.query.thirdSubCatId) query.thirdSubCatId = req.query.thirdSubCatId;
 
-}
-if(req.query.subCatId !== "" && req.query.subCatId !== undefined){
-  const productListArr = await productModel.find({
-    subCatId:req.query.subCatId
-  }).populate("category")
-productList = productListArr
-
-}
-if(req.query.thirdSubCatId !== "" && req.query.thirdSubCatId !== undefined){
-  const productListArr = await productModel.find({
-    thirdSubCatId:req.query.thirdSubCatId
-  }).populate("category")
-productList = productListArr
-
-}
-const filteredPro = productList.filter((product)=>{
-  if(req.query.minPrice && product.price < parseInt(+req.query.minPrice)){
-    return false
-    
+  if (req.query.minPrice || req.query.maxPrice) {
+    query.price = {};
+    if (req.query.minPrice) query.price.$gte = parseInt(req.query.minPrice);
+    if (req.query.maxPrice) query.price.$lte = parseInt(req.query.maxPrice);
   }
-    if(req.query.maxPrice && product.price > parseInt(+req.query.maxPrice)){
-    return false
-  }
-  return true
-  })
+
+  const products = await productModel.find(query)
+    .populate("category")
+    .lean();
+
   return res.status(200).json({
-    message:"price filtered",
-    productFiltered:filteredPro,
-    totalPages:0,
-    page:0
-  })
+    message: "price filtered",
+    productFiltered: products,
+    totalPages: 0,
+    page: 0
+  });
   } catch (error) {
      console.error("Error get all Product:", error);
     res.status(500).json({
@@ -695,7 +678,7 @@ export const getAllFeaturedProduct = async (req,res) => {
 
     const products = await productModel.find({
     isFeatured: true
-  }).populate("category");
+   }).populate("category").lean();
     
 if (!products ){
   return res.status(400).json({
@@ -721,7 +704,7 @@ if (!products ){
 // get Single Product
 export const getSingleProduct = async (req,res) => {
 try {
-const product = await productModel.findById(req.params.id).populate("category");
+const product = await productModel.findById(req.params.id).populate("category").lean();
   if (!product ){
   return res.status(400).json({
     message:"singleProduct not found ",

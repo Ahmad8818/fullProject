@@ -19,8 +19,8 @@ const productSchema = new  mongoose.Schema({
     },
     price:{
          type: Number,
-         default: 0
-
+         default: 0,
+         index: true
     },
     minPrice:{
          type: Number,
@@ -53,7 +53,8 @@ const productSchema = new  mongoose.Schema({
     },
     catId:{
          type: String,
-         default: ""
+         default: "",
+         index: true
     },
     subCat:{
          type: String,
@@ -61,7 +62,8 @@ const productSchema = new  mongoose.Schema({
     },
     subCatId:{
          type: String,
-         default: ""
+         default: "",
+         index: true
     },
     parentCatName:{
          type: String,
@@ -72,7 +74,8 @@ const productSchema = new  mongoose.Schema({
     },
     thirdSubCatId:{
          type: String,
-         default: ""
+         default: "",
+         index: true
     },
     category:{
          type: mongoose.Schema.Types.ObjectId,
@@ -85,11 +88,13 @@ const productSchema = new  mongoose.Schema({
     },
     rating:{
       type:Number,
-      default:0
+      default:0,
+      index: true
     },
     isFeatured:{
         type: Boolean,
-        default: false
+        default: false,
+        index: true
     },
    discount:{
         type:Number,

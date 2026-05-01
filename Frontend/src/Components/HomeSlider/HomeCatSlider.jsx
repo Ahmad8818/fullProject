@@ -7,6 +7,7 @@ import { FreeMode, Navigation } from 'swiper/modules';
 import { getData } from '../../utils/api';
 import { myContext } from '../../App';
 import HomeCatSliderSkeleton from '../../Pages/Skeleton/HomeCatSliderSkeleton';
+import { transformCloudinaryUrl } from '../../utils/api';
 
 
 
@@ -87,9 +88,10 @@ const getCategory = async () => {
                   {/* Overlapping Image */}
                   <div className="   w-[70px] sm:w-[90px] md:w-[110px] lg:w-[130px] h-[70px] sm:h-[100px] md:h-[110px] lg:h-[130px] absolute -top-8  md:-top-9 lg:-top-12   rounded-full overflow-hidden border-1 border-white shadow-md">
                     <img
-                      src={cat.images}
+                      src={transformCloudinaryUrl(cat.images?.[0])}
                       alt={cat.name}
                       className="w-full h-full object-cover "
+                      loading="lazy"
                     />
                   </div>
 

@@ -20,83 +20,32 @@ import ProductGridLoading from '../../Components/ProductLoading/productGridLoadi
 import HomeBannerLoading from '../../Components/BannerLoading/homeBannerLoading'
 import MobileSwiperCard from '../../Components/MobileSwiperCard/MobileSwiperCard'
  
+import { useHomeData } from '../../hooks/useHomeData'
+ 
 const home = () => {
   
  const context = useContext(myContext)
- const [popularProData,setPopularProData] = useState([])
- const [featuredProData,setFeaturedProData] = useState([])
- const [bannerV2,setBannerV2] = useState([])
+ const { data: homeData, isLoading: isHomeLoading } = useHomeData()
  
-//  const getFeaturedProduct = async () => {
-//     setFeaturedProData([])
-//    const res = await getData(`/api/product/getAllfeaturedPro`).then((res)=>{
-//     setFeaturedProData(res?.products)
-//   })
-// }
-// const getBannerV2 = async () => {
-//     setBannerV2([])
-//   const res= await  getData(`/api/bannerV1/`).then((res)=>{
-//     setBannerV2(res?.data)
-//   })
-// }
-const getFeaturedProduct = async () => {
-  try {
-    setFeaturedProData([]); // clear before fetch
-    
-    const res = await getData(`/api/product/getAllfeaturedPro`);
-    setFeaturedProData(res?.products);
-    
-  } catch (error) {
-    console.error("Error fetching featured products:", error);
-  }
-};
+ const [popularProData, setPopularProData] = useState([])
+ const [featuredProData, setFeaturedProData] = useState([])
+ const [bannerV2, setBannerV2] = useState([])
+ 
+ useEffect(() => {
+   if (homeData) {
+     setPopularProData(homeData.popularProducts || [])
+     setFeaturedProData(homeData.featuredProducts || [])
+     setBannerV2(homeData.bannersV1 || [])
+     
+     if (homeData.categories && context.setCatData) {
+       context.setCatData(homeData.categories)
+     }
+   }
+ }, [homeData, context.setCatData])
 
-const getBannerV2 = async () => {
-  try {
-    setBannerV2([]); // clear before fetch
-    
-    const res = await getData(`/api/bannerV1/`);
-    setBannerV2(res?.data);
-
-  } catch (error) {
-    console.error("Error fetching Banner V2:", error);
-  }
-};
-
-// useEffect(()=>{
-//     setPopularProData([])
-//   getData(`/api/product/getAllProduct`).then((res)=>{
-//     setPopularProData(res?.products)
-//   })
-//   getFeaturedProduct();
-//   getBannerV2();
-//   window.scrollTo(0,0)
-
-// },[])
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      // Clear previous data
-      setPopularProData([]);
-
-      // Fetch all products
-      const res = await getData(`/api/product/getAllProduct`);
-      setPopularProData(res?.products);
-
-      // Other API calls
-      await getFeaturedProduct();
-      await getBannerV2();
-
-      // Scroll top
-      window.scrollTo(0, 0);
-
-    } catch (error) {
-      console.error("Error in useEffect fetch:", error);
-    }
-  };
-
-  fetchData();
-}, []);
+ useEffect(() => {
+   window.scrollTo(0, 0)
+ }, [])
 
  
 

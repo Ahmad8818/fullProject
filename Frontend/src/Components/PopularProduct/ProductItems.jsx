@@ -14,6 +14,7 @@ import { deleteData, editData, postData } from '../../utils/api';
 import CircularProgress from '@mui/material/CircularProgress';
 import { IoIosCloseCircleOutline } from "react-icons/io";
 import { IoIosHeart } from "react-icons/io";
+import { transformCloudinaryUrl } from '../../utils/api';
 const ProductItems = (props) => {
   const navigate = useNavigate()
   const context = useContext(myContext)
@@ -318,14 +319,16 @@ return (
           overflow-hidden relative">
           <img
             className='w-full h-full object-cover rounded-md transition-all duration-500'
-            src={props?.item?.images[0]}
+            src={transformCloudinaryUrl(props?.item?.images[0])}
             alt="product1"
+            loading="lazy"
           />
           <img
             className='w-full h-full object-cover absolute top-0 left-0 opacity-0 
             group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 rounded-md'
-            src={props?.item?.images[1]}
+            src={transformCloudinaryUrl(props?.item?.images[1])}
             alt="product1"
+            loading="lazy"
           />
         </div>
       </Link>

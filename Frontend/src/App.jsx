@@ -308,35 +308,31 @@ useEffect(() => {
     try {
       const token = localStorage.getItem("accessToken");
 
+      // Parallelize initial global data fetching
+      const requests = [getCategory()];
       if (token) {
         setIsLogin(true);
-
-        const res = await getData(`/api/user/userDetails`);
-        setUserData(res?.data || {});
-
-        if (res?.response?.data?.error) {
-          const message = res.response.data.message;
-          if (
-            message === "jwt expired" ||
-            message === "Provide Token || You have not login"
-          ) {
-            localStorage.removeItem("accessToken");
-            localStorage.removeItem("refreshToken");
-            setIsLogin(false);
-            alertBox("error", "Your session has expired. Please login again");
+        requests.push(getData(`/api/user/userDetails`).then(res => {
+          setUserData(res?.data || {});
+          if (res?.response?.data?.error) {
+            const message = res.response.data.message;
+            if (message === "jwt expired" || message === "Provide Token || You have not login") {
+              localStorage.removeItem("accessToken");
+              localStorage.removeItem("refreshToken");
+              setIsLogin(false);
+              alertBox("error", "Your session has expired. Please login again");
+            }
           }
-        }
-
-        await getCartItems();
-        await getMyList();
+        }));
+        requests.push(getCartItems());
+        requests.push(getMyList());
       } else {
         setIsLogin(false);
       }
 
-      await getCategory();
+      await Promise.all(requests);
     } catch (error) {
       console.error("Initialization error:", error);
-      alertBox("error", "Failed to initialize app data");
     }
   };
 

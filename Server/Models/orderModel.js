@@ -4,7 +4,8 @@ const orderSchema = new  mongoose.Schema({
     
    userId:{
      type:mongoose.Schema.ObjectId,
-     ref:"User"
+     ref:"User",
+     index: true
     },
     products:[
         {

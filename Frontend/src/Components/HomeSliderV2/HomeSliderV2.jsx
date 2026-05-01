@@ -13,6 +13,7 @@ import { getData } from '../../utils/api';
 import { useState } from 'react';
 import {myContext} from '../../App.jsx'
 import { Link } from 'react-router-dom';
+import { transformCloudinaryUrl } from '../../utils/api';
 const HomeSliderV2 = () => {
   const context = useContext(myContext)
   const [productData,setProductData] = useState([])
@@ -98,7 +99,7 @@ const HomeSliderV2 = () => {
             <div className="item relative w-full rounded-md overflow-hidden border-none group">
               {/* Banner Image */}
               <img
-                src={item?.bannerImages?.[0] || "/fallback.jpg"}
+                src={transformCloudinaryUrl(item?.bannerImages?.[0] || "/fallback.jpg", "q_auto,f_auto,w_1200")}
                 alt={item?.bannerTitle || "banner"}
                 className="w-full object-cover h-[40vh] sm:h-[45vh] md:h-[60vh] lg:h-[73vh] transition-transform duration-700 group-hover:scale-105"
               />
