@@ -7,6 +7,8 @@ Ecamp is my first full-stack e-commerce project — and it was not built as a si
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
 ![Stripe](https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
 
 ## Core systems
@@ -42,7 +44,21 @@ flowchart LR
     AD --> API
     CO --> API
     API --> DB[("MongoDB")]
+    API --> CL["Cloudinary<br/>image storage"]
 ```
+
+## Tech stack
+
+| Technology | Role in this system |
+|---|---|
+| React | Storefront and admin panel interfaces |
+| Node.js + Express | REST API, organised by feature — controllers, models, routes, services |
+| MongoDB | Products, the three-level category tree, banners, orders and users |
+| JWT | Authentication for customers and admin |
+| Cloudinary | All product and banner images are uploaded to Cloudinary — the database stores only the image URLs |
+| Stripe | Card payments at checkout |
+| Firebase | Supporting authentication services |
+| Nodemailer | Order and account emails |
 
 ## Repository map
 
@@ -56,11 +72,11 @@ See `PROJECT_SHOWCASE.md` in this repository for a longer walkthrough of the pro
 
 ## Why this repo matters
 
-This is where my full-stack work started — and it did not stay simple. The patterns that began here (deep category structures, admin-driven storefront content, one repository holding the customer app, the admin and the API, with the server split into controllers, models, routes and services) are the same patterns my later projects — Dinora, the College CMS, Dreamora — are built on.
+This is where my full-stack work started — and it did not stay simple. The patterns that began here (deep category structures, admin-driven storefront content, Cloudinary for media with URLs in the database, one repository holding the customer app, the admin and the API, with the server split into controllers, models, routes and services) are the same patterns my later projects — Dinora, the College CMS, Dreamora — are built on.
 
 ## Running locally
 
 1. Clone the repository.
 2. Install dependencies in `Frontend/`, `my-app/` and `Server/`.
-3. Create the server `.env` from the variable names used in `Server/config` (MongoDB connection, JWT secret, Stripe keys, ports).
+3. Create the server `.env` from the variable names used in `Server/config` (MongoDB connection, JWT secret, Cloudinary, Firebase, Stripe keys, ports).
 4. Start the server first, then the storefront and admin apps.
